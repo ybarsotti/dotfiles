@@ -12,7 +12,7 @@ The generator reads `dot_claude/skills/**/*.md`, `dot_claude/commands/*.md`, `do
 It writes `docs/skills-map.md` and `docs/skills-map.html`. A second run gives no diff.
 Run `node --test docs/skills-map.test.mjs` to test the edge extraction.
 
-Counts: 29 skills, 18 commands, 10 agents, 17 shared docs, 26 external references. 267 edges: 102 invokes skill, 21 spawns agent, 56 runs command, 88 reads shared doc.
+Counts: 38 skills, 18 commands, 10 agents, 17 shared docs, 25 external references. 267 edges: 102 invokes skill, 21 spawns agent, 56 runs command, 88 reads shared doc.
 
 ## Diagram 1: the main chains
 
@@ -232,11 +232,20 @@ flowchart LR
     c_orchestrate(["/orchestrate"]):::command
     c_pr_approved(["/pr-approved"]):::command
     c_slack_reply(["/slack-reply"]):::command
+    s_blast_radius("blast-radius"):::skill
+    s_correct("correct"):::skill
+    s_create_formal_verification_skill("create-formal-verification-skill"):::skill
     s_dashboard_design("dashboard-design"):::skill
     s_find_skills("find-skills"):::skill
     s_google_workspace("google-workspace"):::skill
+    s_how("how"):::skill
+    s_ketchup("ketchup"):::skill
     s_pr_approved("pr-approved"):::skill
+    s_reflect("reflect"):::skill
+    s_reframe("reframe"):::skill
+    s_sharpen("sharpen"):::skill
     s_ub_mode("ub-mode"):::skill
+    s_why("why"):::skill
     a_architecture_critic{{"architecture-critic"}}:::agent
     a_fixer{{"fixer"}}:::agent
     a_implementer_backend{{"implementer-backend"}}:::agent
@@ -796,13 +805,13 @@ flowchart LR
   subgraph cl_external["external"]
     direction TB
     x_benchmark_checklist[["benchmark-checklist"]]:::external
-    x_blast_radius[["blast-radius"]]:::external
     x_property_based_testing[["property-based-testing"]]:::external
     x_sharp_edges[["sharp-edges"]]:::external
     x_ui_ux_pro_max_ui_ux_pro_max[["ui-ux-pro-max:ui-ux-pro-max"]]:::external
   end
   subgraph cl_other["other"]
     direction TB
+    s_blast_radius("blast-radius"):::skill
     s_ub_mode("ub-mode"):::skill
   end
   subgraph cl_planning["planning"]
@@ -832,7 +841,7 @@ flowchart LR
   c_deep_review --> s_deep_review
   c_shed_light --> s_shed_light
   c_simplify --> s_simplify
-  s_blindspot --> x_blast_radius
+  s_blindspot --> s_blast_radius
   s_deep_review -.-> c_deep_execute
   s_deep_review -.-> c_simplify
   s_deep_review --o d_external_services

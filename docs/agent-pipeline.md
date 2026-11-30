@@ -137,8 +137,14 @@ The `pstack` plugin (github.com/cursor/plugins, MIT) supplies `statechart`,
 `benchmark-checklist`, `why`, `reflect`, `correct`, `ketchup`, `sharpen` and `reframe`. Its
 marketplace has `autoUpdate` on, so new releases arrive without `claude plugin update`.
 Each pstack skill sets `disable-model-invocation: true`, so the Skill tool refuses it. You
-start one by typing its command, such as `/why`. The harness reads `statechart` and
+start one by typing its command, such as `/pstack:why`. The harness reads `statechart` and
 `benchmark-checklist` by path instead, so they run inside the flow without a command.
+
+Nine on-demand pstack skills also have a local entry skill with the same name: `why`, `how`,
+`ketchup`, `reflect`, `correct`, `sharpen`, `reframe`, `blast-radius` and
+`create-formal-verification-skill`. Each entry skill reads the newest pstack copy by path
+and follows it. The model and the prompt router can start these entry skills, so a plain
+request such as "why is this flow like this?" reaches `why` without a typed command.
 
 ### Execution recommendation (how the plan gets built)
 
