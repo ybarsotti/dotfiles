@@ -1,0 +1,911 @@
+{
+  "infobars": [],
+  "keys": [
+    {
+      "action": {
+        "name": "Simulate Input",
+        "uuid": "com.amansprojects.starterpack.inputsimulation",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Simulate Input",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/inputSimulation.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.0.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Prev",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "[Key(MediaPrevTrack, Click)]"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Simulate Input",
+        "uuid": "com.amansprojects.starterpack.inputsimulation",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Simulate Input",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/inputSimulation.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.1.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Play",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "[Key(MediaPlayPause, Click)]"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Simulate Input",
+        "uuid": "com.amansprojects.starterpack.inputsimulation",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Simulate Input",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/inputSimulation.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.2.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Next",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "[Key(MediaNextTrack, Click)]"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Simulate Input",
+        "uuid": "com.amansprojects.starterpack.inputsimulation",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Simulate Input",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/inputSimulation.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.3.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Vol -",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "[Key(VolumeDown, Click)]"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Simulate Input",
+        "uuid": "com.amansprojects.starterpack.inputsimulation",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Simulate Input",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/inputSimulation.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.4.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Vol +",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "[Key(VolumeUp, Click)]"
+      },
+      "children": null
+    },
+    null,
+    {
+      "action": {
+        "name": "Simulate Input",
+        "uuid": "com.amansprojects.starterpack.inputsimulation",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Simulate Input",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/inputSimulation.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.6.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/inputSimulation.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Mute",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "[Key(VolumeMute, Click)]"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Run Command",
+        "uuid": "com.amansprojects.starterpack.runcommand",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Run Command",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.7.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Terminal",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "start \"\" wt"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Run Command",
+        "uuid": "com.amansprojects.starterpack.runcommand",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Run Command",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.8.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Browser",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "start \"\" https://www.google.com"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Run Command",
+        "uuid": "com.amansprojects.starterpack.runcommand",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Run Command",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.9.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Slack",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "start \"\" slack:"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Run Command",
+        "uuid": "com.amansprojects.starterpack.runcommand",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Run Command",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.10.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Spotify",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "start \"\" spotify:"
+      },
+      "children": null
+    },
+    null,
+    {
+      "action": {
+        "name": "Run Command",
+        "uuid": "com.amansprojects.starterpack.runcommand",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Run Command",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.12.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Print",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "start \"\" ms-screenclip:"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Run Command",
+        "uuid": "com.amansprojects.starterpack.runcommand",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Run Command",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.13.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Lock",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "rundll32.exe user32.dll,LockWorkStation"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Run Command",
+        "uuid": "com.amansprojects.starterpack.runcommand",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Run Command",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/runCommand.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.14.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/runCommand.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Obsidian",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "down": "start \"\" obsidian:"
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Device Brightness",
+        "uuid": "com.amansprojects.starterpack.devicebrightness",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Device Brightness",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/deviceBrightness.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/deviceBrightness.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/deviceBrightness.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.15.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/deviceBrightness.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Light -",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "action": "decrease",
+        "value": 20
+      },
+      "children": null
+    },
+    {
+      "action": {
+        "name": "Device Brightness",
+        "uuid": "com.amansprojects.starterpack.devicebrightness",
+        "plugin": "com.amansprojects.starterpack.sdPlugin",
+        "tooltip": "Device Brightness",
+        "icon": "plugins/com.amansprojects.starterpack.sdPlugin/icons/deviceBrightness.png",
+        "property_inspector": "plugins/com.amansprojects.starterpack.sdPlugin/propertyInspector/deviceBrightness.html",
+        "controllers": [
+          "Keypad",
+          "Encoder"
+        ],
+        "states": [
+          {
+            "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/deviceBrightness.png",
+            "image_override": null,
+            "image_scale": 100,
+            "background_colour": "#000000",
+            "name": "",
+            "text": "",
+            "text_override": null,
+            "show": true,
+            "colour": "#FFFFFF",
+            "stroke_colour": "#000000",
+            "alignment": "bottom",
+            "family": "Liberation Sans",
+            "style": "Regular",
+            "size": 14,
+            "stroke_size": 3,
+            "underline": false
+          }
+        ]
+      },
+      "context": "Keypad.16.0",
+      "states": [
+        {
+          "image": "plugins/com.amansprojects.starterpack.sdPlugin/icons/deviceBrightness.png",
+          "image_override": null,
+          "image_scale": 100,
+          "background_colour": "#000000",
+          "name": "",
+          "text": "Light +",
+          "text_override": null,
+          "show": true,
+          "colour": "#FFFFFF",
+          "stroke_colour": "#000000",
+          "alignment": "bottom",
+          "family": "Liberation Sans",
+          "style": "Regular",
+          "size": 14,
+          "stroke_size": 3,
+          "underline": false
+        }
+      ],
+      "current_state": 0,
+      "settings": {
+        "action": "increase",
+        "value": 20
+      },
+      "children": null
+    },
+    null
+  ],
+  "sliders": []
+}

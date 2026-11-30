@@ -186,6 +186,15 @@ Every tool that `.chezmoidata/packages.yaml` installs, by category. Update this 
 - **`grpcurl`** - curl for gRPC services
   - Usage: `grpcurl localhost:9090 list`, `grpcurl -d '{"name":"test"}' localhost:9090 Service/Method`
 
+## Stream Deck
+- **`OpenDeck`** - Stream deck software for the Risemode Vision 01 (15 buttons and 3 view-only screens)
+  - Install on macOS: `.chezmoiscripts/run_onchange_after_20_install_opendeck.sh.tmpl` (pinned version and checksum). The app has an ad-hoc signature and no notarization.
+  - Install on Windows: run the installer from `github.com/nekename/OpenDeck/releases` by hand.
+  - Device plugin: `opendeck-akp153`, from `.chezmoiexternal.toml`
+  - Profiles: one file for macOS (`private_Library/...`) and one for Windows (`AppData/Roaming/opendeck/...`)
+  - Save a change from the app: quit OpenDeck, then run `chezmoi re-add`
+  - Permissions on macOS: allow Accessibility for OpenDeck. Media, screenshot and lock buttons need it.
+
 ## SSH Management (Personal only)
 - **`sshs`** - TUI for SSH connections that reads from `~/.ssh/config`
   - Usage: `sshs` — navigate hosts with arrow keys, connect with Enter

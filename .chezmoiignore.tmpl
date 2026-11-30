@@ -87,6 +87,11 @@ Library
 .Library
 {{ end }}
 
+# Windows-only config (OpenDeck profiles).
+{{ if ne .chezmoi.os "windows" }}
+AppData
+{{ end }}
+
 {{ if eq .machine.purpose "work" }}
 .config/qmd/
 {{ end }}

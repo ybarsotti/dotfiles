@@ -111,3 +111,15 @@ url = "https://registry.npmjs.org/@impeccable/cli-darwin-arm64/-/cli-darwin-arm6
 checksum.sha256 = "d2f0aff2df8c79721c786db23792fb37b74435447c794790ffbf109f1f289b83"
 exact = true
 stripComponents = 1
+
+# OpenDeck device plugin for the Risemode Vision 01 stream deck (USB 0a00:1001), pinned by
+# checksum. The profiles live next to it. Upstream: github.com/4ndv/opendeck-akp153
+{{ if or (eq .chezmoi.os "darwin") (eq .chezmoi.os "windows") }}
+{{- $opendeck := "Library/Application Support/opendeck" }}
+{{- if eq .chezmoi.os "windows" }}{{ $opendeck = "AppData/Roaming/opendeck" }}{{ end }}
+["{{ $opendeck }}/plugins/st.lynx.plugins.opendeck-akp153.sdPlugin"]
+type = "archive"
+url = "https://github.com/4ndv/opendeck-akp153/releases/download/v0.11.1/opendeck-akp153.plugin.zip"
+checksum.sha256 = "dcf680ad86266feb4a8e41f6ae0ed3fc48355fe59c10670269bf3ab1168a99cc"
+stripComponents = 1
+{{ end }}

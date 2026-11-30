@@ -1,0 +1,23 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "arm64") -}}
+#!/bin/bash
+
+# Installs OpenDeck from its GitHub release, because Homebrew has no cask for it.
+# The app has an ad-hoc signature and no notarization. The pinned checksum is the only check.
+# To upgrade, change the version and both checksums. Then remove /Applications/OpenDeck.app.
+
+set -euo pipefail
+
+VERSION="2.14.3"
+SHA256="7f983903b70b09adfc6d5640f087ae85bd67c25e3e56a98e7d1487b050886c99"
+
+[ -d /Applications/OpenDeck.app ] && exit 0
+
+tmp="$(mktemp -d)"
+trap 'hdiutil detach -quiet "$tmp/mnt" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+dmg="$tmp/OpenDeck.dmg"
+curl -fsSL -o "$dmg" "https://github.com/nekename/OpenDeck/releases/download/v${VERSION}/OpenDeck_${VERSION}_aarch64.dmg"
+echo "${SHA256}  ${dmg}" | shasum -a 256 -c -
+hdiutil attach -quiet -nobrowse -readonly -mountpoint "$tmp/mnt" "$dmg"
+cp -R "$tmp/mnt/OpenDeck.app" /Applications/
+
+{{ end -}}
