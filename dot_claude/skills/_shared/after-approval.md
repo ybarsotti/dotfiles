@@ -27,6 +27,9 @@ plan approval, before this chain starts (`plan-routing.md`). This chain never as
 
 1. Open `/goal` unless a goal is already active. State the objective as the finished result:
    "built, reviewed, QA green, PR open, report delivered". Name the plan path in it.
+   `/goal` is a command that only the user can type. When this session cannot open it, print
+   the exact `/goal <objective>` line for the user in one line and continue. Do not stop for
+   it: the step file of item 3 and the Stop hook hold the chain open.
 2. Record each decision you make on the way in `$RUN_DIR/decisions.md`: the decision, the
    rejected alternative, and the reason. The report reads this file.
 3. Keep the step file `$RUN_DIR/chain.md` with `~/.claude/skills/_shared/workflow.sh`. The

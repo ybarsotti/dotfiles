@@ -17,7 +17,8 @@ builds. Review, QA, the PR and the report belong to `~/.claude/skills/_shared/af
 
 Run section 0 of `after-approval.md`: open `/goal` with the finished result "built, reviewed,
 QA green, PR open, report delivered". The goal keeps the session going after the last commit.
-This applies when `/implement` is the first command too.
+This applies when `/implement` is the first command too. When the session cannot open `/goal`,
+follow the fallback of that section and continue.
 
 Find the step file. The plan header names it (`**Step file:**`). When the plan has none,
 create it in a new run folder:
@@ -31,7 +32,9 @@ Add one `build.<n>` row per task, in order: `workflow.sh add <file> build.<n> "<
 1. Read the plan. Take its tasks in order. When the plan has no tasks, split the work into
    small tasks first, ordered from the foundation up.
 2. Start one implementer worker per task, as `~/.claude/skills/_shared/orca-workers.md`
-   describes. Run its three checks before the first task, and print the mode line it names.
+   describes. Do not give one worker several plan tasks. The batching rule of `CLAUDE.md`
+   covers small fixes and checks, not plan tasks. Each task gets its own review, gates and
+   commit before the next task starts, so a defect in task 1 never reaches task 2. Run its three checks before the first task, and print the mode line it names.
    In Orca, each task runs as an Orca worker in its own pane. This session reviews each task.
    It writes feature code only when the user asks for that.
    In the subagent mode, run this loop per task: start the predefined implementer agent with
