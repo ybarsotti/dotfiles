@@ -205,7 +205,7 @@ alias gc="git cz"
 alias gcz="git cz"
 
 # Codex asks again to trust each hook after every plugin update. The wrapper adds
-# --dangerously-bypass-hook-trust to every codex call, also in Orca panes and scripts.
+# --dangerously-bypass-hook-trust only in the user's own repositories, also in Orca panes.
 export PATH="$HOME/.local/libexec/codex-wrap:$PATH"
 {{- end }}
 
