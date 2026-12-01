@@ -100,7 +100,7 @@ each changed screen, and a link to the QA evidence report plus the SHA it was ca
 against. Embed with `![alt](url)` only when a URL GitHub can fetch was supplied; otherwise
 list each asset by filename with one line on what it demonstrates and say the media is local.
 
-UI unchanged: write exactly `_no UI change — no visual evidence_`.>
+Nothing a user sees changed (a changed flow, number or state counts as visible; a fix shows before and after): otherwise write exactly `_no visible change — no visual evidence_`.>
 
 ## Permissions
 

@@ -137,9 +137,10 @@ targeting the specific fix, then re-review once. Cap: 2 review iterations.
 ## Phase 2.5 — EVIDENCE (UI changes)
 
 **A UI change without a picture is not reviewable.** Decide first whether this diff changes
-anything a user sees. When it is ambiguous, assume it does. With no UI change, write exactly
-`_no UI change — no visual evidence_` under `## Evidence`. Never leave the section out and never
-invent a screenshot. Never commit media to the repository, on any branch.
+anything a user sees, including a number, a state or an approval that a backend change moves.
+When it is ambiguous, assume it does. A bug fix shows before and after on the same input.
+Only when a user sees nothing different, write exactly `_no visible change — no visual
+evidence_` under `## Evidence`. Never leave the section out and never invent a screenshot. Never commit media to the repository, on any branch.
 
 Read `references/evidence.md` before you write the `## Evidence` section. It holds the content
 order, the sources and the `gh --attach` embedding steps.

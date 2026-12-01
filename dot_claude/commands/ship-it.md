@@ -13,7 +13,7 @@ model review it, then open (or update) the PR assigned to you.
 - **Evidence** — when the diff touches UI, an `## Evidence` section with a GIF/recording of the
   flow working end to end, before/after screenshots for changed screens, and a link to the QA
   report plus the SHA it was captured against. No UI change ⇒ an explicit
-  `_no UI change — no visual evidence_`, never a silent omission.
+  `_no visible change — no visual evidence_`, never a silent omission.
 - **Permissions** — when the diff changes who may do what (a role, a permission, a policy, a
   guard, a roles migration), a `## Permissions` table with every role as a row, one column per
   changed action, and the `file:line` that enforces each one. Absent when access did not change.

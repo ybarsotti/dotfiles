@@ -5,8 +5,14 @@ anything a user sees — a new screen, an altered layout, new copy, a changed in
 state. `git diff --name-only main...HEAD` hitting component/template/style/page paths is the
 signal; when it is ambiguous, assume it does.
 
-If it does not, write exactly `_no UI change — no visual evidence_` under `## Evidence` and
-move on. Never leave the section out and never invent a screenshot.
+A changed flow needs evidence also when no UI file changed. A backend fix that changes a number,
+a state, an approval or a message that a user sees is a visible change. A bug fix shows
+**before and after**: the same input on the base branch and on this branch, side by side.
+
+Write exactly `_no visible change — no visual evidence_` only when a user sees nothing
+different: a refactor, an internal job, a test. Never leave the section out and never invent
+a screenshot. When the QA agent ran, attach its media: `workflow.sh done <file> pr` refuses
+a PR whose body has no attached media after QA.
 
 If it does, the section carries, in this order:
 

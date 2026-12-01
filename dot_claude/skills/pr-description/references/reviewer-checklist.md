@@ -15,7 +15,7 @@ The reviewer validates, returning concrete fixes:
   stage to review; every `Out of scope` edge case ID from the plan is listed?
 - **Evidence present** — when the diff touches UI, an `## Evidence` section with a flow
   GIF/recording (and before/after for changed screens) or an honest local-asset list; when it
-  does not, the explicit `_no UI change — no visual evidence_`?
+  does not, the explicit `_no visible change — no visual evidence_`?
 - **Evidence by requirement** — one row per `evidence.tsv` line, each result naming the SHA
   it ran at, that SHA equal to HEAD, and no `pass` without a proof that ran?
 - Body is objective about *what we solve* (not a changelog of the diff)?

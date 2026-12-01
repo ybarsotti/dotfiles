@@ -97,6 +97,15 @@ pr_open_threads() {
       | "  \(.path):\(.line // "-") \(.comments.nodes[0].body | gsub("\n";" ") | .[0:100])"' 2>/dev/null || true
 }
 
+# True when the PR body holds attached media, or when the check cannot run.
+pr_has_media() {
+  local url="$1" body
+  [[ "$url" =~ github\.com/[^/]+/[^/]+/pull/[0-9]+ ]] || return 0
+  command -v gh >/dev/null || return 0
+  body="$(timeout 15 gh pr view "$url" --json body --jq .body 2>/dev/null)" || return 0
+  grep -qE 'github\.com/user-attachments/|!\[[^]]*\]\(https?://' <<<"$body"
+}
+
 check_noskip() {
   local file="$1" id="$2" reason="${3:-}" ui
   case " $NOSKIP " in
@@ -226,6 +235,11 @@ cmd_done() {
       open_threads="$(pr_open_threads "$first")"
       [ -z "$open_threads" ] || die "'pr' has unresolved review threads. Run address-pr-comments, then mark it again:
 $open_threads"
+      # After QA, the PR shows what QA saw: attached screenshots or videos, not a sentence.
+      if rows "$file" | awk -F'\t' '$1 == "x" && $2 == "qa-business" { f = 1 } END { exit !f }' \
+        && ! pr_has_media "$first"; then
+        die "'pr' needs evidence: QA ran, but the PR body has no attached screenshot or video. Attach the QA media under ## Evidence (pr-description references/evidence.md). A fix shows before and after."
+      fi
       ;;
     screens)
       # The user approves the screens, not the agent. A plan approval does not cover them.

@@ -10,8 +10,8 @@ Verify each and report the state to the user:
 - [ ] `requirements-reconciled` — every requirement maps to implementation evidence and status
 - [ ] `key-decisions-present` — important decisions and trade-offs are preserved
 - [ ] `evidence-attached` — UI change ⇒ `## Evidence` carries a flow GIF/recording, before/after
-      screenshots for changed screens, and a link to the QA report + its SHA; no UI change ⇒ the
-      explicit `_no UI change — no visual evidence_`
+      screenshots for changed screens, and a link to the QA report + its SHA; nothing a user sees changed ⇒ the
+      explicit `_no visible change — no visual evidence_`
 - [ ] `permissions-tabled-or-n/a` — access change ⇒ `## Permissions` lists every role in the
       system, one column per changed action, a `file:line` or `denied by default` behind each
       cell, and the source the role names came from; no access change ⇒ section absent
