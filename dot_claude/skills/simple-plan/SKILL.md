@@ -84,6 +84,13 @@ there. Record the exchange in the plan's front matter. When the caller already a
 example `jira-workflow`, do not ask again: record the user's answer from that exchange. When the user picks `/deep-plan`, stop
 this run and say so; do not plan the task twice.
 
+## Phase 0.7 — Agree on acceptance, before any plan
+
+Follow `~/.claude/skills/_shared/acceptance.md`. Write `$RUN_DIR/acceptance.md` with the
+requirements, the business rules, one Given/When/Then for each, the edge cases and what is out
+of scope. Show it to the user and wait for the approval. Mark `acceptance` done with
+`user approved: <their words>`. The plan, the grill and `/qa-plan` build on these ids.
+
 ## Phase 1 — Grill the plan
 
 Run this phase on every task. Skip it only when the user says "skip grill", and record the skip.

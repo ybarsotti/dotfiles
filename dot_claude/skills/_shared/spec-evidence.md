@@ -64,6 +64,8 @@ that will show it.
 
 - Give one row per requirement (`R-NNN`, in the order of the requirements matrix), per
   applicable rule, and per edge case decided `Cover now` or `Fail loudly`.
+- The ids come from `acceptance.md` (`_shared/acceptance.md`) when the run has one. Each
+  accepted `R`, `BR` and `EC` id needs a row: the `proof` step refuses a map without it.
 - `proof kind` is `test`, `command`, `qa` (a QA scenario with a screenshot or a recording) or
   `review` (a human reads it). Use `review` only when no runnable proof exists, and say why.
 - An edge case decided `Out of scope` has no row. The pull request lists it as deferred.

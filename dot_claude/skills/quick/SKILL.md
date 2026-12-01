@@ -13,7 +13,7 @@ user's request to skip the steps below. Quote that line as the skip reason when 
 **Dropped:** grill, brainstorm, plan-reviewer rounds, blindspot, shed-light, the Plannotator
 gate, `/goal`, the `/deep-review` panel, `qa-ui`, `qa-business`, the demo and the run report.
 
-**Kept:** TDD, one reviewer, a passing proof for each requirement at HEAD, and the PR through
+**Kept:** acceptance agreed with the user before the build, TDD, one reviewer, a passing proof for each requirement at HEAD, and the PR through
 `/ship-it`. The AI never says the work is done before the `proof` step passes.
 
 ## 1. Eligibility
@@ -39,15 +39,18 @@ W=~/.claude/skills/_shared/workflow.sh
 $W init "$RUN_DIR/chain.md" quick --project "$PWD" --plan "$RUN_DIR/plan.md"
 ```
 
-Write `$RUN_DIR/plan.md` with three parts, and nothing more:
+First agree on acceptance with `~/.claude/skills/_shared/acceptance.md`, in its short form: a
+few requirements, the business rules (often "none"), one Given/When/Then each, and the edge
+cases. Show `$RUN_DIR/acceptance.md` and wait for the user's answer. This is the only point
+where `/quick` waits. Mark `acceptance` done with `user approved: <their words>`.
 
-1. `## Goal`: the change in one or two sentences, and the ticket or source of the request.
-2. `## Requirements`: one line per requirement, `R-001` onward, each one observable.
-3. `## Evidence map`: the table of `~/.claude/skills/_shared/spec-evidence.md` section 4. Each
-   requirement gets the test or the command that proves it.
+Then write `$RUN_DIR/plan.md` with two parts, and nothing more:
 
-Show the goal and the requirements to the user in 5 lines or fewer, then continue. Do not
-wait for an approval: `/quick` has no plan gate. Mark `scope` done with the plan path.
+1. `## Goal`: the goal of `acceptance.md`.
+2. `## Evidence map`: the table of `~/.claude/skills/_shared/spec-evidence.md` section 4. Each
+   accepted id gets the test or the command that proves it.
+
+`/quick` has no plan gate. Mark `scope` done with the plan path.
 
 ## 3. Build
 

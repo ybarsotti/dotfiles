@@ -1,6 +1,7 @@
 # quick: a small code change with no UI and no business risk. No chain.steps include:
 # /quick drops the plan review, the Plannotator gate, the panel review, QA agents, demo and report.
 setup|Run folder and this step file
+acceptance|Requirements, business rules and acceptance criteria approved by the user (acceptance.md)
 scope|Eligibility check and the short plan with its Evidence map
 build|Build under TDD and commit
 review|One reviewer over the diff, blocking findings fixed (2 rounds at most)

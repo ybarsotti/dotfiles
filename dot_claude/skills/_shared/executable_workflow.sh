@@ -111,6 +111,9 @@ check_noskip() {
   case " $NOSKIP " in
     *" $id "*) if any_build_done "$file"; then die "'$id' cannot be skipped after code was built. Run it."; fi ;;
   esac
+  if [ "$id" = acceptance ] && [ -n "$reason" ] && [[ "$reason" != "user waived acceptance: "?* ]]; then
+    die "'acceptance' cannot be skipped. Only the user's message that names it can waive it: 'user waived acceptance: <quote>'."
+  fi
   if [ "$id" = screens ] && rows "$file" | awk -F'\t' '$1 == "x" && $2 == "ui" { f = 1 } END { exit !f }'; then
     die "'screens' cannot be skipped: the ui step ran, so screens change. Show the canvas screens to the user and wait for the approval."
   fi
@@ -241,6 +244,13 @@ $open_threads"
         die "'pr' needs evidence: QA ran, but the PR body has no attached screenshot or video. Attach the QA media under ## Evidence (pr-description references/evidence.md). A fix shows before and after."
       fi
       ;;
+    acceptance)
+      # The user agrees on "done" before the plan. The agent cannot approve its own criteria.
+      [ -s "$(dirname "$file")/acceptance.md" ] \
+        || die "'acceptance' needs $(dirname "$file")/acceptance.md (skills/_shared/acceptance.md)"
+      [[ "$evidence" =~ ^user\ approved:\ .+ ]] \
+        || die "'acceptance' needs the user's approval of acceptance.md: 'user approved: <quote>'. Show it to the user first."
+      ;;
     screens)
       # The user approves the screens, not the agent. A plan approval does not cover them.
       [[ "$evidence" =~ ^user\ approved:\ .+ ]] \
@@ -254,6 +264,14 @@ $open_threads"
       [ -n "$plan" ] || die "'proof' needs a 'Plan:' line in $file (init --plan)"
       "$HERE/evidence-check.sh" "$plan" "${first/#\~/$HOME}" --repo "${project:-$PWD}" >&2 \
         || die "'proof' needs a passing evidence check, not '$evidence'"
+      # Each id that the user accepted needs a row in the plan's Evidence map.
+      local acc missing
+      acc="$(dirname "$file")/acceptance.md"
+      if [ -s "$acc" ]; then
+        missing="$(grep -v 'Out of scope' "$acc" | grep -oE '\b(R|BR|EC)-[0-9]{3}\b' | sort -u | while read -r id; do
+          awk '/^## /{m=($0 ~ /^## Evidence map/)} m' "$plan" | grep -qw -- "$id" || echo "$id"; done)"
+        [ -z "$missing" ] || die "'proof': the plan's Evidence map leaves out accepted ids: $(echo $missing)"
+      fi
       ;;
   esac
   set_row "$file" "$id" x "$evidence"

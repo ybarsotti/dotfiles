@@ -95,6 +95,15 @@ When the change meets the lean criteria of `~/.claude/skills/_shared/plan-routin
 ship in one PR, recommend stages (`_shared/stages.md`) in the same question. Say nothing when the
 change is genuinely large with no such slices. Read `references/phase-0-details.md` before you ask.
 
+## Phase 0.45 — Agree on acceptance, before any plan (mandatory)
+
+Follow `~/.claude/skills/_shared/acceptance.md`. Write `$RUN_DIR/acceptance.md` with the
+requirements, the business rules, one Given/When/Then for each, the edge cases and what is out
+of scope. Show it to the user and wait for the approval. Mark `acceptance` done with
+`user approved: <their words>`. The plan, the grill and `/qa-plan` build on these ids.
+
+The clarifying questions below then cover only what `acceptance.md` left open.
+
 ## Phase 0.5 — Clarifying questions (mandatory)
 
 Before any grill or draft, surface every ambiguity with `AskUserQuestion` and focused options.

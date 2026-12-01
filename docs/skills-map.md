@@ -12,7 +12,7 @@ The generator reads `dot_claude/skills/**/*.md`, `dot_claude/commands/*.md`, `do
 It writes `docs/skills-map.md` and `docs/skills-map.html`. A second run gives no diff.
 Run `node --test docs/skills-map.test.mjs` to test the edge extraction.
 
-Counts: 39 skills, 18 commands, 11 agents, 17 shared docs, 26 external references. 281 edges: 104 invokes skill, 23 spawns agent, 64 runs command, 90 reads shared doc.
+Counts: 39 skills, 18 commands, 11 agents, 18 shared docs, 26 external references. 287 edges: 104 invokes skill, 23 spawns agent, 66 runs command, 94 reads shared doc.
 
 ## Diagram 1: the main chains
 
@@ -274,6 +274,7 @@ flowchart LR
   end
   subgraph cl_shared_docs["shared-docs"]
     direction TB
+    d_acceptance[("_shared/acceptance.md")]:::shared
     d_external_services[("_shared/external-services.md")]:::shared
     d_implementer_rules[("_shared/implementer-rules.md")]:::shared
     d_orca_workers[("_shared/orca-workers.md")]:::shared
@@ -313,6 +314,7 @@ flowchart LR
   s_quick -.-> c_deep_review
   s_quick -.-> c_ship_it
   s_quick -.-> c_simple_plan
+  s_quick --o d_acceptance
   s_quick --o d_plan_routing
   s_quick --o d_spec_evidence
   s_quick --> x_superpowers_systematic_debugging
@@ -349,8 +351,9 @@ flowchart LR
   linkStyle 29 stroke:#16a34a
   linkStyle 30 stroke:#9ca3af
   linkStyle 31 stroke:#9ca3af
-  linkStyle 32 stroke:#2563eb
+  linkStyle 32 stroke:#9ca3af
   linkStyle 33 stroke:#2563eb
+  linkStyle 34 stroke:#2563eb
   classDef skill fill:#dbeafe,stroke:#2563eb,color:#0f172a
   classDef command fill:#dcfce7,stroke:#16a34a,color:#0f172a
   classDef agent fill:#fce7f3,stroke:#db2777,color:#0f172a
@@ -419,6 +422,7 @@ flowchart LR
   end
   subgraph cl_shared_docs["shared-docs"]
     direction TB
+    d_acceptance[("_shared/acceptance.md")]:::shared
     d_after_approval[("_shared/after-approval.md")]:::shared
     d_external_services[("_shared/external-services.md")]:::shared
     d_implementer_rules[("_shared/implementer-rules.md")]:::shared
@@ -477,6 +481,7 @@ flowchart LR
   s_deep_plan -.-> c_qa_plan
   s_deep_plan -.-> c_ship_it
   s_deep_plan -.-> c_simple_plan
+  s_deep_plan --o d_acceptance
   s_deep_plan --o d_after_approval
   s_deep_plan --o d_external_services
   s_deep_plan --o d_inbox
@@ -518,6 +523,7 @@ flowchart LR
   s_simple_plan -.-> c_deep_plan
   s_simple_plan -.-> c_qa_plan
   s_simple_plan -.-> c_ship_it
+  s_simple_plan --o d_acceptance
   s_simple_plan --o d_after_approval
   s_simple_plan --o d_external_services
   s_simple_plan --o d_orca_workers
@@ -593,7 +599,7 @@ flowchart LR
   linkStyle 49 stroke:#9ca3af
   linkStyle 50 stroke:#9ca3af
   linkStyle 51 stroke:#9ca3af
-  linkStyle 52 stroke:#2563eb
+  linkStyle 52 stroke:#9ca3af
   linkStyle 53 stroke:#2563eb
   linkStyle 54 stroke:#2563eb
   linkStyle 55 stroke:#2563eb
@@ -604,24 +610,24 @@ flowchart LR
   linkStyle 60 stroke:#2563eb
   linkStyle 61 stroke:#2563eb
   linkStyle 62 stroke:#2563eb
-  linkStyle 63 stroke:#16a34a
+  linkStyle 63 stroke:#2563eb
   linkStyle 64 stroke:#16a34a
-  linkStyle 65 stroke:#9ca3af
+  linkStyle 65 stroke:#16a34a
   linkStyle 66 stroke:#9ca3af
-  linkStyle 67 stroke:#2563eb
+  linkStyle 67 stroke:#9ca3af
   linkStyle 68 stroke:#2563eb
   linkStyle 69 stroke:#2563eb
   linkStyle 70 stroke:#2563eb
   linkStyle 71 stroke:#2563eb
   linkStyle 72 stroke:#2563eb
   linkStyle 73 stroke:#2563eb
-  linkStyle 74 stroke:#db2777
+  linkStyle 74 stroke:#2563eb
   linkStyle 75 stroke:#db2777
   linkStyle 76 stroke:#db2777
-  linkStyle 77 stroke:#16a34a
+  linkStyle 77 stroke:#db2777
   linkStyle 78 stroke:#16a34a
   linkStyle 79 stroke:#16a34a
-  linkStyle 80 stroke:#9ca3af
+  linkStyle 80 stroke:#16a34a
   linkStyle 81 stroke:#9ca3af
   linkStyle 82 stroke:#9ca3af
   linkStyle 83 stroke:#9ca3af
@@ -633,8 +639,8 @@ flowchart LR
   linkStyle 89 stroke:#9ca3af
   linkStyle 90 stroke:#9ca3af
   linkStyle 91 stroke:#9ca3af
-  linkStyle 92 stroke:#2563eb
-  linkStyle 93 stroke:#2563eb
+  linkStyle 92 stroke:#9ca3af
+  linkStyle 93 stroke:#9ca3af
   linkStyle 94 stroke:#2563eb
   linkStyle 95 stroke:#2563eb
   linkStyle 96 stroke:#2563eb
@@ -644,6 +650,8 @@ flowchart LR
   linkStyle 100 stroke:#2563eb
   linkStyle 101 stroke:#2563eb
   linkStyle 102 stroke:#2563eb
+  linkStyle 103 stroke:#2563eb
+  linkStyle 104 stroke:#2563eb
   classDef skill fill:#dbeafe,stroke:#2563eb,color:#0f172a
   classDef command fill:#dcfce7,stroke:#16a34a,color:#0f172a
   classDef agent fill:#fce7f3,stroke:#db2777,color:#0f172a
@@ -960,6 +968,7 @@ flowchart LR
   end
   subgraph cl_qa["qa"]
     direction TB
+    c_qa_plan(["/qa-plan"]):::command
     a_qa_business{{"qa-business"}}:::agent
     a_qa_ui{{"qa-ui"}}:::agent
   end
@@ -970,6 +979,7 @@ flowchart LR
   end
   subgraph cl_shared_docs["shared-docs"]
     direction TB
+    d_acceptance[("_shared/acceptance.md")]:::shared
     d_after_approval[("_shared/after-approval.md")]:::shared
     d_external_services[("_shared/external-services.md")]:::shared
     d_implementer_rules[("_shared/implementer-rules.md")]:::shared
@@ -992,6 +1002,8 @@ flowchart LR
     direction TB
     s_workflow_post_implementation("workflow-post-implementation"):::skill
   end
+  d_acceptance -.-> c_qa_plan
+  d_acceptance -.-> s_quick
   d_after_approval ==> a_fixer
   d_after_approval ==> a_qa_business
   d_after_approval ==> a_qa_ui
@@ -1037,6 +1049,7 @@ flowchart LR
   d_repo_workflow -.-> c_deep_review
   d_repo_workflow -.-> c_ship_it
   d_repo_workflow -.-> c_simplify
+  d_spec_evidence --o d_acceptance
   d_stages -.-> c_deep_review
   d_stages --o d_ui_quality
   d_ui_code_checklist ==> a_implementer_frontend
@@ -1053,67 +1066,70 @@ flowchart LR
   d_ux_writing --o d_ui_quality
   d_ux_writing --> x_ux_copy
   d_ux_writing --> x_ux_writing
-  linkStyle 0 stroke:#db2777
-  linkStyle 1 stroke:#db2777
+  linkStyle 0 stroke:#16a34a
+  linkStyle 1 stroke:#16a34a
   linkStyle 2 stroke:#db2777
   linkStyle 3 stroke:#db2777
-  linkStyle 4 stroke:#16a34a
-  linkStyle 5 stroke:#16a34a
+  linkStyle 4 stroke:#db2777
+  linkStyle 5 stroke:#db2777
   linkStyle 6 stroke:#16a34a
-  linkStyle 7 stroke:#9ca3af
-  linkStyle 8 stroke:#9ca3af
+  linkStyle 7 stroke:#16a34a
+  linkStyle 8 stroke:#16a34a
   linkStyle 9 stroke:#9ca3af
   linkStyle 10 stroke:#9ca3af
-  linkStyle 11 stroke:#16a34a
-  linkStyle 12 stroke:#2563eb
-  linkStyle 13 stroke:#2563eb
+  linkStyle 11 stroke:#9ca3af
+  linkStyle 12 stroke:#9ca3af
+  linkStyle 13 stroke:#16a34a
   linkStyle 14 stroke:#2563eb
-  linkStyle 15 stroke:#db2777
-  linkStyle 16 stroke:#db2777
+  linkStyle 15 stroke:#2563eb
+  linkStyle 16 stroke:#2563eb
   linkStyle 17 stroke:#db2777
-  linkStyle 18 stroke:#16a34a
-  linkStyle 19 stroke:#16a34a
+  linkStyle 18 stroke:#db2777
+  linkStyle 19 stroke:#db2777
   linkStyle 20 stroke:#16a34a
-  linkStyle 21 stroke:#9ca3af
-  linkStyle 22 stroke:#9ca3af
-  linkStyle 23 stroke:#2563eb
-  linkStyle 24 stroke:#2563eb
+  linkStyle 21 stroke:#16a34a
+  linkStyle 22 stroke:#16a34a
+  linkStyle 23 stroke:#9ca3af
+  linkStyle 24 stroke:#9ca3af
   linkStyle 25 stroke:#2563eb
-  linkStyle 26 stroke:#16a34a
-  linkStyle 27 stroke:#16a34a
-  linkStyle 28 stroke:#9ca3af
-  linkStyle 29 stroke:#9ca3af
+  linkStyle 26 stroke:#2563eb
+  linkStyle 27 stroke:#2563eb
+  linkStyle 28 stroke:#16a34a
+  linkStyle 29 stroke:#16a34a
   linkStyle 30 stroke:#9ca3af
-  linkStyle 31 stroke:#2563eb
-  linkStyle 32 stroke:#2563eb
+  linkStyle 31 stroke:#9ca3af
+  linkStyle 32 stroke:#9ca3af
   linkStyle 33 stroke:#2563eb
-  linkStyle 34 stroke:#16a34a
-  linkStyle 35 stroke:#16a34a
+  linkStyle 34 stroke:#2563eb
+  linkStyle 35 stroke:#2563eb
   linkStyle 36 stroke:#16a34a
   linkStyle 37 stroke:#16a34a
-  linkStyle 38 stroke:#2563eb
+  linkStyle 38 stroke:#16a34a
   linkStyle 39 stroke:#16a34a
   linkStyle 40 stroke:#2563eb
-  linkStyle 41 stroke:#2563eb
-  linkStyle 42 stroke:#16a34a
-  linkStyle 43 stroke:#16a34a
+  linkStyle 41 stroke:#16a34a
+  linkStyle 42 stroke:#2563eb
+  linkStyle 43 stroke:#2563eb
   linkStyle 44 stroke:#16a34a
   linkStyle 45 stroke:#16a34a
-  linkStyle 46 stroke:#9ca3af
-  linkStyle 47 stroke:#db2777
-  linkStyle 48 stroke:#db2777
-  linkStyle 49 stroke:#db2777
+  linkStyle 46 stroke:#16a34a
+  linkStyle 47 stroke:#9ca3af
+  linkStyle 48 stroke:#16a34a
+  linkStyle 49 stroke:#9ca3af
   linkStyle 50 stroke:#db2777
-  linkStyle 51 stroke:#16a34a
-  linkStyle 52 stroke:#9ca3af
-  linkStyle 53 stroke:#9ca3af
-  linkStyle 54 stroke:#2563eb
-  linkStyle 55 stroke:#2563eb
-  linkStyle 56 stroke:#2563eb
-  linkStyle 57 stroke:#db2777
-  linkStyle 58 stroke:#9ca3af
+  linkStyle 51 stroke:#db2777
+  linkStyle 52 stroke:#db2777
+  linkStyle 53 stroke:#db2777
+  linkStyle 54 stroke:#16a34a
+  linkStyle 55 stroke:#9ca3af
+  linkStyle 56 stroke:#9ca3af
+  linkStyle 57 stroke:#2563eb
+  linkStyle 58 stroke:#2563eb
   linkStyle 59 stroke:#2563eb
-  linkStyle 60 stroke:#2563eb
+  linkStyle 60 stroke:#db2777
+  linkStyle 61 stroke:#9ca3af
+  linkStyle 62 stroke:#2563eb
+  linkStyle 63 stroke:#2563eb
   classDef skill fill:#dbeafe,stroke:#2563eb,color:#0f172a
   classDef command fill:#dcfce7,stroke:#16a34a,color:#0f172a
   classDef agent fill:#fce7f3,stroke:#db2777,color:#0f172a

@@ -109,7 +109,7 @@ Q="$TMP/test-runs/r4/chain.md"; "$W" init "$Q" quick --plan "$R/plan.md" >/dev/n
 ok "quick flow has review and proof but no QA agents" 'grep -q "^- \[ \] proof " "$Q" && grep -q "^- \[ \] review " "$Q" && ! grep -q "qa-business" "$Q"'
 
 H="$TMP/test-runs/r5/chain.md"; "$W" init "$H" quick --plan "$R/plan.md" >/dev/null
-for s in setup scope build review proof; do "$W" done "$H" "$s" "t" >/dev/null 2>&1 || "$W" skip "$H" "$s" "t" >/dev/null 2>&1; done
+for s in setup acceptance scope build review proof; do "$W" done "$H" "$s" "t" >/dev/null 2>&1 || "$W" skip "$H" "$s" "user waived acceptance: t" >/dev/null 2>&1; done
 ok "last done step names the final message to the user" '"$W" done "$H" pr "https://x" 2>/dev/null | grep -q "final message to the user"'
 
 U="$TMP/ui"; mkdir -p "$U"; git -C "$U" init -q -b main; git -C "$U" -c user.email=t@t -c user.name=t commit -q --allow-empty -m base
@@ -125,6 +125,15 @@ ok "screens cannot be skipped after the ui step" '! "$W" skip "$X" screens "plan
 ok "screens needs the user approval quote" '! "$W" done "$X" screens "looks good" 2>/dev/null && "$W" done "$X" screens "user approved: \"pode seguir\"" >/dev/null 2>&1'
 mkdir -p "$TMP/.claude/x-runs/r6"; cp "$V" "$TMP/.claude/x-runs/r6/chain.md"; printf 'rule\n' >"$TMP/.claude/x-runs/r6/constraints.md"
 ok "init lists constraints of earlier runs of the project" 'HOME="$TMP" "$W" init "$TMP/test-runs/r8/chain.md" implement --project "$U" 2>/dev/null | grep "r6/constraints.md" >/dev/null'
+
+A="$TMP/test-runs/r9/chain.md"; "$W" init "$A" quick --project "$R" --plan "$R/plan.md" >/dev/null
+ok "acceptance needs acceptance.md" '! "$W" done "$A" acceptance "user approved: \"ok\"" 2>/dev/null'
+printf '## Requirements\nR-001 a\n## Edge cases\nEC-001 b Cover now\nEC-009 c Out of scope\nBR-002 rule\n' >"$TMP/test-runs/r9/acceptance.md"
+ok "acceptance refuses the agent's own approval" '! "$W" done "$A" acceptance "criteria look complete" 2>/dev/null'
+ok "acceptance cannot be skipped without the user waiver" '! "$W" skip "$A" acceptance "simple change" 2>/dev/null'
+ok "acceptance accepts the user approval" '"$W" done "$A" acceptance "user approved: \"pode\"" >/dev/null 2>&1'
+printf 'R-001\ta\tt1\tpass\t%s\nEC-001\tb\tt2\tpass\t%s\n' "$SHA" "$SHA" >"$TMP/test-runs/r9/evidence.tsv"
+ok "proof refuses a map that leaves out an accepted id" '! "$W" done "$A" proof "$TMP/test-runs/r9/evidence.tsv" 2>"$TMP/p.err" && grep -q BR-002 "$TMP/p.err"'
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
