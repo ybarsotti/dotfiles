@@ -9,6 +9,8 @@ Each step ends before the next one starts, unless the step says otherwise.
 1. **Intake.** A Jira key starts `jira-workflow`, which claims the ticket
    (`_shared/ticket-start.md`). Otherwise you run `/simple-plan` (small or medium change) or
    `/deep-plan` (large or risky change). `_shared/plan-routing.md` holds the criteria.
+   `/quick` is the fast path for a small change with no UI and no business risk: a short plan,
+   TDD, one reviewer, the `proof` step and the PR, with no plan gate, panel review or QA agents.
 2. **Repository workflow.** The planning skill reads the repository's own workflow first
    (`_shared/repo-workflow.md`). A stage that the repository covers replaces the matching
    chain step, so one change never goes through two review systems.

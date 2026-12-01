@@ -19,6 +19,11 @@ evidence shows any of these:
 The lean path is `/simple-plan`, or the `fast` workflow mode. Recommend it for any other
 narrow change: one module, a pattern that the repository already has, no new contract.
 
+The fastest path is `/quick`. Recommend it when the change has no UI and none of the thorough
+criteria, stays in one module with about 5 files or fewer, and has one reasonable reading.
+It drops the plan gate, the panel review and the QA agents, and keeps TDD, one reviewer and
+the proof per requirement.
+
 In a repository with `.workflow/config.json`, an active `kind: business` rule whose `paths`
 match the changed files is a reason for the thorough path. The repository's
 `.workflow/modes.md` overrides this list when the two differ.

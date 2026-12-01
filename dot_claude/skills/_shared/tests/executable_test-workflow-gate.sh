@@ -105,5 +105,8 @@ printf 'R-001\ta\tt1\tpass\t%s\nEC-001\tb\tt2\tdeferred by user: "ship without i
 ok "evidence check passes with every id proved or deferred" '"$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
 ok "proof step accepts a passing evidence file" '"$W" done "$P" proof "$E" >/dev/null 2>&1'
 
+Q="$TMP/test-runs/r4/chain.md"; "$W" init "$Q" quick --plan "$R/plan.md" >/dev/null
+ok "quick flow has review and proof but no QA agents" 'grep -q "^- \[ \] proof " "$Q" && grep -q "^- \[ \] review " "$Q" && ! grep -q "qa-business" "$Q"'
+
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
