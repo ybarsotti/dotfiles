@@ -167,6 +167,9 @@ starts the `ui-designer` worker.
 The plan states the breakpoints and the keyboard path as acceptance criteria, not as good
 intentions. Fold the answer into the plan's `UI design pass` section, and into `Project fit`,
 `Affected files` and `Edge cases`. The plan names the existing component it reuses.
+Before the plan gate, show the user the canvas link and the artboard images, and wait. Mark the
+`screens` step done with `user approved: <their words>`. A plan approval does not approve the
+screens, and no screen is built before this step.
 Skip this when the change touches no interface, and record that you skipped it.
 
 Read `~/.claude/skills/_shared/plan-format.md` and follow it completely. It owns the document

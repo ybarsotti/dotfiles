@@ -119,5 +119,12 @@ V="$TMP/test-runs/r6/chain.md"; "$W" init "$V" implement --project "$U" >/dev/nu
 ok "qa-ui cannot be skipped when the branch changes a UI file" '! "$W" skip "$V" qa-ui "user reply: no need mobile QA" 2>/dev/null'
 ok "qa-ui skip works with the user waiver of qa-ui" '"$W" skip "$V" qa-ui "user waived qa-ui: \"skip qa-ui\"" >/dev/null 2>&1'
 
+X="$TMP/test-runs/r7/chain.md"; "$W" init "$X" simple-plan --project "$U" >/dev/null
+"$W" done "$X" ui "canvas" >/dev/null 2>&1
+ok "screens cannot be skipped after the ui step" '! "$W" skip "$X" screens "plan approved" 2>/dev/null'
+ok "screens needs the user approval quote" '! "$W" done "$X" screens "looks good" 2>/dev/null && "$W" done "$X" screens "user approved: \"pode seguir\"" >/dev/null 2>&1'
+mkdir -p "$TMP/.claude/x-runs/r6"; cp "$V" "$TMP/.claude/x-runs/r6/chain.md"; printf 'rule\n' >"$TMP/.claude/x-runs/r6/constraints.md"
+ok "init lists constraints of earlier runs of the project" 'HOME="$TMP" "$W" init "$TMP/test-runs/r8/chain.md" implement --project "$U" 2>/dev/null | grep "r6/constraints.md" >/dev/null'
+
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

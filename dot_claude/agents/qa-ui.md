@@ -58,13 +58,20 @@ $W status "$F"                    # what is done and what is left
    Start every browser of the app with the same `--session-name qa-ui-<app>`, so the login
    state survives a browser restart. Log in once; after a restart, check that you are still
    logged in before you take a screenshot. Take each state
-   at 1440 px and at 390 px. Drive the app into each state through the UI or through fixture
+   at 1920 px, 1440 px and 390 px. Drive the app into each state through the UI or through fixture
    data.
 4. Compare element by element. Copy that explains internals (a job, a schedule, a sync, an
    API) breaks section 6b of `ui-quality.md` and is a difference even when it matches the
    canvas. Check layout, alignment, spacing, size, copy, color, type,
    radius, icon, focus ring, hover, and each state. Check that the 390 px layout stacks and
    does not scroll sideways.
+   Then judge each screen on its own, without the canvas. A screen that matches a weak canvas
+   still fails. Each of these is a `major` row, also when the canvas has it:
+   - no visible navigation: a menu with no surface, border or active state reads as loose text;
+   - at 1920 px, content that stops short and leaves a wide empty side;
+   - empty frames, placeholders or ornaments that hold no content;
+   - no overview of the main task on the first screen (section 1 of `ui-quality.md`);
+   - a page in another language than the product, such as an English "not found" page.
 5. Check the motion against the motion spec, when the plan has one. For each interactive
    element, hover it, focus it with the keyboard, press it and open it with the
    `agent-browser:agent-browser` skill. Screenshot each state, and record a short video of

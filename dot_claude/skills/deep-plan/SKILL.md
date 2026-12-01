@@ -132,7 +132,9 @@ plan format on every run, then record it with `superpowers-invoke.sh "$RUN_DIR" 
 2. Record the receipt.
 3. Start the `ui-designer` agent as an Orca worker with `--keep-open` when the change touches an
    interface. Answer its copy request with the `ux-writer` agent in `write` mode. When it hands
-   over, run the `ux-writer` in `review` mode on the final `copy.tsv`, and send the table back.
+   over, run the `ux-writer` in `review` mode on the final `copy.tsv`, and send the table back. Before the plan gate, show the user the canvas link and the artboard images, and wait. Mark
+   the `screens` step done with `user approved: <their words>`. A plan approval does not
+   approve the screens, and no screen is built before this step.
 4. Run `~/.claude/skills/deep-plan/scripts/dispatch-planners.sh "$RUN_DIR" "$TASK_DESC"`. It runs
    the Opus planner and the Codex planner (skipped with `--no-codex`) headless, in parallel.
 5. Synthesize **one** merged plan into `$RUN_DIR/plan.md`. Resolve disagreements by keeping the

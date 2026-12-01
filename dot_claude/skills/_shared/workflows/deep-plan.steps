@@ -10,6 +10,7 @@ draft|Two planners in parallel (Phase 1.5)
 plan-review|Persona review loop, --max-plan-iter rounds at most (Phase 2)
 qa-plan|/qa-plan, when a flow or a screen changes (Phase 2.4)
 subplans|Subplan fan-out, when the plan is parallel (Phase 2.5)
+screens|The user sees the canvas screens and approves them, when a screen changes
 gate|finalize-plan.sh and Plannotator gate (Phase 3)
 executor|Execution recommendation (Phase 3.5)
 @include chain.steps

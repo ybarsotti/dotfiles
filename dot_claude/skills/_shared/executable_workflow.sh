@@ -102,6 +102,9 @@ check_noskip() {
   case " $NOSKIP " in
     *" $id "*) if any_build_done "$file"; then die "'$id' cannot be skipped after code was built. Run it."; fi ;;
   esac
+  if [ "$id" = screens ] && rows "$file" | awk -F'\t' '$1 == "x" && $2 == "ui" { f = 1 } END { exit !f }'; then
+    die "'screens' cannot be skipped: the ui step ran, so screens change. Show the canvas screens to the user and wait for the approval."
+  fi
   # A changed screen needs the qa-ui agent, also a new value shown by an existing component.
   # A waiver of the mobile check is not a waiver of qa-ui.
   if [ "$id" = qa-ui ] && any_build_done "$file" && [[ "$reason" != "user waived qa-ui: "?* ]]; then
@@ -143,7 +146,26 @@ cmd_init() {
     log_line "$file" "init $flow"
   fi
   printf '[workflow-gate] tracking %s\n' "$file"
+  earlier_constraints "$file"
   cmd_status "$file"
+}
+
+# The user's rules for a product outlive one run. List the constraints.md of earlier runs of the
+# same project, so a new run reads them before it plans.
+earlier_constraints() {
+  local project remote f p c list=""
+  project="$(sed -n 's/^Project: //p' "$1" | head -1)"
+  [ -n "$project" ] || return 0
+  # Worktrees of one repository have different paths, so match on the origin URL too.
+  remote="$(git -C "$project" remote get-url origin 2>/dev/null)" || remote=""
+  for f in "$HOME"/.claude/*-runs/*/chain.md "$HOME"/.codex/*-runs/*/chain.md; do
+    [ -f "$f" ] && [ "$f" != "$1" ] || continue
+    p="$(sed -n 's/^Project: //p' "$f" | head -1)"
+    [ "$p" = "$project" ] || { [ -n "$remote" ] && [ "$(git -C "$p" remote get-url origin 2>/dev/null)" = "$remote" ]; } || continue
+    c="$(dirname "$f")/constraints.md"
+    [ -s "$c" ] && list+="  $c"$'\n'
+  done
+  [ -z "$list" ] || printf 'Earlier constraints of this project. Read them before you plan, and copy each one that still holds:\n%s' "$list"
 }
 
 cmd_add() {
@@ -204,6 +226,11 @@ cmd_done() {
       open_threads="$(pr_open_threads "$first")"
       [ -z "$open_threads" ] || die "'pr' has unresolved review threads. Run address-pr-comments, then mark it again:
 $open_threads"
+      ;;
+    screens)
+      # The user approves the screens, not the agent. A plan approval does not cover them.
+      [[ "$evidence" =~ ^user\ approved:\ .+ ]] \
+        || die "'screens' needs the user's approval of the canvas screens: 'user approved: <quote>'. Show the screens to the user first."
       ;;
     proof)
       # Each requirement of the plan needs a passing proof at HEAD, checked, not claimed.

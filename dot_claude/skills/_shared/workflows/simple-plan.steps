@@ -10,6 +10,7 @@ draft|Draft the plan in the plan format (Phase 2)
 plan-review|plan-reviewer agents in parallel, 3 rounds at most (Phase 3)
 blindspot|Blindspot pass (Phase 3.5)
 shed-light|shed-light, when the plan adds machinery (Phase 4)
+screens|The user sees the canvas screens and approves them, when a screen changes
 gate|Plan page and Plannotator gate until no annotations (Phase 4)
 stamp|Stamp and commit the approved plan (Phase 4)
 post-plan|workflow-post-plan, when .workflow/config.json exists (Phase 4)

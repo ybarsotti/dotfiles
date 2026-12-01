@@ -53,7 +53,7 @@ Every layout you draw starts from the screen as it is. Do this step before you d
    is not clear from the code.
    1. Open each screen with the `agent-browser:agent-browser` skill and the user's logged-in
       profile. Start the app with the project's run command when it is not running.
-   2. Screenshot each screen at 1440 px and at 390 px, in each state you can reach.
+   2. Screenshot each screen at 1920 px, 1440 px and 390 px, in each state you can reach.
    3. Save the screenshots in `screens/` of the output folder, as `<screen>-<width>.png`.
 3. Add a `## Current screens` section to `design-map.md`. Give each screen its route, its
    `path:line`, its screenshots, and the layout you see: regions, order, grid and density.
@@ -103,7 +103,7 @@ The builders and the reviewers compare against images, not against the canvas so
 that reads the source as text does not see the design.
 
 1. Screenshot each artboard in its focused view with the `agent-browser:agent-browser` skill,
-   at 1440 px and at 390 px.
+   at 1920 px, 1440 px and 390 px.
 2. Save each one as `<output folder>/design/<artboard>-<width>.png`.
 3. Open two of the images and check that they show the artboard, not a blank or a login page.
    When the canvas does not render, say so and stop. Do not hand over without images.
