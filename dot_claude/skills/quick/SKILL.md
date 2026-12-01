@@ -40,8 +40,8 @@ $W init "$RUN_DIR/chain.md" quick --project "$PWD" --plan "$RUN_DIR/plan.md"
 ```
 
 First agree on acceptance with `~/.claude/skills/_shared/acceptance.md`, in its short form: a
-few requirements, the business rules (often "none"), one Given/When/Then each, and the edge
-cases. Show `$RUN_DIR/acceptance.md` and wait for the user's answer. This is the only point
+few requirements, the business rules (often "none"), one Given/When/Then each, the edge
+cases, and `## How it will work` in 2 or 3 lines. Show `$RUN_DIR/acceptance.md` and wait for the user's answer. This is the only point
 where `/quick` waits. Mark `acceptance` done with `user approved: <their words>`.
 
 Then write `$RUN_DIR/plan.md` with two parts, and nothing more:
