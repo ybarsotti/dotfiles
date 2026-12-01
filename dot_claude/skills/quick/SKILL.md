@@ -64,10 +64,15 @@ Build in this session. Do not start implementer workers for a `/quick` change.
 
 Start one reviewer on the diff against the base branch:
 
-- **Claude Code:** `Agent(subagent_type="feature-dev:code-reviewer")`. Give it the base, the
-  plan path and the changed files. Do not pass `model`.
-- **Codex:** one review subagent, or `codex exec -m gpt-6.1-terra --sandbox read-only` with
-  the same brief.
+- **Claude Code:** `Agent(subagent_type="quick-reviewer")`. Give it the base, the plan path
+  and the changed files. Do not pass `model`.
+- **Codex:** the `quick-reviewer` subagent, or `codex exec -m gpt-6.1-terra --sandbox
+  read-only` with this brief: "Read `~/.claude/agents/quick-reviewer.md` and follow it", plus
+  the base, the plan path and the changed files.
+
+The `quick-reviewer` agent applies the user's review standards: the checklists of the
+`/deep-review` personas and a strict bar on structure and file size. Do not swap in a
+generic reviewer.
 
 Fix each finding that is a real bug, a broken requirement or a security issue. Send the fix
 back to the same reviewer once. Two rounds at most. Record a finding that you reject, and
