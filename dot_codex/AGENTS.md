@@ -112,7 +112,8 @@ When interacting with Cloudflare, use the cf CLI unless the project has a Wrangl
   brief. A constraint holds until the user changes it.
 - Run every step of a skill. Skip a planning or review step (grill, plan review, a review
   round, blindspot, Plannotator, code review, QA) only when the user's message names that
-  step. Quote that message in the skip reason.
+  step. Quote that message in the skip reason. A waiver covers only what it names: "no need
+  mobile QA" drops the 390 px check, not the `qa-ui` agent.
 - When you summarize a handoff, a ticket or a document, list each item you drop or defer,
   with the reason.
 - Mark each fact about an external system as READ, with its source, or INFERRED. Never state

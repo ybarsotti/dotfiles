@@ -112,5 +112,12 @@ H="$TMP/test-runs/r5/chain.md"; "$W" init "$H" quick --plan "$R/plan.md" >/dev/n
 for s in setup scope build review proof; do "$W" done "$H" "$s" "t" >/dev/null 2>&1 || "$W" skip "$H" "$s" "t" >/dev/null 2>&1; done
 ok "last done step names the final message to the user" '"$W" done "$H" pr "https://x" 2>/dev/null | grep -q "final message to the user"'
 
+U="$TMP/ui"; mkdir -p "$U"; git -C "$U" init -q -b main; git -C "$U" -c user.email=t@t -c user.name=t commit -q --allow-empty -m base
+git -C "$U" update-ref refs/remotes/origin/main HEAD; mkdir -p "$U/src"; echo x >"$U/src/Card.tsx"
+git -C "$U" add -A; git -C "$U" -c user.email=t@t -c user.name=t commit -q -m ui
+V="$TMP/test-runs/r6/chain.md"; "$W" init "$V" implement --project "$U" >/dev/null; "$W" done "$V" build "abc" >/dev/null 2>&1
+ok "qa-ui cannot be skipped when the branch changes a UI file" '! "$W" skip "$V" qa-ui "user reply: no need mobile QA" 2>/dev/null'
+ok "qa-ui skip works with the user waiver of qa-ui" '"$W" skip "$V" qa-ui "user waived qa-ui: \"skip qa-ui\"" >/dev/null 2>&1'
+
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

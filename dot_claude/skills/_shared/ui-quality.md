@@ -18,6 +18,12 @@ done, and the user must never need to ask for the polish.
   big. Put what is done last, or collapse it. A flat list sorted by date is a defect when some
   rows need action and others do not. Example: "3 to ship today" leads; shipped orders fold.
 
+- A new value shown by an existing component is a UI change: a new status, badge or label.
+  Size it by what it means to the user. An exception such as returned, failed or cancelled
+  needs more weight than a routine step, and it goes where the user looks first. The
+  component's fallback style, such as a plain outline badge for an unknown status, is not a
+  design. The visual pass of section 11 and the `qa-ui` agent apply to it.
+
 ## 1b. Design direction, before the first artboard or line of UI code
 
 The checks of this file only remove defects. They do not give a screen character. A screen

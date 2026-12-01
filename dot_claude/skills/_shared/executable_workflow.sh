@@ -70,11 +70,46 @@ set_row() {
   mv "$tmp" "$file"
 }
 
+# Print the UI files that the branch changes against its base: screens, components, styles.
+ui_files() {
+  local project base ref
+  project="$(sed -n 's/^Project: //p' "$1" | head -1)"
+  [ -d "${project:-}" ] || return 0
+  for ref in origin/HEAD origin/main origin/master; do
+    base="$(git -C "$project" merge-base HEAD "$ref" 2>/dev/null)" && break
+  done
+  [ -n "${base:-}" ] || return 0
+  git -C "$project" diff --name-only "$base" HEAD 2>/dev/null \
+    | grep -E '\.(tsx|jsx|vue|svelte|css|scss|html)$' | grep -vE '(\.|/)(test|spec|stories)[./]|__tests__/' || true
+}
+
+# Print one line per unresolved review thread of a GitHub PR URL. Print nothing when gh is
+# missing or the URL is not a PR, so the check never blocks work it cannot see.
+pr_open_threads() {
+  local url="$1" owner repo num
+  [[ "$url" =~ github\.com/([^/]+)/([^/]+)/pull/([0-9]+) ]] || return 0
+  owner="${BASH_REMATCH[1]}" repo="${BASH_REMATCH[2]}" num="${BASH_REMATCH[3]}"
+  command -v gh >/dev/null || return 0
+  gh api graphql -F o="$owner" -F r="$repo" -F n="$num" -f query='
+    query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){
+      reviewThreads(first:100){nodes{isResolved path line comments(first:1){nodes{body}}}}}}}' \
+    --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved|not)
+      | "  \(.path):\(.line // "-") \(.comments.nodes[0].body | gsub("\n";" ") | .[0:100])"' 2>/dev/null || true
+}
+
 check_noskip() {
-  local file="$1" id="$2"
+  local file="$1" id="$2" reason="${3:-}" ui
   case " $NOSKIP " in
     *" $id "*) if any_build_done "$file"; then die "'$id' cannot be skipped after code was built. Run it."; fi ;;
   esac
+  # A changed screen needs the qa-ui agent, also a new value shown by an existing component.
+  # A waiver of the mobile check is not a waiver of qa-ui.
+  if [ "$id" = qa-ui ] && any_build_done "$file" && [[ "$reason" != "user waived qa-ui: "?* ]]; then
+    ui="$(ui_files "$file" | head -5)"
+    [ -z "$ui" ] || die "'qa-ui' cannot be skipped: the branch changes UI files:
+$ui
+Run the qa-ui agent. Only the user's message that names qa-ui can waive it: use 'skip' with that quote after 'user waived qa-ui:'."
+  fi
 }
 
 cmd_init() {
@@ -163,6 +198,13 @@ cmd_done() {
         *) die "'report' needs the path of the report page (index.html), not '$evidence'" ;;
       esac
       ;;
+    pr)
+      # A PR with an open review thread is not done: reply and resolve it (address-pr-comments).
+      local open_threads
+      open_threads="$(pr_open_threads "$first")"
+      [ -z "$open_threads" ] || die "'pr' has unresolved review threads. Run address-pr-comments, then mark it again:
+$open_threads"
+      ;;
     proof)
       # Each requirement of the plan needs a passing proof at HEAD, checked, not claimed.
       local plan project
@@ -191,7 +233,7 @@ final_handoff() {
 cmd_mark() {
   local file="$1" id="$2" mark="$3" verb="$4" text="${5:-}"
   [ -n "$text" ] || die "$verb needs a reason"
-  [ "$mark" = "-" ] && check_noskip "$file" "$id"
+  [ "$mark" = "-" ] && check_noskip "$file" "$id" "$text"
   set_row "$file" "$id" "$mark" "$verb: $text"
   log_line "$file" "$verb $id: $text"
 }
