@@ -139,6 +139,14 @@ done. Deliver the polished version first. Do not wait for the user to ask.
   with the reason.
 - Mark each fact about an external system as READ, with its source, or INFERRED. Never state
   an INFERRED fact as a fact.
+- Each question to the user stands alone. The user does not keep a list, so an id or a label
+  without its text means nothing to them. Never write "I am still waiting on X, Y and Z".
+  For each open question, give the context in one sentence, the options, your recommendation
+  and what each answer changes. Ask again with the full text each time.
+- Ask only what blocks the work. When a question has a safe default, take it. Record it in
+  `decisions.md` in the run folder, and tell the user in one line that they can reverse it.
+- Keep each open question in `open-questions.md` in the run folder. Remove it when the user
+  answers it or when the work no longer needs it. Re-read the file before you ask again.
 
 # Agent Models
 
