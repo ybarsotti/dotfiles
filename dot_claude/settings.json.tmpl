@@ -126,6 +126,16 @@
         ]
       },
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/push-guard.sh",
+            "timeout": 40
+          }
+        ]
+      },
+      {
         "matcher": "Agent|Task|Bash",
         "hooks": [
           {

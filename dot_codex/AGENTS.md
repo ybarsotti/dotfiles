@@ -43,6 +43,12 @@ Use the code-intelligence MCP servers in `~/.codex/config.toml` when they are av
   `-m gpt-6.1-terra`.
 - Open a pull request only with the `pr-description` skill (`/ship-it`). Never run `gh pr create`
   by hand.
+- Push once per round. Commit the code, then the evidence that proves it, then push both
+  together. Each push restarts CI, and a push during a CI run cancels that run.
+- Before a push that adds a migration, rebase on the PR base. When the base added a migration
+  in the same folder, delete yours and generate it again on top of the base.
+- The `push-guard.sh` hook refuses a docs-only push while CI runs, and a migration that
+  conflicts with the base.
 
 # graphify
 

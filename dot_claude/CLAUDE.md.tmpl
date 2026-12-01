@@ -180,6 +180,13 @@ hand. This applies to every agent and every workflow. `/ship-it` refuses to open
 build chain ran: a code review at HEAD, QA for a changed flow or screen, and `qa-ui` parity
 when a design canvas exists.
 
+- Push once per round. Commit the code, then the evidence that proves it, then push both
+  together. Each push restarts CI, and a push during a CI run cancels that run.
+- Before a push that adds a migration, rebase on the PR base. When the base added a migration
+  in the same folder, delete yours and generate it again on top of the base.
+- The `push-guard.sh` hook refuses a docs-only push while CI runs, and a migration that
+  conflicts with the base.
+
 # Agents in Orca
 
 When `orca worktree current` resolves, start each agent that builds, fixes, runs QA or records
