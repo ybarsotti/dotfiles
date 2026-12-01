@@ -319,6 +319,14 @@ emit "<div class=\"kv\"><span class=\"k\">Contract file</span><span class=\"v mo
 emit '</div>'
 emit "<p class=\"note\">Plan: <span class=\"mono\">$(escs "$PLAN_PATH")</span><br>Worktree: <span class=\"mono\">$(escs "$CWD")</span><br>Contract sha256: <span class=\"mono\">$(escs "$CONTRACT_SHA")</span></p>"
 
+# ─── How it works ──────────────────────────────────────────────────────────
+# how.md is the read-only explanation of the change (after-approval.md section 8).
+
+if [ -s "$RUN_DIR/how.md" ]; then
+  emit '<h2>How it works</h2>'
+  emit "<div style=\"white-space: pre-wrap\">$(esc <"$RUN_DIR/how.md")</div>"
+fi
+
 # ─── What was built ────────────────────────────────────────────────────────
 
 emit '<h2>What was built</h2>'

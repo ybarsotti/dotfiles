@@ -142,6 +142,9 @@ Phase 5 first. Then open the PR with `/ship-it` and its watch.
 
 ## Phase 5 — Run report (step 8 of the chain)
 
+Write `RUN_DIR/how.md` first, with the read-only agent and the brief of
+`_shared/after-approval.md` section 8. The script puts it in the report as "How it works".
+
 ```bash
 build-run-report.sh RUN_DIR --final-sha <full-sha> \
   --review ~/.claude/deep-review-runs/<RUN_ID>/report.md --qa <qa-index.html>

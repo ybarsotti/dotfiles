@@ -238,16 +238,31 @@ the fixes>..HEAD` once on the fixes only. Do not review the whole change again.
 
 `/deep-execute` builds its report with `build-run-report.sh`. That script reads the lane
 records of a run (`manifest.json`, `events.jsonl`, `decision.sh` output), which options B, C
-and D do not write. For options B, C and D, write `$RUN_DIR/report/index.html` yourself. It is one self-contained page with these sections:
+and D do not write. For options B, C and D, write `$RUN_DIR/report/index.html` yourself.
+
+First write `$RUN_DIR/how.md`, so the user can hold the change in mind without reading the
+code. Start one read-only agent with the brief below and save its answer. Under Claude Code,
+use `Agent(subagent_type="general-purpose")` without `model`. Under Codex, use one read-only
+subagent. Present its text as it is, with light edits only.
+
+> You write an architectural explanation for a senior engineer who knows the product but has
+> not read this code. Read the diff from <base> to <HEAD> and the code around it, read-only.
+> Explain: the subsystem and its parts; the runtime flow before and after the change, step
+> by step, with `file:line`; the data shape that the change adds or changes; where each new
+> piece lives and why there; and what the change does not touch. Add one Mermaid flowchart
+> of the new flow. Use 600 words or fewer.
+
+The report is one self-contained page with these sections:
 
 1. **Summary** — what was built, the ticket, the branch, the frozen SHA.
-2. **Requirements** — the ticket coverage table, each row with its proof.
-3. **Decisions** — each row of `decisions.md` and each `D-NNN` deviation.
-4. **Review** — the findings, what was fixed, and the open findings.
-5. **Tests** — the test commands and their results, and each QA scenario with its verdict.
-6. **UI parity** — for each element, the artboard and the implementation side by side.
-7. **Evidence** — the screenshots and the videos.
-8. **Open items** — everything still open, with the reason.
+2. **How it works** — the text of `how.md`, with its Mermaid flowchart rendered.
+3. **Requirements** — the ticket coverage table, each row with its proof.
+4. **Decisions** — each row of `decisions.md` and each `D-NNN` deviation.
+5. **Review** — the findings, what was fixed, and the open findings.
+6. **Tests** — the test commands and their results, and each QA scenario with its verdict.
+7. **UI parity** — for each element, the artboard and the implementation side by side.
+8. **Evidence** — the screenshots and the videos.
+9. **Open items** — everything still open, with the reason.
 
 Copy each image and video into `$RUN_DIR/report/media/` and link it by a relative path.
 
