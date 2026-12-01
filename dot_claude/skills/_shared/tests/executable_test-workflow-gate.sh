@@ -108,5 +108,9 @@ ok "proof step accepts a passing evidence file" '"$W" done "$P" proof "$E" >/dev
 Q="$TMP/test-runs/r4/chain.md"; "$W" init "$Q" quick --plan "$R/plan.md" >/dev/null
 ok "quick flow has review and proof but no QA agents" 'grep -q "^- \[ \] proof " "$Q" && grep -q "^- \[ \] review " "$Q" && ! grep -q "qa-business" "$Q"'
 
+H="$TMP/test-runs/r5/chain.md"; "$W" init "$H" quick --plan "$R/plan.md" >/dev/null
+for s in setup scope build review proof; do "$W" done "$H" "$s" "t" >/dev/null 2>&1 || "$W" skip "$H" "$s" "t" >/dev/null 2>&1; done
+ok "last done step names the final message to the user" '"$W" done "$H" pr "https://x" 2>/dev/null | grep -q "final message to the user"'
+
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

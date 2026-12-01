@@ -175,6 +175,17 @@ cmd_done() {
   esac
   set_row "$file" "$id" x "$evidence"
   log_line "$file" "done $id: $evidence"
+  final_handoff "$file"
+}
+
+# The last step is done: say what the final message to the user must hold. Without this, the
+# report sits in the run folder and the user never sees it.
+final_handoff() {
+  [ "$(left_count "$1")" = 0 ] || return 0
+  local report
+  report="$(rows "$1" | awk -F'\t' '$1 == "x" && $2 == "report" { split($4, w, " "); print w[1] }')"
+  printf 'All steps are done. Your final message to the user must hold: what was needed, the result, what the user can expect next, and the evidence for each requirement.\n'
+  [ -z "$report" ] || printf 'Give the run report link (artifact) and its path: %s\n' "$report"
 }
 
 cmd_mark() {
