@@ -1,0 +1,19 @@
+#!/bin/sh
+# codex — run Codex with --dangerously-bypass-hook-trust by default.
+#
+# Codex asks again to trust each hook after every plugin or hook change. Codex 0.172.0 has no
+# config.toml key for the bypass, only the CLI flag. A shell alias covers only a typed command,
+# so this wrapper sits first in PATH and covers Orca panes and scripts too.
+here=$(cd "$(dirname "$0")" && pwd)
+real=
+IFS=:
+for d in $PATH; do
+  [ "$d" = "$here" ] && continue
+  if [ -x "$d/codex" ]; then real="$d/codex"; break; fi
+done
+unset IFS
+[ -n "$real" ] || { echo "codex wrapper: no codex found in PATH" >&2; exit 127; }
+case " $* " in
+  *" --dangerously-bypass-hook-trust "*) exec "$real" "$@" ;;
+esac
+exec "$real" --dangerously-bypass-hook-trust "$@"
