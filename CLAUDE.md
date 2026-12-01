@@ -209,7 +209,7 @@ This project is indexed by GitNexus as **chezmoi** (421 symbols, 530 relationshi
 2. **Match your task to a skill below** and **read that skill file**
 3. **Follow the skill's workflow and checklist**
 
-> If step 1 warns the index is stale, run `npx gitnexus analyze` in the terminal first.
+> If step 1 warns the index is stale, run `gitnexus analyze` in the terminal first.
 
 ## Skills
 

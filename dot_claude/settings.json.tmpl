@@ -116,6 +116,16 @@
     ],
     "PreToolUse": [
       {
+        "matcher": "Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/gitnexus-hook.sh",
+            "timeout": 20
+          }
+        ]
+      },
+      {
         "matcher": "Agent|Task|Bash",
         "hooks": [
           {
@@ -212,6 +222,16 @@
       }
     ],
     "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/gitnexus-hook.sh",
+            "timeout": 20
+          }
+        ]
+      },
       {
         "matcher": "Edit|Write",
         "hooks": [

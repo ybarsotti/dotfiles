@@ -82,7 +82,7 @@ print(fallback)
 PY
 )"
   fi
-  parts+=("gitnexus: .gitnexus index detected for ${repo_name:-$(basename "$cwd")}. Use GitNexus MCP for architecture, flows, impact analysis before symbol edits, and detect_changes before commits. If stale, run gitnexus analyze --index-only.")
+  parts+=("gitnexus: .gitnexus index detected for ${repo_name:-$(basename "$cwd")}. Pass repo=$cwd to every GitNexus MCP call. Run impact before you change a shared symbol. If stale, run gitnexus analyze --index-only.")
 fi
 
 graph_roots=()

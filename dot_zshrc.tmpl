@@ -250,9 +250,9 @@ codeintel-init() {
     repo="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "✗ not a git repo"; return 1; }
     cd "$repo" || return 1
     echo "→ codeintel-init in $repo"
-    if command -v npx &>/dev/null; then
+    if command -v gitnexus &>/dev/null; then
         echo "  • gitnexus analyze..."
-        npx gitnexus analyze || echo "  ✗ gitnexus failed"
+        gitnexus analyze || echo "  ✗ gitnexus failed"
     fi
     if command -v graphify &>/dev/null; then
         echo "  • graphify ..."
