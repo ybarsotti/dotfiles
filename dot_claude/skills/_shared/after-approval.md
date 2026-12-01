@@ -144,10 +144,25 @@ the owning lane with `reply.sh RUN_DIR LANE "<finding, file, line, fix>"`, gate 
 Find the app URL in this order: the `base_url` of `qa-plan.yaml`, the QA steps of the plan,
 the project `CLAUDE.md`. Check it with `curl -sf -o /dev/null <url>`.
 
-- It answers: run steps 4 and 5.
+- It answers: run the preflight below, then steps 4 and 5.
 - It does not answer: skip step 5. Record "QA skipped: <url> did not answer" in the report.
   Do not start or rebuild an environment the user did not ask for. Run step 4 anyway when a
   canvas exists: `qa-ui` then compares from the recordings, the screenshots and the code.
+
+**Preflight, once, before any QA agent starts.** An environment defect found inside a QA run
+costs a full restart. Check in one pass, with one script in `$RUN_DIR/qa/preflight.sh`:
+
+1. Sign in with each persona of the QA plan. Record which ones fail.
+2. Check each feature flag, secret and setting that the plan needs, on the frontend and the
+   backend. Check that the deployed SHA is HEAD.
+3. Build the shared test data once: the accounts, catalogs and contracts that several
+   scenarios use. Write their ids to `$RUN_DIR/qa/fixtures.json`. A scenario builds only the
+   data that is its own.
+4. When a scenario compares with `main`, run that baseline on `main` now, not after the
+   branch runs.
+
+List every blocker in one message. Fix the blockers you can fix. Ask the user once for the
+rest, with the options. Start QA only when the preflight passes.
 
 ## 4. UI parity — the `qa-ui` agent
 
@@ -199,6 +214,22 @@ URL, and the output folder `$RUN_DIR/qa/business/`. It runs each requirement and
 API response, the email, the queue. It records a video of each flow.
 
 Run steps 4 and 5 in parallel. They touch different things.
+
+**Split the run by scenario.** One agent with a long list stops early and leaves most
+scenarios unrun. Give each agent one scenario, or a few that share data, with the plan,
+`fixtures.json` and its output file `$RUN_DIR/qa/business/scen/<id>.json`. Run up to 4 agents
+at a time from the start. A scenario is done only when its file exists. An agent that meets a
+blocker writes `BLOCKED` with the reason in its file and stops. The other agents continue.
+Merge the files into one report at the end.
+
+**Time budget.** Give the user the expected QA time before it starts. Tell the user at once,
+with what is done, the blockers and the options, when one of these is true:
+
+- 45 minutes pass and no scenario file exists;
+- a QA run ends with no scenario done;
+- the run takes twice the expected time.
+
+Do not start a third QA run without the user's answer.
 
 ## 6. Fix and re-test
 
