@@ -280,8 +280,9 @@ subagent. Present its text as it is, with light edits only.
 > not read this code. Read the diff from <base> to <HEAD> and the code around it, read-only.
 > Explain: the subsystem and its parts; the runtime flow before and after the change, step
 > by step, with `file:line`; the data shape that the change adds or changes; where each new
-> piece lives and why there; and what the change does not touch. Add one Mermaid flowchart
-> of the new flow. Use 600 words or fewer.
+> piece lives and why there; and what the change does not touch. Compare the build with
+> `## How it will work` in `acceptance.md` and name each difference. Add one Mermaid
+> flowchart of the new flow. Use 600 words or fewer.
 
 The report is one self-contained page with these sections:
 
