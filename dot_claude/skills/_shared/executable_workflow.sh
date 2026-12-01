@@ -10,6 +10,7 @@
 #   workflow.sh init   <file> <flow> [--project DIR] [--plan PATH]
 #   workflow.sh add    <file> <id> <title> [--after <id>]
 #   workflow.sh done   <file> <id> <evidence>      evidence: an existing path, a URL or a command
+#                                                  proof: the evidence.tsv path; it must pass evidence-check.sh
 #   workflow.sh skip   <file> <id> <reason>
 #   workflow.sh wait   <file> <id> <what>          an Orca worker or a background job
 #   workflow.sh block  <file> <id> <question>      a question to the user
@@ -162,6 +163,15 @@ cmd_done() {
         *) die "'report' needs the path of the report page (index.html), not '$evidence'" ;;
       esac
       ;;
+    proof)
+      # Each requirement of the plan needs a passing proof at HEAD, checked, not claimed.
+      local plan project
+      plan="$(sed -n 's/^Plan: //p' "$file" | head -1)"
+      project="$(sed -n 's/^Project: //p' "$file" | head -1)"
+      [ -n "$plan" ] || die "'proof' needs a 'Plan:' line in $file (init --plan)"
+      "$HERE/evidence-check.sh" "$plan" "${first/#\~/$HOME}" --repo "${project:-$PWD}" >&2 \
+        || die "'proof' needs a passing evidence check, not '$evidence'"
+      ;;
   esac
   set_row "$file" "$id" x "$evidence"
   log_line "$file" "done $id: $evidence"
@@ -222,7 +232,7 @@ cmd_check() {
   exit 0
 }
 
-[ $# -ge 2 ] || { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 cmd="$1"; file="$2"; shift 2
 [ "$cmd" = init ] || [ -f "$file" ] || die "no step file $file. Run init first."
 case "$cmd" in

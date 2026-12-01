@@ -13,9 +13,10 @@ trap 'rm -rf "$TMP"' EXIT
 # Lay the files out as chezmoi applies them, without the executable_ prefix.
 mkdir -p "$TMP/shared"
 cp "$SRC_SHARED/executable_workflow.sh" "$TMP/shared/workflow.sh"
+cp "$SRC_SHARED/executable_evidence-check.sh" "$TMP/shared/evidence-check.sh"
 cp -R "$SRC_SHARED/workflows" "$TMP/shared/workflows"
 cp "$SRC_HOOKS/executable_workflow-gate.sh" "$TMP/gate.sh"
-chmod +x "$TMP/shared/workflow.sh" "$TMP/gate.sh"
+chmod +x "$TMP/shared/workflow.sh" "$TMP/shared/evidence-check.sh" "$TMP/gate.sh"
 W="$TMP/shared/workflow.sh"
 export WORKFLOW_SH="$W" XDG_STATE_HOME="$TMP/state" WORKFLOW_TRUSTED_ROOT="$TMP"
 
@@ -84,6 +85,25 @@ ok "hook ignores a step file outside a run folder" 'hook "$T4"'
 "$W" done "$F" review "/deep-review: 0 HIGH" >/dev/null
 "$W" close "$F" "test" >/dev/null
 ok "hook lets a finished workflow stop" 'hook "$T1"'
+
+# The proof step: each Evidence map id needs a passing proof at HEAD.
+R="$TMP/repo"; mkdir -p "$R"; git -C "$R" init -q; git -C "$R" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+SHA="$(git -C "$R" rev-parse --short HEAD)"
+printf '# Plan\n\n## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| R-001 | a | `t1` | test |\n| <rule id> | x | y | z |\n| EC-001 | b | `t2` | test |\n\n## QA\n| id | x |\n' >"$R/plan.md"
+P="$TMP/test-runs/r3/chain.md"; "$W" init "$P" implement --project "$R" --plan "$R/plan.md" >/dev/null
+E="$TMP/test-runs/r3/evidence.tsv"; EC="$TMP/shared/evidence-check.sh"
+printf 'R-001\ta\tt1\tpass\t%s\n' "$SHA" >"$E"
+ok "evidence check fails on a missing id" '! "$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
+ok "proof step refuses a missing id" '! "$W" done "$P" proof "$E" 2>/dev/null'
+printf 'EC-001\tb\tt2\tfail\t%s\n' "$SHA" >>"$E"
+ok "evidence check fails on a failed proof" '! "$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
+printf 'R-001\ta\tt1\tpass\t%s\nEC-001\tb\tt2\tpass\tdeadbee\n' "$SHA" >"$E"
+ok "evidence check fails on a proof at an old SHA" '! "$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
+printf 'R-001\ta\tt1\tpass\t%s\nEC-001\tb\tt2\tpass\t%s\nR-999\tz\tt\tpass\t%s\n' "$SHA" "$SHA" "$SHA" >"$E"
+ok "evidence check fails on an id not in the map" '! "$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
+printf 'R-001\ta\tt1\tpass\t%s\nEC-001\tb\tt2\tdeferred by user: "ship without it"\t%s\n' "$SHA" "$SHA" >"$E"
+ok "evidence check passes with every id proved or deferred" '"$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
+ok "proof step accepts a passing evidence file" '"$W" done "$P" proof "$E" >/dev/null 2>&1'
 
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

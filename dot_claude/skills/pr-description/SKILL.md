@@ -73,8 +73,10 @@ Follow sections 2, 4 and 5 of `~/.claude/skills/_shared/spec-evidence.md`.
 2. **Run each proof at HEAD.** Run every `test` and `command` proof, link every `qa` proof to
    the `--evidence` artifact, and write one line per row to `$RUN_DIR/evidence.tsv`. Read
    `references/proofs.md` before you build the rows. It holds the row sources and the line format.
-3. **A failed or missing proof blocks the PR.** Fix it, or ask the user to defer the row with a
-   reason. Never write `pass` for a proof that did not run.
+3. **A failed or missing proof blocks the PR.** Run
+   `~/.claude/skills/_shared/evidence-check.sh <plan> "$RUN_DIR/evidence.tsv"`. Exit 1 stops
+   here: fix each gap it lists, or ask the user to defer the id (`deferred by user: "<quote>"`).
+   Never write `pass` for a proof that did not run.
 4. **Deviations.** Copy the plan's `## Deviations` rows, or `None`.
 
 ## Phase 0.6 — Chain gate (before you write anything)
