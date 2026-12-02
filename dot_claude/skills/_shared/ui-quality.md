@@ -59,6 +59,9 @@ Use the first rung that exists:
 This applies to loading indicators, toasts, dialogs, empty states, icons and animation
 utilities too.
 
+When rungs 1 and 2 have nothing, pick from `~/.claude/skills/_shared/ui-libraries.md`: one
+library per need, and the finishing details of its section 3.
+
 ## 3. Hierarchy and structure
 
 - Every screen has one clear title and one clear primary purpose.
