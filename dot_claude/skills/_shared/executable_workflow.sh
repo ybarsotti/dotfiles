@@ -260,6 +260,20 @@ $open_threads"
       [[ "$evidence" =~ ^user\ approved:\ .+ ]] \
         || die "'acceptance' needs the user's approval of acceptance.md: 'user approved: <quote>'. Show it to the user first."
       ;;
+    red)
+      # A bug fix starts from a test that fails on the defect. A test that never ran, or that
+      # fails because it cannot load, proves nothing about the defect.
+      local log="${first/#\~/$HOME}"
+      [ -s "$log" ] || die "'red' needs the log of the failing test run (red.log)"
+      local code
+      code="$(grep -oE '^exit=[0-9]+' "$log" | tail -1 | cut -d= -f2)"
+      [ -n "$code" ] || die "'red' needs an 'exit=<code>' line at the end of $log"
+      [ "$code" != 0 ] || die "'red': the test passed before the fix (exit=0). It does not reproduce the defect."
+      ! grep -qiE 'no tests ran|collected 0 items|no tests? (were )?found|no test files found' "$log" \
+        || die "'red': no test ran. Point the command at the new test."
+      ! grep -qE 'ModuleNotFoundError|ImportError|SyntaxError|Cannot find module|ReferenceError: .* is not defined' "$log" \
+        || die "'red': the test fails to load, not on the defect. Make it fail on the wrong behavior."
+      ;;
     screens)
       # The user approves the screens, not the agent. A plan approval does not cover them.
       [[ "$evidence" =~ ^user\ approved:\ .+ ]] \

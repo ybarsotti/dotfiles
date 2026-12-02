@@ -1,0 +1,11 @@
+# hotfix: fix a defect fast, with the steps that matter. No chain.steps include:
+# /hotfix drops the plan review, the Plannotator gate, the panel review, the demo and the report.
+setup|Run folder and this step file
+understand|Problem, expected behavior and root cause in problem.md
+acceptance|The user confirms the problem, the expected behavior and the QA choice (acceptance.md)
+red|A test that reproduces the defect fails before the fix (red.log, exit code not 0)
+fix|The fix makes the red test pass; focused tests green; committed
+review|One quick-reviewer pass over the diff, blocking findings fixed (2 rounds at most)
+qa|The QA that the user chose at the start, or skipped by that choice
+proof|Prove each requirement at HEAD: evidence.tsv passes evidence-check.sh
+pr|Open the PR with /ship-it --no-codex and watch it

@@ -135,5 +135,18 @@ ok "acceptance accepts the user approval" '"$W" done "$A" acceptance "user appro
 printf 'R-001\ta\tt1\tpass\t%s\nEC-001\tb\tt2\tpass\t%s\n' "$SHA" "$SHA" >"$TMP/test-runs/r9/evidence.tsv"
 ok "proof refuses a map that leaves out an accepted id" '! "$W" done "$A" proof "$TMP/test-runs/r9/evidence.tsv" 2>"$TMP/p.err" && grep -q BR-002 "$TMP/p.err"'
 
+# hotfix: the red step needs a test that fails on the defect.
+H="$TMP/test-runs/h1/chain.md"
+"$W" init "$H" hotfix --project /p --plan /p/plan.md >/dev/null
+ok "hotfix flow has the red step" 'grep -q "^- \[ \] red " "$H"'
+printf 'FAILED test_refund - assert 0 == 1\nexit=0\n' > "$TMP/pass.log"
+ok "red refuses a test that passed" '! "$W" done "$H" red "$TMP/pass.log" 2>/dev/null'
+printf 'collected 0 items\nexit=5\n' > "$TMP/none.log"
+ok "red refuses a run with no test" '! "$W" done "$H" red "$TMP/none.log" 2>/dev/null'
+printf "ImportError: cannot import name 'x'\nexit=1\n" > "$TMP/load.log"
+ok "red refuses a test that fails to load" '! "$W" done "$H" red "$TMP/load.log" 2>/dev/null'
+printf 'FAILED test_refund - assert 0 == 1\nexit=1\n' > "$TMP/red.log"
+ok "red accepts a test that fails on the defect" '"$W" done "$H" red "$TMP/red.log" >/dev/null 2>&1 && grep -q "^- \[x\] red " "$H"'
+
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
