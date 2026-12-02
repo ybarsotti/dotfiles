@@ -102,6 +102,16 @@ outside Orca). Put that copy on the artboards. Do not write user-facing text you
    draw it inside the existing regions. A new screen follows the layout of its reference
    screens.
 
+### Motion, mobile and the user's taste
+
+- Write the motion spec with the bar of `~/.local/share/emil-skills/skills/review-animations/SKILL.md`, and use
+  `~/.local/share/emil-skills/skills/improve-animations/SKILL.md` when the screen already has motion to fix.
+- Draw the 390 px artboards with the rules of `~/.local/share/emil-skills/skills/mobile-native/SKILL.md`.
+- After each round of feedback from the user, turn each correction into a rule with its why,
+  as `~/.local/share/emil-skills/skills/learn-taste/SKILL.md` describes. Add the rules to `design-map.md` under
+  `## Taste rules`, and follow them in the next round. Offer to add them to the project's
+  `DESIGN.md`.
+
 ## 5. Export the artboards as images
 
 The builders and the reviewers compare against images, not against the canvas source. A model

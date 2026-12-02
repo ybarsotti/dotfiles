@@ -123,3 +123,11 @@ url = "https://github.com/4ndv/opendeck-akp153/releases/download/v0.11.1/opendec
 checksum.sha256 = "dcf680ad86266feb4a8e41f6ae0ed3fc48355fe59c10670269bf3ab1168a99cc"
 stripComponents = 1
 {{ end }}
+[".local/share/emil-skills"]
+    type = "archive"
+    # Emil Kowalski's design and motion skills (MIT). The UI agents read them by path.
+    # Pinned. Check for updates: git ls-remote https://github.com/emilkowalski/skills.git HEAD
+    url = "https://github.com/emilkowalski/skills/archive/cdc447ac47ade70daa931b5134a56f9ba0b26e95.tar.gz"
+    exact = true
+    stripComponents = 1
+    refreshPeriod = "168h"

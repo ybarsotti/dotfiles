@@ -72,7 +72,13 @@ $W status "$F"                    # what is done and what is left
    - empty frames, placeholders or ornaments that hold no content;
    - no overview of the main task on the first screen (section 1 of `ui-quality.md`);
    - a page in another language than the product, such as an English "not found" page.
-5. Check the motion against the motion spec, when the plan has one. For each interactive
+   Then try to break each changed screen with worst-case data. Use the data list of
+   `~/.local/share/emil-skills/skills/break-ui/SKILL.md`: long names, unbreakable emails, missing fields, zero items,
+   huge counts, non-Latin text, emoji. Feed it through fixtures or the UI. Do not add its demo
+   toggle: you never edit code. Each break is a row with its fix.
+   At 390 px, check the items of `~/.local/share/emil-skills/skills/mobile-native/SKILL.md`: sticky hover, tap highlight,
+   the 100vh bug, inputs that zoom the page, content under the notch.
+5. Judge the motion with the bar of `~/.local/share/emil-skills/skills/review-animations/SKILL.md`. Check the motion against the motion spec, when the plan has one. For each interactive
    element, hover it, focus it with the keyboard, press it and open it with the
    `agent-browser:agent-browser` skill. Screenshot each state, and record a short video of
    each animation: entrances, loops, counters, progress fills. Read the computed
