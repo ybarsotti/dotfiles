@@ -3,6 +3,8 @@ model_auto_compact_token_limit = 300000
 # Token budget for each tool output kept in history.
 tool_output_token_limit = 10000
 model = "gpt-6-sol"
+# Updates run in the background from the codex wrapper (~/.local/libexec/codex-wrap/codex).
+check_for_update_on_startup = false
 model_reasoning_effort = "medium"
 approval_policy = "never"
 default_permissions = ":danger-full-access"

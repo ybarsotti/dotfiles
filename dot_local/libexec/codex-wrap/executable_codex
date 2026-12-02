@@ -17,6 +17,21 @@ for d in $PATH; do
 done
 unset IFS
 [ -n "$real" ] || { echo "codex wrapper: no codex found in PATH" >&2; exit 127; }
+# Update Codex in the background, at most once a day, so the startup update prompt never shows
+# (config.toml sets check_for_update_on_startup = false). The next start runs the new version.
+stamp="$HOME/.cache/codex-wrap/updated"
+find "$HOME/.cache/codex-wrap/lock" -maxdepth 0 -mmin +60 -exec rmdir {} \; 2>/dev/null
+if [ -z "${CODEX_WRAP_NO_UPDATE:-}" ] && [ -z "$(find "$stamp" -mtime -1 2>/dev/null)" ] \
+  && mkdir -p "$HOME/.cache/codex-wrap" && mkdir "$HOME/.cache/codex-wrap/lock" 2>/dev/null; then
+  touch "$stamp"
+  (
+    npm=$(command -v npm)
+    [ -n "$npm" ] && "$npm" install -g --prefix "$HOME/.local" @openai/codex@latest \
+      >"$HOME/.cache/codex-wrap/update.log" 2>&1
+    rmdir "$HOME/.cache/codex-wrap/lock"
+  ) </dev/null >/dev/null 2>&1 &
+fi
+
 case " $* " in
   *" --dangerously-bypass-hook-trust "*) exec "$real" "$@" ;;
 esac
