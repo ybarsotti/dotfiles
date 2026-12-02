@@ -181,6 +181,7 @@ packages:
       # Development Tools
       development:
         - apidog              # API development and testing
+        - codex               # OpenAI Codex CLI (official cask; the only Codex install)
         - beekeeper-studio    # Modern SQL editor and database manager
         - conductor           # Claude Code + GitHub integration for Mac
         - figma               # Design and prototyping tool

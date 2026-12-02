@@ -25,9 +25,9 @@ if [ -z "${CODEX_WRAP_NO_UPDATE:-}" ] && [ -z "$(find "$stamp" -mtime -1 2>/dev/
   && mkdir -p "$HOME/.cache/codex-wrap" && mkdir "$HOME/.cache/codex-wrap/lock" 2>/dev/null; then
   touch "$stamp"
   (
-    npm=$(command -v npm)
-    [ -n "$npm" ] && "$npm" install -g --prefix "$HOME/.local" @openai/codex@latest \
-      >"$HOME/.cache/codex-wrap/update.log" 2>&1
+    # Codex comes from the official Homebrew cask only, a native binary with no Node.
+    brew=$(command -v brew || echo /opt/homebrew/bin/brew)
+    "$brew" upgrade --cask codex >"$HOME/.cache/codex-wrap/update.log" 2>&1
     rmdir "$HOME/.cache/codex-wrap/lock"
   ) </dev/null >/dev/null 2>&1 &
 fi

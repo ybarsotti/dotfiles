@@ -2,6 +2,7 @@
 # Checks that the codex wrapper bypasses hook trust only in the user's own repositories.
 # Run from the chezmoi source: bash tests/test-codex-wrap.sh
 set -euo pipefail
+export CODEX_WRAP_NO_UPDATE=1  # never start a real update from the test
 
 WRAP="$(cd "$(dirname "$0")/.." && pwd)/dot_local/libexec/codex-wrap/executable_codex"
 tmp="$(cd "$(mktemp -d)" && pwd -P)"

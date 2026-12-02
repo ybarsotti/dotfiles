@@ -211,7 +211,7 @@ Every tool that `.chezmoidata/packages.yaml` installs, by category. Update this 
 - **`claude-code`** - Anthropic's Claude Code CLI agent
   - Usage: `claude`, installed via `npm install -g @anthropic-ai/claude-code`
 - **`codex`** - OpenAI Codex CLI agent
-  - Usage: `codex`, installed via `npm install -g @openai/codex`
+  - Usage: `codex`, installed as the official Homebrew cask (`brew install --cask codex`); the `codex` wrapper runs `brew upgrade --cask codex` in the background once a day
 - **`openspec`** - Spec-driven planning layer for coding agents
   - Usage: `openspec init`, `openspec propose`, `openspec status`
 - **`specify`** (GitHub Spec Kit) - Toolkit for Spec-Driven Development with AI coding agents
