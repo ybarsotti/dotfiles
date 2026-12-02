@@ -5,6 +5,9 @@
 # that were made by hand, and Codex runs outdated skills. The script copies real files: Codex
 # skips symlinked prompts (see run_after_14), so the copies resolve every symlink.
 #
+# A `symlink_<name>` entry links a skill that another repository owns, such as
+# lynceus-review. Claude reads it through the link; Codex gets a real-file copy.
+#
 # Only the skills in this repo's dot_claude/skills are synced. Every other skill in
 # ~/.agents/skills, such as one that another installer added, stays untouched.
 
@@ -28,14 +31,14 @@ trap 'rm -f "$NEW_MANIFEST"' EXIT
 # find, not a glob: the repo's `set -eufo pipefail` includes -f, which disables globbing.
 while IFS= read -r dir; do
   # Strip the chezmoi attribute prefixes to get the target name.
-  name=$(basename "$dir" | sed -E 's/^((private|readonly|exact|empty|executable)_)*//; s/^dot_/./')
+  name=$(basename "$dir" | sed -E 's/^((private|readonly|exact|empty|executable|symlink)_)*//; s/^dot_/./; s/\.tmpl$//')
   src="${CLAUDE_SKILLS}/${name}"
   # A skill that .chezmoiignore skips on this machine has no target. Skip it too.
   [ -d "$src" ] || continue
   # rsync only writes what changed, so the run stays idempotent.
   rsync -a --delete --copy-links --exclude '.DS_Store' "${src}/" "${AGENTS_SKILLS}/${name}/"
   printf '%s\n' "$name" >> "$NEW_MANIFEST"
-done < <(find "$SOURCE_SKILLS" -mindepth 1 -maxdepth 1 -type d)
+done < <(find "$SOURCE_SKILLS" -mindepth 1 -maxdepth 1 \( -type d -o -name 'symlink_*' \))
 
 sort -o "$NEW_MANIFEST" "$NEW_MANIFEST"
 
