@@ -28,6 +28,24 @@ In a repository with `.workflow/config.json`, an active `kind: business` rule wh
 match the changed files is a reason for the thorough path. The repository's
 `.workflow/modes.md` overrides this list when the two differ.
 
+## A defect in production: stop the harm first
+
+A defect in production is urgent only when the thread or the ticket says so, or the harm
+repeats with no workaround. A rare case that the team already contains, for example by a
+manual step, is not urgent: route it with the criteria above and say why in one line.
+
+When the task fixes an urgent defect, split the work before you route it:
+
+1. Find the smallest change that stops the harm in production: a guard, a skip, a corrected
+   condition. It changes no data and adds no contract.
+2. Recommend that change as its own task on the fastest path that fits (`/quick` or `fast`).
+   It ships first, in its own PR.
+3. Route the rest (data repair, reopen flows, backfills) as a second task with the criteria
+   above. It starts from the base that holds the first fix.
+
+Say the split in the question. Do not hold the small fix for the full fix. A teammate who
+ships the small fix first is the expected outcome, not a race.
+
 ## The question
 
 1. Recommend one path. Give the reason in one sentence, with the path or the rule id that

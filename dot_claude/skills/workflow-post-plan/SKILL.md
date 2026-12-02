@@ -41,8 +41,14 @@ roles" in the reference.
 1. Write `$TASK_DIR/post-plan.md` like the example. Use `PLAN_HASH` for `plan_hash`. Write the
    three checks, the findings, and one anchor with evidence for each `details_ref`.
 2. Write `$TASK_DIR/decisions.md` like the example. List each decision of the plan and each open
-   question. An answered item has `status: "decided"`. An open question has
-   `status: "pending"`. `workflow-finish` resolves the pending items.
+   question. An answered item has `status: "decided"`. Give each open question a
+   recommendation, then sort it:
+   - It has a safe default: the choice can be reversed and loses no money or data. Take the
+     recommendation, set `status: "decided"`, and write `default taken; the user can reverse
+     it` in `summary`.
+   - It has no safe default. Set `status: "pending"`.
+   Ask about every `pending` item now, in one message, with the recommendation of each and
+   one option "accept all recommendations". Do not leave them for `workflow-finish`.
 3. A finding that changes the plan: update the plan at its source, get the user's approval
    again, then go back to step 2.
 

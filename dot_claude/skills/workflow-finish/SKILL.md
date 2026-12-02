@@ -42,8 +42,11 @@ sections "Shared commands", "Run the verifier", "Field rules", and the example o
    goes back to its stage: `Skill(skill="workflow-post-plan")` or
    `Skill(skill="workflow-post-implementation")`. A new commit after the review makes
    `post-implementation.md` stale. Run that stage again. Do not review in this stage.
-2. Read `$TASK_DIR/decisions.md`. Ask the user about each `pending` decision with
-   `AskUserQuestion`. Write the answer in `summary` and set `status: "decided"`.
+2. Read `$TASK_DIR/decisions.md`. A `pending` item here is a late question: ask about all of
+   them in one message, each with its recommendation, plus one option "accept all
+   recommendations". A decision with a safe default (reversible, no loss of money or data)
+   is not pending: take the recommendation and record it, as `workflow-post-plan` step 2
+   says. Write each answer in `summary` and set `status: "decided"`.
 3. Write `$TASK_DIR/finish.md` like the example, with `diff_hash` set to `DIFF_HASH` and
    `ready_to_review: true`.
 

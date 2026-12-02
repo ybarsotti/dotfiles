@@ -99,6 +99,18 @@ Opus, Sol or Astra. The build and the plan keep their own models.
 **The repository's own workflow comes first.** When the repository defines one, it owns each
 stage it covers, and this chain runs only the steps it lacks (`_shared/repo-workflow.md`).
 
+## Keep up with the base
+
+The base branch moves while the chain runs. Before section 2, before section 4 or 5, and
+before `/ship-it`:
+
+1. Run `git fetch` and compare the base with the merge base of the branch.
+2. When the base moved, rebase onto it.
+3. When the new base commits touch the files of this change, run the focused tests of those
+   files at once, and tell the user in one line which PR changed them.
+
+A conflict found here costs minutes. The same conflict found after QA costs a QA run.
+
 ## 1. Build
 
 The executor comes from the last section of `~/.claude/skills/_shared/plan-routing.md`:
@@ -245,6 +257,11 @@ with what is done, the blockers and the options, when one of these is true:
 - the run takes twice the expected time.
 
 Do not start a third QA run without the user's answer.
+
+When the task fixes an urgent defect (`plan-routing.md`, "A defect in production"), the
+budget is 30 minutes. Past it, stop the local
+QA. Push the branch and open the PR as a draft, so CI runs the suites while QA continues on
+the scenarios that are left.
 
 ## 6. Fix and re-test
 
