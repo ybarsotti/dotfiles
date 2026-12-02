@@ -3,7 +3,7 @@
 Verify each and report the state to the user:
 
 - [ ] `title-conventional` — title matches `^(feat|fix|refactor|perf|docs|test|chore)(\(.+\))?: .+`, ≤ 70 chars
-- [ ] `mermaid-present` — body has a ```mermaid block, consistent with the changed domains
+- [ ] `mermaid-present` — body has a ```mermaid block, consistent with the changed domains, and `check-mermaid.sh` exits 0 on it
 - [ ] `no-file-list` — no "Affected files"/"Files changed" section, no path inventory, no `+/-` counts
 - [ ] `ticket-linked-or-n/a` — ticket linked, or an explicit `_no ticket_` when none exists
 - [ ] `slack-linked-or-n/a` — relevant threads linked, or explicit `_none found_`

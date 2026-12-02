@@ -124,6 +124,9 @@ intention, and flag any disagreement between them under the table.>
   The only exception is the 3 to 5 risk links under `## How to review`.
 - Keep it about problem → solution → rationale → decisions. Objective about **what we solve**.
 - The Mermaid block must be valid and consistent with the domains the diff actually touches.
+  Quote every label that holds `( ) [ ] { } : ; # / "` or a keyword, as `A["Order (total)"]`.
+  Never name a node `end`. Write one statement per line. Before you hand over, run
+  `~/.claude/skills/_shared/check-mermaid.sh <body file>` and fix the block until it exits 0.
 - If a plan supplied `## Context`, `## Flow diagram`, `## Rationale & key decisions`, prefer them verbatim (lightly edited for a PR audience).
 - Reconcile every plan requirement with finished implementation. Use only `✅ Implemented`,
   `⚠️ Partial`, or `❌ Missing`; never copy `✅ Planned` as completion evidence.

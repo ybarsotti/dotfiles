@@ -238,6 +238,15 @@ cmd_done() {
       open_threads="$(pr_open_threads "$first")"
       [ -z "$open_threads" ] || die "'pr' has unresolved review threads. Run address-pr-comments, then mark it again:
 $open_threads"
+      # GitHub shows a Mermaid block that does not parse as a broken diagram.
+      local pr_body_file
+      pr_body_file="$(mktemp)"
+      if [[ "$first" =~ github\.com/[^/]+/[^/]+/pull/[0-9]+ ]] && command -v gh >/dev/null \
+        && timeout 15 gh pr view "$first" --json body --jq .body >"$pr_body_file" 2>/dev/null; then
+        "$HERE/check-mermaid.sh" "$pr_body_file" \
+          || { rm -f "$pr_body_file"; die "'pr' has a Mermaid diagram that does not parse. Fix pr-body.md, run gh pr edit --body-file, then mark it again."; }
+      fi
+      rm -f "$pr_body_file"
       # After QA, the PR shows what QA saw: attached screenshots or videos, not a sentence.
       if rows "$file" | awk -F'\t' '$1 == "x" && $2 == "qa-business" { f = 1 } END { exit !f }' \
         && ! pr_has_media "$first"; then

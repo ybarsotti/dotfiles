@@ -171,6 +171,10 @@ often are "the existing tests cover this", "CI runs it", "no consumer reads that
 `file:line` nobody opened. Rewrite the body before Phase 3. A PR body that overstates its
 evidence costs a reviewer more than a short one.
 
+Run `~/.claude/skills/_shared/check-mermaid.sh "$RUN_DIR/pr-body.md"`. It parses each Mermaid block
+with the parser that GitHub uses. Fix the diagram until the command exits 0. The `mermaid-guard`
+hook refuses `gh pr create` and `gh pr edit` with a body that does not parse.
+
 If `--dry-run`: print the final title + body and **stop here**. Do not open/update.
 
 ## Phase 3 — OPEN / UPDATE PR
