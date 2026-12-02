@@ -5,8 +5,9 @@
 # config.toml key for the bypass, only the CLI flag. A shell alias covers only a typed command,
 # so this wrapper sits first in PATH and covers Orca panes and scripts too.
 #
-# The bypass applies only in the user's own repositories. Elsewhere, for example in a cloned
-# third-party repository, Codex still asks before it runs a new or changed hook.
+# The bypass applies only in the user's own repositories: the directory is in a trusted folder
+# and its origin belongs to the user on GitHub. Elsewhere, for example in a cloned third-party
+# repository, Codex still asks before it runs a new or changed hook.
 here=$(cd "$(dirname "$0")" && pwd)
 real=
 IFS=:
@@ -30,6 +31,10 @@ for a in "$@"; do
 done
 case "$dir" in
   "$HOME"/Developer|"$HOME"/Developer/*|"$HOME"/.orchestrator/worktrees/*|"$HOME"/.local/share/chezmoi|"$HOME"/.local/share/chezmoi/*)
-    exec "$real" --dangerously-bypass-hook-trust "$@" ;;
+    # A trusted folder also holds third-party clones, so the origin decides.
+    case "$(git -C "$dir" remote get-url origin 2>/dev/null)" in
+      git@github.com:ybarsotti/*|ssh://git@github.com/ybarsotti/*|https://github.com/ybarsotti/*)
+        exec "$real" --dangerously-bypass-hook-trust "$@" ;;
+    esac ;;
 esac
 exec "$real" "$@"
