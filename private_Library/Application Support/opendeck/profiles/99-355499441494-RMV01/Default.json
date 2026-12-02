@@ -427,7 +427,7 @@
       "context": "Keypad.7.0",
       "current_state": 0,
       "settings": {
-        "down": "open -a Ghostty"
+        "down": "open -a Orca"
       },
       "states": [
         {
@@ -444,7 +444,7 @@
           "stroke_colour": "#000000",
           "stroke_size": 3,
           "style": "Regular",
-          "text": "Ghostty",
+          "text": "Orca",
           "text_override": null,
           "underline": false
         }
