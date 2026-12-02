@@ -274,7 +274,19 @@ the fixes>..HEAD` once on the fixes only. Do not review the whole change again.
    `video-demo` skill. Skip it for a refactor, a lone migration or an internal API, and say
    why.
 5. Build the report of section 8.
-6. Run `/ship-it`, with its watch. It attaches the screenshots and the demo with `gh --attach`,
+6. **Human review in Lynceus.** Present the change with the `lynceus-review` skill
+   (`~/.claude/skills/lynceus-review/SKILL.md`; Codex reads the copy in `~/.agents/skills`).
+   Use the frozen SHA as `--head`, the PR base as `--base`, and `$RUN_DIR/lynceus` as the run
+   folder. Write its `plan.md` from the plan and the evidence of step 3. Then act on the
+   feedback that the command prints:
+   - `approve`: run each `followUps` skill in order, then continue to step 7.
+   - `request-changes`: send every comment to section 6, with its file and line anchor.
+     After the fix, run section 2 on the new commits, freeze the new SHA, and present again.
+   - `cancel` (discard): stop the chain and ask the user what to do.
+   Skip this step only when the user said they will not review this change (for example "eu
+   nao vou aprovar, tu aprova"). Then write `Lynceus skipped: "<their words>"` in
+   `$RUN_DIR/decisions.md`.
+7. Run `/ship-it`, with its watch. It attaches the screenshots and the demo with `gh --attach`,
    opens the PR, and watches it as Phase 5 of `~/.claude/skills/pr-description/SKILL.md`
    describes: review comments go to `address-pr-comments`, failing checks to systematic
    debugging, until the PR merges or closes. Mark the `pr` step done with the PR URL when the

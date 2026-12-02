@@ -107,8 +107,15 @@ that starts its own agents, or a direct `/ship-it`. Run these checks against HEA
    named as the design of this change). The screenshots and the visual pass of the agent that
    built the UI are not parity evidence.
 
+4. **Human review.** A Lynceus `feedback.json` under `$RUN_DIR/lynceus` with `"decision":
+   "approve"` and a `headSha` that is HEAD, or a commit after which only the PR body changed.
+   The line `Lynceus skipped: "<user words>"` in the run's `decisions.md` counts instead. With
+   no run folder (a direct `/ship-it`), present HEAD with the `lynceus-review` skill now and
+   wait for the decision.
+
 When a check fails, do not open or update the PR. Print `Chain gate: <check> not done` and
 the reason. Then run the missing step as `after-approval.md` describes: sections 2, 4 or 5,
+or the Lynceus step of section 7,
 in an Orca worker when the session runs in Orca. Run `/ship-it` again after it passes.
 
 Skip a check only when the user says so for this PR. Then write `<check> not done: <reason>`
