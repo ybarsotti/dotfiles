@@ -45,11 +45,12 @@ for a in "$@"; do
   prev=$a
 done
 case "$dir" in
-  "$HOME"/Developer|"$HOME"/Developer/*|"$HOME"/.orchestrator/worktrees/*|"$HOME"/.local/share/chezmoi|"$HOME"/.local/share/chezmoi/*)
-    # A trusted folder also holds third-party clones, so the origin decides.
-    case "$(git -C "$dir" remote get-url origin 2>/dev/null)" in
-      git@github.com:ybarsotti/*|ssh://git@github.com/ybarsotti/*|https://github.com/ybarsotti/*)
-        exec "$real" --dangerously-bypass-hook-trust "$@" ;;
+  "$HOME"/Developer|"$HOME"/Developer/*|"$HOME"/.orchestrator/worktrees/*|"$HOME"/orca/workspaces/*|"$HOME"/.local/share/chezmoi|"$HOME"/.local/share/chezmoi/*)
+    # A trusted folder also holds third-party clones, so the origin decides. A repository
+    # with no remote at all is local work of the user: a clone always has an origin.
+    case "$(git -C "$dir" remote 2>/dev/null | head -1)|$(git -C "$dir" remote get-url origin 2>/dev/null)" in
+      "|"|*"|git@github.com:ybarsotti/"*|*"|ssh://git@github.com/ybarsotti/"*|*"|https://github.com/ybarsotti/"*)
+        git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 && exec "$real" --dangerously-bypass-hook-trust "$@" ;;
     esac ;;
 esac
 exec "$real" "$@"

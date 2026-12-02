@@ -27,5 +27,9 @@ check "own repository over HTTPS" "$tmp/Developer/b" https://github.com/ybarsott
 check "third-party clone" "$tmp/Developer/c" git@github.com:someone/c.git no
 check "look-alike owner" "$tmp/Developer/d" https://github.com/ybarsotti-evil/d.git no
 check "directory with no repository" "$tmp/Developer/e" "" no
+mkdir -p "$tmp/Developer/g" && git -C "$tmp/Developer/g" init -q
+check "local repository with no remote" "$tmp/Developer/g" "" yes
+mkdir -p "$tmp/orca/workspaces/h"
+check "own repository in an Orca workspace" "$tmp/orca/workspaces/h" git@github.com:ybarsotti/h.git yes
 check "own origin outside the trusted folders" "$tmp/Downloads/f" git@github.com:ybarsotti/f.git no
 exit "$fail"
