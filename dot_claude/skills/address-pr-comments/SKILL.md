@@ -45,6 +45,12 @@ A comment is valid when it names a concrete failure: wrong behaviour, a security
 integrity defect, a missed requirement, or a broken written repository rule. A severity label
 or a reviewer's insistence does not make a comment valid.
 
+**Show every finding to the user.** Before a fix list goes to a fixer, show the user one table
+with every finding of every reviewer, nits included: id, severity, one-line problem, your
+recommendation (fix or skip) and the reason. Never drop a finding from the table because of
+its severity. The user decides what a skip covers. A finding left out of the table is a lost
+finding.
+
 **Only the delta after the first review round.** The first review of the PR covers the whole
 diff. After it, a new comment on lines that did not change since that review is a late
 finding. Fix it in this PR only when it names a CRITICAL or HIGH defect: data loss, security,

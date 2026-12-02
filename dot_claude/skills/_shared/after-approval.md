@@ -128,7 +128,11 @@ the owning lane with `reply.sh RUN_DIR LANE "<finding, file, line, fix>"`, gate 
 ## 2. Review
 
 1. When the repository workflow has a code review stage, run it and skip this step
-   (`_shared/repo-workflow.md`). Otherwise run `/deep-review default` over the whole change, with its full process: every phase, the
+   (`_shared/repo-workflow.md`). Add two inputs to its brief: the rows of
+   `python3 -I ~/.claude/skills/deep-review/scripts/dup-signals.py . <base>`, and the
+   paragraphs "The plan has it is not a pass" and "A copied pattern is judged" of
+   `deep-review/personas/simplicity.md`. A repository review that asks only "is it in the plan?" misses
+   duplicates and weak copied patterns. Otherwise run `/deep-review default` over the whole change, with its full process: every phase, the
    fix rounds and the simplify pass. Each part had its own review; this pass checks how the
    parts fit together. Its Phase 4.5 fixes every CRITICAL, HIGH and MEDIUM finding and
    re-runs the panel on the fix delta only (`--scope <round base> --prior <run>`), for 3 fix
@@ -138,6 +142,17 @@ the owning lane with `reply.sh RUN_DIR LANE "<finding, file, line, fix>"`, gate 
    (section 1).
 3. Fix a MEDIUM finding when the fix is local and does not change behavior. Record every
    finding you do not fix, with the reason, under `## Open findings`.
+4. A diff of more than 40 changed files gets two passes: one review per area (backend,
+   frontend, or each app), and one cross-cutting pass of the `simplicity` and `architecture`
+   personas over the whole diff, for duplicates, layers and thin wrappers. One pass over 125
+   files spreads the attention too thin.
+
+**Show every finding to the user.** Before a fix list goes to a fixer, show the user one table
+with every finding of every reviewer, nits included: id, severity, one-line problem, your
+recommendation (fix or skip) and the reason. Never drop a finding from the table because of
+its severity. The user decides what a skip covers. A finding left out of the table is a lost
+finding.
+
 
 ## 3. Is the environment ready?
 

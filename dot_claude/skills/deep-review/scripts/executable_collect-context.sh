@@ -192,6 +192,10 @@ EOF
 printf '%s\n' "$DIFF_OUTPUT" | "$(dirname "${BASH_SOURCE[0]}")/security-signals.sh" "$REPO_ROOT" "$SCOPE" "$FILES" >> "$OUT" \
   || log "security signals unavailable"
 
+# Existing functions with the same body as a function the diff adds, for simplicity and architecture.
+python3 -I "$(dirname "${BASH_SOURCE[0]}")/dup-signals.py" "$REPO_ROOT" "$SCOPE" >> "$OUT" 2>/dev/null \
+  || log "duplicate signals unavailable"
+
 # A fix round: the diff above holds only the fix. Reviewers check the earlier findings
 # against it and review only the lines it changed.
 if [ -n "${PRIOR_RUN:-}" ] && [ -f "${PRIOR_RUN}/findings.jsonl" ]; then

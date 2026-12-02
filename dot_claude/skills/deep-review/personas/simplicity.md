@@ -107,6 +107,22 @@ coupling:
 When you are unsure whether the existing symbol truly covers the new case, record it as LOW
 and phrase it as a question with both addresses.
 
+**Read the duplicate signals first.** `context.md` holds `## Duplicate signals` when a function
+that the diff adds has the same normalized body as an existing one. Judge each row: reuse the
+existing function, or say why the copy must stay. Do not skip a row because the names differ.
+
+**"The plan has it" is not a pass.** A plan admits a behavior, not a second copy of a helper.
+For each function, predicate or helper that the diff adds, answer three questions with the
+search you ran: does one with the same body or intent exist; is this the layer that owns the
+concept (a permission predicate in the auth module, a query in the query layer); does it only
+forward to another call.
+
+**A copied pattern is judged, not trusted.** Code that copies a pattern from the base branch
+passes only when the pattern is sound. Flag a no-op method (it returns its input or `pass`),
+an empty override and a hook kept only to satisfy a framework when the framework offers a way
+without it, such as a query object, a schema option or a declared default. Name the better
+way. "Main does the same" is the reason the pattern spreads, not a defense.
+
 ## Scope
 
 This persona reads whatever languages the diff contains. The examples above lean on one stack
@@ -130,4 +146,6 @@ Tick every item with `record.sh --check` before you finish.
 - [ ] `packed-expressions` — Inline logic in JSX props, call arguments and return values.
 - [ ] `repetition` — The same pattern repeated across siblings.
 - [ ] `subtract` — Complexity that the change made unnecessary and left in place: the old path beside the new one, a flag nobody sets.
+- [ ] `duplicate-signals` — Each row of `## Duplicate signals` in context.md judged: reuse, or the reason the copy stays.
+- [ ] `copied-pattern` — Patterns copied from the base branch judged on their merit: no-op methods, empty overrides, forwarding wrappers.
 - [ ] `reinvention` — An existing helper, a standard-library function, an installed dependency, a second module or a redefined constant, searched with the semantic tools.

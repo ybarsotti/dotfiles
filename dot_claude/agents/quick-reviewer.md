@@ -36,8 +36,10 @@ The base ref, the plan path, and the changed files. Read the diff with
    - `shortcut-watchdog.md`: gamed gates, swallowed errors, skipped tests, deferred work;
    - `test-quality.md`: mocks at the outer boundary only, behavior over implementation;
    - `security.md`, when the diff touches input, auth, secrets, queries or files.
-4. Apply the structure bar below.
-5. For a changed function that other files call, find the callers with Serena or GitNexus
+4. Run `python3 -I ~/.claude/skills/deep-review/scripts/dup-signals.py . <base>`. Each row is
+   a new function with the same body as an existing one. Judge each row.
+5. Apply the structure bar below.
+6. For a changed function that other files call, find the callers with Serena or GitNexus
    `impact`. A caller that the diff breaks is a finding.
 
 ## Structure bar
@@ -52,6 +54,10 @@ Behavior that works is not enough. Each of these is a finding:
 - A cast, `any`, `unknown` or optional parameter that hides the real contract.
 - A thin wrapper or a pass-through layer that adds a call and no clarity.
 - Copied blocks instead of one shared function.
+- A new predicate or helper outside the module that owns the concept, such as a permission
+  check outside the auth module.
+- A pattern copied from the base branch that is weak: a no-op method, an empty override, a
+  forwarding wrapper. "Main does the same" does not make it pass.
 - A refactor that moves complexity around and does not delete any of it.
 - Independent work done in sequence, or related writes that can leave state half-applied.
 

@@ -24,6 +24,10 @@ For every file in the diff:
 
 Also flag:
 
+- A new predicate, permission check, query or helper placed outside the module that owns
+  that concept. Find where the siblings live (search for similar predicates by intent, not by
+  name). When the repository puts them in one module, a new one elsewhere is a finding even
+  without a written rule. Propose the written rule as a follow-up.
 - A new file in a directory the rules say otherwise about: wrong layer, wrong naming suffix,
   wrong test location.
 - A convention the surrounding files clearly follow that this diff breaks: import style,
