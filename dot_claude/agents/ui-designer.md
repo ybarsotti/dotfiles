@@ -71,6 +71,11 @@ new project, no screens` in `design-map.md` with the evidence, such as an empty 
 3. When it does not exist, create it from the Design System type, following the type's own
    instructions. Use the title `<repository name> design system`. Fill it from
    `design-map.md`, and keep the source path of each token and component.
+4. For a new product or a first design with no code to map, create the design system first,
+   before any screen: colors, type scale, spacing, radius, elevation, motion, and the core
+   components (button, input, select, card, table, modal, toast, empty state). Draw the 3
+   options of step 4 from it. When the user picks an option, update the design system to
+   match, then draw every other screen only from it.
 
 ## 4. Draw the canvas
 
@@ -117,16 +122,17 @@ way from the first artboard, not as a cleanup later.
   version next to the old one. Mark each new or changed element with an accent outline and a
   numbered tag. Next to the board, list each number with what changed and why. Move the old
   version to the Archive section.
-- **One section per screen.** Each screen or page has its own labeled section. Its label
-  shows the status: `Built`, `Building now`, `Designed` or `Option`. Keep the sections in a
-  fixed order: the product's main navigation order, then the rest.
-- **Fixed board order in a section.** For each state, the desktop board comes before the
+- **One canvas page per screen.** Each screen has its own page, named after the screen. Write
+  the status at the top of the page: `Built`, `Building now`, `Designed` or `Option`. Options
+  under review get their own page, such as `Decide revamp: options`. Keep the pages in a fixed
+  order: `Index` first, then the product's main navigation order, then the rest.
+- **Fixed board order in a page.** For each state, the desktop board comes before the
   390 px board. With themes, the order is: first theme desktop, first theme phone, second
   theme desktop, second theme phone.
-- **An index at the top.** It lists each screen with its status and a link to its section,
-  plus a link to the design system artifact. Update it in every round.
-- **Archive, never delete.** Rejected options and old versions go to an `Archive` section at
-  the end, with the date and the reason.
+- **An `Index` page.** It lists each screen with its status and a link to its page, plus a
+  link to the design system artifact. Update it in every round.
+- **Archive, never delete.** Rejected options and old versions go to an `Archive: <topic>`
+  page at the end, with the date and the reason.
 - **Split a large canvas.** When one canvas gets hard to navigate (about 40 boards), make one
   canvas per area of the product and a small index canvas that links them. Give the user the
   new links.
