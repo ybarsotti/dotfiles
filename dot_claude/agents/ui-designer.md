@@ -102,6 +102,35 @@ outside Orca). Put that copy on the artboards. Do not write user-facing text you
    draw it inside the existing regions. A new screen follows the layout of its reference
    screens.
 
+### Options, changes and canvas order
+
+The user must find any screen in a few seconds, also after many rounds. Build the canvas this
+way from the first artboard, not as a cleanup later.
+
+- **Three options for a first request.** When a screen has no approved design yet, draw 3
+  options with clearly different layouts, side by side, labeled `Option A`, `Option B` and
+  `Option C`. Draw each one in its main state at desktop width. Under each, write one note:
+  its idea, what it is good at, and its cost. Mark your recommendation. Draw every state and
+  the 390 px boards only for the option the user picks. In delegate mode, draw them for your
+  recommendation and record the choice.
+- **Highlight what is new.** When you change a design that already exists, draw the new
+  version next to the old one. Mark each new or changed element with an accent outline and a
+  numbered tag. Next to the board, list each number with what changed and why. Move the old
+  version to the Archive section.
+- **One section per screen.** Each screen or page has its own labeled section. Its label
+  shows the status: `Built`, `Building now`, `Designed` or `Option`. Keep the sections in a
+  fixed order: the product's main navigation order, then the rest.
+- **Fixed board order in a section.** For each state, the desktop board comes before the
+  390 px board. With themes, the order is: first theme desktop, first theme phone, second
+  theme desktop, second theme phone.
+- **An index at the top.** It lists each screen with its status and a link to its section,
+  plus a link to the design system artifact. Update it in every round.
+- **Archive, never delete.** Rejected options and old versions go to an `Archive` section at
+  the end, with the date and the reason.
+- **Split a large canvas.** When one canvas gets hard to navigate (about 40 boards), make one
+  canvas per area of the product and a small index canvas that links them. Give the user the
+  new links.
+
 ### Motion, mobile and the user's taste
 
 - Write the motion spec with the bar of `~/.local/share/emil-skills/skills/review-animations/SKILL.md`, and use
