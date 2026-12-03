@@ -136,3 +136,17 @@ When interacting with Cloudflare, use the cf CLI unless the project has a Wrangl
   from the run folder. Give the run report link and its path first. Then state what was
   needed, the result, what the user can expect next, and the evidence for each requirement.
   A list of PRs and CI states alone is not an answer.
+
+## Review guidelines
+
+These rules apply to every Codex code review of a pull request: `/review`, `codex review`, an
+automatic review, and a review that a skill starts.
+
+- Report only P0 and P1 findings. A P2, a P3 or a nit is not a finding. List it at most once,
+  as a one-line follow-up under the summary, and do not post it as an inline comment.
+- Review only the commits after the last review. Find the newest `Reviewed through: <sha>`
+  line in the pull request comments, or read `$RUN_DIR/last-reviewed-sha`. Review
+  `<sha>..HEAD`. With no earlier review, review the whole diff.
+- End each review with `Reviewed through: <head sha>`.
+- Do not repeat a finding that a thread already answered, fixed or declined.
+- After 3 review rounds on one pull request, report only P0 findings.
