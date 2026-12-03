@@ -226,8 +226,9 @@ cmd_done() {
       fi
       ;;
     report)
-      # The run report is a page the user reads, not a PR link or a sentence.
-      case "$first" in
+      # The run report is a page the user reads, not a PR link or a sentence. An agent's own
+      # step file ends with a reply to its coordinator, not a page.
+      [ "$(basename "$file")" = chain.md ] && case "$first" in
         *.html) [ -f "${first/#\~/$HOME}" ] || die "'report' needs the report page: $first does not exist" ;;
         *) die "'report' needs the path of the report page (index.html), not '$evidence'" ;;
       esac

@@ -33,7 +33,11 @@ if [ -n "$PAYLOAD" ] && jq -e '.stop_hook_active == true' >/dev/null 2>&1 <<<"$P
 fi
 
 TRANSCRIPT=$(jq -r '.transcript_path // empty' <<<"${PAYLOAD:-{\}}" 2>/dev/null || true)
-if [ -n "$TRANSCRIPT" ] && [ -f "$TRANSCRIPT" ] && grep -qiF "$ESCAPE" "$TRANSCRIPT"; then
+# The escape phrase counts only in a message that the user typed. Skill text, hook messages and
+# files that the agent read can hold the phrase too.
+if [ -n "$TRANSCRIPT" ] && [ -f "$TRANSCRIPT" ] \
+  && jq -r 'select(.type == "user") | .message.content | select(type == "string")' "$TRANSCRIPT" 2>/dev/null \
+    | grep -qiF "$ESCAPE"; then
   printf '%s escape phrase used\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >>"$LOG"
   exit 0
 fi
