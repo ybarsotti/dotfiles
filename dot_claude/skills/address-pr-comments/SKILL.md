@@ -51,6 +51,15 @@ recommendation (fix or skip) and the reason. Never drop a finding from the table
 its severity. The user decides what a skip covers. A finding left out of the table is a lost
 finding.
 
+**Fix only P0 and P1.** A comment tagged P2 or P3, MEDIUM or LOW, or a nit is not fixed in
+this PR. Reply that it is recorded as a follow-up, add it to `## Open` in the PR body, and
+resolve the thread. Fix it only when the user asks. Each fix of a P2 started one more review
+round that found the next P2.
+
+**3 review rounds per PR at most.** Count each round of fixes and push in
+`$RUN_DIR/review-rounds`. After round 3, fix nothing more from reviews except a P0. Reply
+to each new comment with the follow-up disposition, and tell the user.
+
 **Only the delta after the first review round.** The first review of the PR covers the whole
 diff. After it, a new comment on lines that did not change since that review is a late
 finding. Fix it in this PR only when it names a CRITICAL or HIGH defect: data loss, security,

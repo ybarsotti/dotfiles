@@ -170,14 +170,14 @@ the owning lane with `reply.sh RUN_DIR LANE "<finding, file, line, fix>"`, gate 
    `deep-review/personas/simplicity.md`. A repository review that asks only "is it in the plan?" misses
    duplicates and weak copied patterns. Otherwise run `/deep-review default` over the whole change, with its full process: every phase, the
    fix rounds and the simplify pass. Each part had its own review; this pass checks how the
-   parts fit together. Its Phase 4.5 fixes every CRITICAL, HIGH and MEDIUM finding and
+   parts fit together. Its Phase 4.5 fixes every CRITICAL and HIGH finding and
    re-runs the panel on the fix delta only (`--scope <round base> --prior <run>`), for 3 fix
    rounds at most.
 2. A separate agent applies the fixes. The reviewer never fixes its own finding. Start the
    `fixer` agent as `orca-workers.md` describes. Under `/deep-execute`, that agent is the owning lane
    (section 1).
-3. Fix a MEDIUM finding when the fix is local and does not change behavior. Record every
-   finding you do not fix, with the reason, under `## Open findings`.
+3. Do not fix MEDIUM or LOW findings (P2 and P3). Record each one, with the reason, under
+   `## Open findings` as a follow-up.
 4. A diff of more than 40 changed files gets two passes: one review per area (backend,
    frontend, or each app), and one cross-cutting pass of the `simplicity` and `architecture`
    personas over the whole diff, for duplicates, layers and thin wrappers. One pass over 125

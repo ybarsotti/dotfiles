@@ -15,6 +15,12 @@
    a thread that waits on a decision of the user stays open. After each round, check that no
    other thread is open:
    `~/.claude/skills/pr-approved/scripts/pr-approved.sh state <n> | jq .open_threads`.
+2a. **Review only the new commits.** Each review of the PR, by an agent or a reviewer
+   persona, covers `<last reviewed SHA>..HEAD`, never the whole PR again. After a review,
+   write the head SHA to `$RUN_DIR/last-reviewed-sha` and end the review comment with
+   `Reviewed through: <sha>`. A session without the run folder takes the newest
+   `Reviewed through:` line from the PR comments. With 5 new commits since that SHA, the
+   next review reads those 5 commits.
 3. **A failing check** goes through `superpowers:systematic-debugging`. Do not patch blindly.
 4. **Ask the user first** when a comment changes scope, a requirement or a contract, or when
    two reviewers disagree.
