@@ -36,3 +36,7 @@ nested = "--command"
 command = "orca orchestration worker-start"
 task_file = "--spec-file"
 agent = "--agent"
+
+# Codex has no Skill tool, and it ignored "Invoke it" hints. Tell it how to load a skill.
+[clients.codex]
+instruction = "When a Router line below names a skill, read ~/.agents/skills/<name>/SKILL.md before any other step and follow it, unless the prompt clearly needs something else."

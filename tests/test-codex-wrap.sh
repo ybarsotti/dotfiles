@@ -32,4 +32,7 @@ check "local repository with no remote" "$tmp/Developer/g" "" yes
 mkdir -p "$tmp/orca/workspaces/h"
 check "own repository in an Orca workspace" "$tmp/orca/workspaces/h" git@github.com:ybarsotti/h.git yes
 check "own origin outside the trusted folders" "$tmp/Downloads/f" git@github.com:ybarsotti/f.git no
+mkdir -p "$tmp/.config/codex-wrap" && printf 'workorg\n' >"$tmp/.config/codex-wrap/trusted-owners"
+check "owner listed in trusted-owners" "$tmp/Developer/i" git@github.com:workorg/i.git yes
+check "look-alike of a listed owner" "$tmp/Developer/j" git@github.com:workorg-evil/j.git no
 exit "$fail"

@@ -6,7 +6,9 @@
 # so this wrapper sits first in PATH and covers Orca panes and scripts too.
 #
 # The bypass applies only in the user's own repositories: the directory is in a trusted folder
-# and its origin belongs to the user on GitHub. Elsewhere, for example in a cloned third-party
+# and its origin belongs to the user on GitHub, or to an owner listed one per line in
+# ~/.config/codex-wrap/trusted-owners. That local file holds work organizations, which this
+# public repository must not name. Elsewhere, for example in a cloned third-party
 # repository, Codex still asks before it runs a new or changed hook.
 here=$(cd "$(dirname "$0")" && pwd)
 real=
@@ -48,9 +50,12 @@ case "$dir" in
   "$HOME"/Developer|"$HOME"/Developer/*|"$HOME"/.orchestrator/worktrees/*|"$HOME"/orca/workspaces/*|"$HOME"/.local/share/chezmoi|"$HOME"/.local/share/chezmoi/*)
     # A trusted folder also holds third-party clones, so the origin decides. A repository
     # with no remote at all is local work of the user: a clone always has an origin.
-    case "$(git -C "$dir" remote 2>/dev/null | head -1)|$(git -C "$dir" remote get-url origin 2>/dev/null)" in
-      "|"|*"|git@github.com:ybarsotti/"*|*"|ssh://git@github.com/ybarsotti/"*|*"|https://github.com/ybarsotti/"*)
-        git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 && exec "$real" --dangerously-bypass-hook-trust "$@" ;;
-    esac ;;
+    origin="$(git -C "$dir" remote 2>/dev/null | head -1)|$(git -C "$dir" remote get-url origin 2>/dev/null)"
+    for owner in ybarsotti $(grep -E '^[A-Za-z0-9-]+$' "$HOME/.config/codex-wrap/trusted-owners" 2>/dev/null); do
+      case "$origin" in
+        "|"|*"|git@github.com:$owner/"*|*"|ssh://git@github.com/$owner/"*|*"|https://github.com/$owner/"*)
+          git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 && exec "$real" --dangerously-bypass-hook-trust "$@" ;;
+      esac
+    done ;;
 esac
 exec "$real" "$@"
