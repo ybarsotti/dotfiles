@@ -17,15 +17,17 @@ its concrete fixes, and open/update the PR.
 
 - **Title = Conventional Commit**: `type(scope): summary`, `type` ∈ `feat` `fix` `refactor` `perf` `docs` `test` `chore`, ≤ 70 chars.
 - **Body contains**: what it solves, **Mermaid**, ticket, Slack threads, requirements matrix,
-  rationale/key decisions, verification, **`## Evidence by requirement`** (see Phase 0.5),
-  `## Deviations from the plan`, `## How to review` (reading order, 3 to 5 risk links, what
+  rationale/key decisions, verification, **`## 🧪 Evidence by requirement`** (see Phase 0.5),
+  `## ↩️ Deviations from the plan`, `## 🧭 How to review` (reading order, 3 to 5 risk links, what
   to skim), and — whenever the change touches UI — an
-  **`## Evidence`** section (see Phase 2.5), and — whenever it touches who may do what — an
-  **`## Permissions`** section (see Phase 2.6), and — whenever `decisions.md` has a
+  **`## 📸 Evidence`** section (see Phase 2.5), and — whenever it touches who may do what — an
+  **`## 🔐 Permissions`** section (see Phase 2.6), and — whenever `decisions.md` has a
   `review:` row — **`## Decisions waiting for review`**: each decision, its alternatives, and
   its Inbox thread link.
 - **Body must NOT contain**: a changed-file list, file paths as an inventory, or file/line
-  counts. The 3 to 5 risk links of `## How to review` are the only file paths allowed. Objective about *what we solve*, not *what moved*.
+  counts. The 3 to 5 risk links of `## 🧭 How to review` are the only file paths allowed.
+- **Readable at a glance**: emoji section headers, short bullets, long tables in `<details>`,
+  as `personas/pr-writer.md` ("Readability") sets out. A wall of prose is a review finding. Objective about *what we solve*, not *what moved*.
 - **Writer is claude Sonnet. Reviewer is codex.** Any additional reviewers on the claude side are Sonnet; the codex reviewer stays codex.
 - **PR is assigned to the user**: `--assignee @me` on create, `--add-assignee @me` on update.
 
@@ -41,7 +43,7 @@ Read `$ARGUMENTS`. Extract:
   reviews the PR (`_shared/repo-workflow.md`)
 - `--no-watch` — open the PR and stop; skip Phase 5
 - `--evidence <path>` — a QA evidence dir or `index.html` (screenshots, recordings) to source
-  the `## Evidence` section from. Repeatable. When omitted, look for the newest
+  the `## 📸 Evidence` section from. Repeatable. When omitted, look for the newest
   `.qa-reports/*/execute/*/index.html` and the calling run's `--qa` artifact before concluding
   there is none.
 - `--dry-run` — print the drafted title + body, do not open/update
@@ -68,7 +70,7 @@ Follow sections 2, 4 and 5 of `~/.claude/skills/_shared/spec-evidence.md`.
 
 1. **The plan is still the approved one.** With `--plan`, run
    `~/.claude/skills/_shared/plan-stamp.sh check <plan>`. Exit 1 stops here: report the changed
-   plan to the user and open nothing. Exit 2 continues, and `## Verification` says the plan
+   plan to the user and open nothing. Exit 2 continues, and `## 🔍 Verification` says the plan
    carries no approval stamp.
 2. **Run each proof at HEAD.** Run every `test` and `command` proof, link every `qa` proof to
    the `--evidence` artifact, and write one line per row to `$RUN_DIR/evidence.tsv`. Read
@@ -121,7 +123,7 @@ or the Lynceus step of section 7,
 in an Orca worker when the session runs in Orca. Run `/ship-it` again after it passes.
 
 Skip a check only when the user says so for this PR. Then write `<check> not done: <reason>`
-under `## Evidence`. A fix to the PR body or the PR title alone does not re-run the gate.
+under `## 📸 Evidence`. A fix to the PR body or the PR title alone does not re-run the gate.
 
 ## Phase 1 — WRITE (claude Sonnet)
 
@@ -149,9 +151,9 @@ targeting the specific fix, then re-review once. Cap: 2 review iterations.
 anything a user sees, including a number, a state or an approval that a backend change moves.
 When it is ambiguous, assume it does. A bug fix shows before and after on the same input.
 Only when a user sees nothing different, write exactly `_no visible change — no visual
-evidence_` under `## Evidence`. Never leave the section out and never invent a screenshot. Never commit media to the repository, on any branch.
+evidence_` under `## 📸 Evidence`. Never leave the section out and never invent a screenshot. Never commit media to the repository, on any branch.
 
-Read `references/evidence.md` before you write the `## Evidence` section. It holds the content
+Read `references/evidence.md` before you write the `## 📸 Evidence` section. It holds the content
 order, the sources and the `gh --attach` embedding steps.
 
 ## Phase 2.6 — PERMISSIONS (access changes)
@@ -160,7 +162,7 @@ order, the sources and the `gh --attach` embedding steps.
 changes who may do what (a role, permission, scope, guard, policy or row-level rule). When it is
 ambiguous, assume it does. With no access change, leave the section out.
 
-Read `references/permissions.md` before you write the `## Permissions` section. It holds the
+Read `references/permissions.md` before you write the `## 🔐 Permissions` section. It holds the
 table template and its five rules. Derive every cell from the code in the diff, not from the
 ticket's intention.
 
@@ -195,7 +197,7 @@ auto-detect, and CODEOWNERS reviewer detection. Reuse those, but the **title + b
 from Phases 1-2** — do not regenerate them from a template.
 
 0. **The proofs still match HEAD.** When HEAD moved after Phase 0.5, run the proofs again and
-   update `## Evidence by requirement` before you open or update the PR.
+   update `## 🧪 Evidence by requirement` before you open or update the PR.
 1. Ensure the title already carries a conventional-commit type. If somehow it doesn't,
    infer the type from recent commits / changed paths (as pr-open.sh does) and prefix it.
 2. Compute `--reviewer` flags from `.github/CODEOWNERS` (or `CODEOWNERS`) matching the

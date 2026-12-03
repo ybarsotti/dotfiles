@@ -24,7 +24,7 @@
 3. **A failing check** goes through `superpowers:systematic-debugging`. Do not patch blindly.
 4. **Ask the user first** when a comment changes scope, a requirement or a contract, or when
    two reviewers disagree.
-5. After each push, rerun Phase 0.5 proofs and update `## Evidence by requirement` if a
+5. After each push, rerun Phase 0.5 proofs and update `## 🧪 Evidence by requirement` if a
    result changed.
 6. **A merge conflict** (`mergeable: CONFLICTING`): rebase on the base branch, rerun the
    tests, and push. Ask the user first when the conflict touches logic that another PR changed.

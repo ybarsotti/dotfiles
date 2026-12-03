@@ -9,7 +9,7 @@ ambiguous, assume it does.
 
 If it does not, leave the section out. This section appears only when access changed.
 
-If it does, the body carries a `## Permissions` table: **every role in the system as a row**,
+If it does, the body carries a `## 🔐 Permissions` table: **every role in the system as a row**,
 and **one column per action this PR adds or changes**. The reader must see, without opening
 the code, which roles gained an ability and which stayed out.
 
