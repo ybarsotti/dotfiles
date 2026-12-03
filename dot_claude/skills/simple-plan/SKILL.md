@@ -8,6 +8,8 @@ description: Use when invoked via /simple-plan, or for a small or medium change 
 Plan a change so that the implementation writes the **least code that solves the problem**,
 and still respects the project's patterns, its frameworks, and strict typing.
 
+**Delegate mode.** When the user asked for it ("delegate", "vou dormir", "do not wait for me", `--delegate`), read `~/.claude/skills/_shared/delegate.md` first. It answers every question and gate of this skill for the user.
+
 `simple-plan` plans, and after your approval it drives the build to an open PR through
 `~/.claude/skills/_shared/after-approval.md`. The planning session does not write production code.
 

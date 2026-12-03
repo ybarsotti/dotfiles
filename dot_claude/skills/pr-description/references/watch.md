@@ -37,5 +37,7 @@ When the PR is approved and green, and when a review needs the user, send it to 
 thread of the ticket or branch, with the PR in `pulls` (`~/.claude/skills/_shared/inbox.md`).
 Without the Inbox, send a `PushNotification`. A `CHANGES_REQUESTED` that `address-pr-comments`
 cannot resolve alone becomes an Inbox question.
+In delegate mode, steps 4 and 6 do not ask. Follow `_shared/delegate.md`, then update the
+report and notify the user when the active stage ends.
 Stop the loop when the PR merges or closes. The loop lives in this session: when the session
 ends, the watch ends. Say so in the final report.

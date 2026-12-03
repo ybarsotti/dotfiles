@@ -20,6 +20,9 @@ on a guess.
   during a build chain").
 - A loop below reaches its round limit with failures left. Report them and ask.
 
+In delegate mode (`_shared/delegate.md`) none of these asks the user. That file says what
+happens at each one.
+
 The ultracode question of option C is not a stop case. The planning skill asks it once, at
 plan approval, before this chain starts (`plan-routing.md`). This chain never asks it.
 
@@ -302,7 +305,7 @@ the fixes>..HEAD` once on the fixes only. Do not review the whole change again.
    - `cancel` (discard): stop the chain and ask the user what to do.
    Skip this step only when the user said they will not review this change (for example "eu
    nao vou aprovar, tu aprova"). Then write `Lynceus skipped: "<their words>"` in
-   `$RUN_DIR/decisions.md`.
+   `$RUN_DIR/decisions.md`. In delegate mode the review moves after the PR (`_shared/delegate.md`).
 7. Run `/ship-it`, with its watch. It attaches the screenshots and the demo with `gh --attach`,
    opens the PR, and watches it as Phase 5 of `~/.claude/skills/pr-description/SKILL.md`
    describes: review comments go to `address-pr-comments`, failing checks to systematic

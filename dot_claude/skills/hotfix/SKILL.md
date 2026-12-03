@@ -9,6 +9,8 @@ Fix one defect fast. The user asked for this path: "um comando meio hotfix ou al
 nao ter todas as etapas, mas pelo menos as importantes". Running `/hotfix` is the user's
 request to skip the steps below. Quote that line as the skip reason when a skill asks.
 
+**Delegate mode.** When the user asked for it ("delegate", "vou dormir", "do not wait for me", `--delegate`), read `~/.claude/skills/_shared/delegate.md` first. It answers every question and gate of this skill for the user.
+
 **Dropped:** grill, brainstorm, plan-reviewer rounds, blindspot, shed-light, the Plannotator
 gate, `/goal`, the `/deep-review` panel, `qa-ui`, the demo, the run report and the codex PR
 reviewer.
