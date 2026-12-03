@@ -8,6 +8,7 @@ skip_patterns = [
   '^\s*[/$!#<]',
   '(?i)^\s*(y|yes|no|ok|okay|go|continue|sim|nao|não|pode|beleza|boa|[a-d1-9])\W*$',
   '(?i)^(coordinator|## reply from|# lane|you are (a|the) .*worker|\[from )',
+  '(?i)^you have \d+ orchestration messages?\b',   # the Orca notice; 245 judge calls on 2026-12-03
 ]
 
 # A prompt that starts with a ticket key or has a ticket URL goes to jira-workflow, with no embedding or judge call.
