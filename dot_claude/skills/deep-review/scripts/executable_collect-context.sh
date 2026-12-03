@@ -50,6 +50,14 @@ esac
 # --- Run the diff ---
 DIFF_OUTPUT=$(eval "$DIFF_CMD" 2>/dev/null) || err "diff command failed: $DIFF_CMD"
 
+# Workflow folders (`.workflow/`, `.<name>workflow/`) hold run records and evidence, not
+# product code. One run added 5,000 lines of them, and the reviewers failed on the context
+# size. Drop their file blocks from the diff and their paths from the file list.
+WORKFLOW_PATHS='(^|/)\.[^/]*workflow/'
+DIFF_OUTPUT=$(printf '%s\n' "$DIFF_OUTPUT" | awk -v re="$WORKFLOW_PATHS" '
+  /^diff --git / { path = $3; sub(/^a\//, "", path); skip = (path ~ re) }
+  !skip')
+
 if [ -z "$DIFF_OUTPUT" ]; then
   err "diff is empty — nothing to review for scope '$SCOPE'"
 fi
@@ -79,6 +87,8 @@ case "$SCOPE" in
     STATS=$(git diff --shortstat "$SCOPE" 2>/dev/null || echo "(stats unavailable)")
     ;;
 esac
+FILES=$(printf '%s\n' "$FILES" | grep -vE "$WORKFLOW_PATHS" || true)
+FILE_COUNT=$(echo "$FILES" | grep -c . || true)
 
 # --- Categorize files (lightweight stack detection) ---
 # Order matters: more specific patterns must precede generic ones (e.g. *.proto

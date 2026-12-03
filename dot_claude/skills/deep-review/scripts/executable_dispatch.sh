@@ -186,7 +186,7 @@ changed_files() {
     *)      git diff --name-only "$SCOPE" 2>/dev/null ;;
   esac
 }
-CHANGED_FILES=$(changed_files || true)
+CHANGED_FILES=$(changed_files | grep -vE '(^|/)\.[^/]*workflow/' || true)  # same filter as collect-context.sh
 
 # Review skills the reviewed repository owns. They are listed, not run: the orchestrator
 # picks the ones that fit the diff and passes them back with --lens.
@@ -512,6 +512,10 @@ ${body}
 ## Principles
 Judge the change against the \`ub-mode\` skill. Read \`~/.claude/skills/ub-mode/SKILL.md\`
 before you review. A finding that breaks one of its rules names that rule.
+
+## Scope
+Review the product code and its tests. Do not open or search workflow folders
+(\`.workflow/\`, \`.<name>workflow/\`): they hold run records and evidence, not code.
 
 ${OUTPUT_SECTION}
 EOF
