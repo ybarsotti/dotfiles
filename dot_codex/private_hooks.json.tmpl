@@ -156,6 +156,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/run-budget.sh",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "node '{{ .chezmoi.homeDir }}/.codex/hooks/caveman-mode-tracker.js'",
             "timeout": 5,
             "statusMessage": "Tracking caveman mode..."

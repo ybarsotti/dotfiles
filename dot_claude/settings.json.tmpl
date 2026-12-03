@@ -341,6 +341,15 @@
         "hooks": [
           {
             "type": "command",
+            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/run-budget.sh",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
             "command": "{{ .chezmoi.homeDir }}/.local/bin/prompt-router hook",
             "timeout": 8
           }
