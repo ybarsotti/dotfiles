@@ -6,12 +6,15 @@ for the user. The user reads the report when they come back. This file overrides
 
 ## Start
 
-The mode starts when the user's message asks for it, for example "delegate", "delegate full",
-"modo delegate", "vou dormir", "não espera por mim", "do not wait for me", "deliver it", or the
-`--delegate` argument.
+Delegate mode is the default for every run of the skills that point here. The user's words:
+"diria que pode até ser padrão ne, que aí dps eu so ajusto as coisas".
 
-1. Write `$RUN_DIR/delegate.md` with the user's exact words and the time.
-2. Append the same words to `constraints.md`. Put them in every agent and worker brief.
+The mode is off only when the user's message asks for that, for example "interativo",
+"interactive", "espera por mim", "me pergunta antes", "wait for me", or the `--interactive`
+argument. Then every skill asks and waits as it describes.
+
+1. Write `$RUN_DIR/delegate.md` with the time and the words that started the mode, or `default`.
+2. Append `delegate mode` to `constraints.md`. Put them in every agent and worker brief.
 3. When the user is still in the chat, ask nothing more. Start the run.
 
 The mode runs every step of the skill. It does not skip a step. It answers for the user at
@@ -38,12 +41,15 @@ Take the recommended option. Record it in `decisions.md` as
   choice and record it. A conflict in logic that another PR changed: stop the watch for that
   PR and list it.
 - **The Lynceus human review** (`after-approval.md`, section 7 step 6): it moves after the
-  PR. Write `Lynceus deferred: delegate mode "<the user's words>"` in `decisions.md`. `/ship-it`
-  accepts that line. When CI is green, open the review with `lynceus-review` on the PR head
-  and leave it open for the user. Its feedback goes through the chain as usual.
+  PR. Write `Lynceus deferred: delegate mode` in `decisions.md`. `/ship-it` accepts that line.
+  When CI is green, open the review with `lynceus-review` on the PR head and leave it open for
+  the user. Its `decisions.md` holds one row per `delegated` decision: `Decision`, `Rejected
+  alternative`, and in `Reason` the reason and how to reverse it. The user comments on a
+  decision there to reverse it. A `request-changes` goes through the chain as usual: fix,
+  review, push, CI, and a new Lynceus review.
 
-Send each batch of delegated decisions to the Inbox as review questions (`inbox.md`). Never
-hold the run for an answer.
+The user reviews the delegated decisions in Lynceus, not one by one in the Inbox. Never hold
+the run for an answer.
 
 ## Hard stops
 

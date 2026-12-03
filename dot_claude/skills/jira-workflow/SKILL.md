@@ -12,7 +12,7 @@ PR.
 `[A-Z]{2,}-\d+`) with no other text, start this workflow at §1.1. That message is an
 implicit "work on this ticket" — don't answer with a question or a fallback response.
 
-**Delegate mode.** When the user asked for it ("delegate", "vou dormir", "do not wait for me", `--delegate`), read `~/.claude/skills/_shared/delegate.md` first. It answers every question and gate of this skill for the user.
+**Delegate mode is the default.** Read `~/.claude/skills/_shared/delegate.md` first. It answers every question and gate of this skill for the user, unless the user asked for the interactive mode ("interativo", "espera por mim", `--interactive`).
 
 Every phase has a purpose; don't skip or short-circuit them. Particular hard rules:
 

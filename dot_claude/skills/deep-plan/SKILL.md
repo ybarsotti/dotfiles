@@ -12,7 +12,7 @@ happen in the **execution phase**, driven by `/deep-execute` after approval. dee
 args, dispatches agents, aggregates verdicts, presents checkpoints, and hands off.
 
 
-**Delegate mode.** When the user asked for it ("delegate", "vou dormir", "do not wait for me", `--delegate`), read `~/.claude/skills/_shared/delegate.md` first. It answers every question and gate of this skill for the user.
+**Delegate mode is the default.** Read `~/.claude/skills/_shared/delegate.md` first. It answers every question and gate of this skill for the user, unless the user asked for the interactive mode ("interativo", "espera por mim", `--interactive`).
 
 ## Superpowers workflow mapping
 

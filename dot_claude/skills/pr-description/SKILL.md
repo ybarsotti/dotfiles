@@ -112,7 +112,7 @@ that starts its own agents, or a direct `/ship-it`. Run these checks against HEA
 
 4. **Human review.** A Lynceus `feedback.json` under `$RUN_DIR/lynceus` with `"decision":
    "approve"` and a `headSha` that is HEAD, or a commit after which only the PR body changed.
-   The line `Lynceus skipped: "<user words>"` or `Lynceus deferred: delegate mode "<user words>"`
+   The line `Lynceus skipped: "<user words>"` or `Lynceus deferred: delegate mode`
    in the run's `decisions.md` counts instead. With
    no run folder (a direct `/ship-it`), present HEAD with the `lynceus-review` skill now and
    wait for the decision.
