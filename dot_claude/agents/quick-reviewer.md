@@ -37,7 +37,10 @@ The base ref, the plan path, and the changed files. Read the diff with
    - `test-quality.md`: mocks at the outer boundary only, behavior over implementation;
    - `security.md`, when the diff touches input, auth, secrets, queries or files.
 4. Run `python3 -I ~/.claude/skills/deep-review/scripts/dup-signals.py . <base>`. Each row is
-   a new function with the same body as an existing one. Judge each row.
+   a new function with the same body as an existing one. Judge each row. Then run
+   `call-signals.py` from the same folder with the same arguments. Each row is a literal
+   `None` for a value the caller may have, or a long positional argument list. A row with no
+   `none:` reason on its line is a finding unless you prove the value cannot exist.
 5. Apply the structure bar below.
 6. For a changed function that other files call, find the callers with Serena or GitNexus
    `impact`. A caller that the diff breaks is a finding.

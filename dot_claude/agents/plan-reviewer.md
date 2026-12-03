@@ -66,7 +66,10 @@ Check every item for your lens. A finding states the problem, the evidence and t
 1. **Plan format.** The plan follows `plan-format.md`: header, Global Constraints, Review
    Focus, file structure, tasks with Files, Interfaces and test steps. No step decides nothing.
 2. **Types.** Each new type, signature, schema and contract is exact and strict. No `any`, no
-   untyped dict or JSON where a type fits. Names and types match across tasks.
+   untyped dict or JSON where a type fits. Names and types match across tasks. Each new
+   nullable field says what `None` means. A new input reaches every call site that needs it,
+   with no literal `None` on the way. A function with more than 3 parameters takes
+   keyword-only arguments or one input object.
 3. **Project patterns.** The plan follows the patterns of this codebase, not a generic
    template: layers, folders, naming, error handling, test style. It reuses what exists.
 4. **Clean code.** Each unit has one job. The code reads top down. No duplication that a

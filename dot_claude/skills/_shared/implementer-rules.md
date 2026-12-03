@@ -56,6 +56,17 @@ Read the **Core** section, then the section of your work: **Backend**, **UI**, o
 12. Validate outside data once, at the boundary, with the framework validator. Then trust it.
 13. Check type, shape, range and size: `null`, a wrong type, a large number, deep nesting.
     Bad input returns a 4xx error, never a 500.
+13a. Never write a literal `None`, `null` or `undefined` for a value the caller has. A request
+    field, an input object or a choice of the user goes through to the callee. Pass `None`
+    only when no caller can have the value, and put the reason on that line as
+    `# none: <reason>` (`// none:` in TypeScript).
+13b. Give a new parameter or field no `None` default just so old callers compile. Make it
+    required and update each caller. When `None` is a real state, write what it means in the
+    type or the docstring.
+13c. A function with more than 3 parameters besides `self` takes keyword-only arguments
+    (`*`) or one input object: a dataclass, a Pydantic model, a TypedDict or a TypeScript
+    object type. A call passes at most 3 positional arguments. When a group of values travels
+    together through several functions, make it one input object.
 14. Put a limit on every request body, list, queue, cache, query and stored record.
 
 ### State, concurrency and failure

@@ -53,6 +53,10 @@ the plan honors it. When none applies, say so and name the sources you read.
 change. Show the real fields and the real field types, as code. Show the API request and
 response models, and the validator that guards each endpoint. Constraint rules 3 and 4 apply.
 A reviewer reads this section to prove that the typing is real, because a type checker cannot.
+For each new nullable field or parameter, say what `None` means and who sets the value. A new
+input reaches every callee that needs it: list each call site that receives it, and never plan
+a literal `None` for it. A function with more than 3 parameters takes keyword-only arguments
+or one input object; show that object.
 
 **6. Data structure changes** — *Only when the change alters a persisted structure*, such as a
 table, a column, a stored document, or an on-disk format. Show the new structure as a Mermaid

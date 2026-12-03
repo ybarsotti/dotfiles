@@ -59,6 +59,9 @@ but it runs one query per row unless the query loads that relation.
   holds a condition, a `map`, a format or a calculation inline, so the line does not read at a
   glance. Name the variable or the helper to extract, and the name it takes.
 - A name that says how the function works instead of what it does in the domain.
+- **Positional argument lists.** A call with more than 3 positional arguments, or a function
+  with more than 3 positional parameters, so a reader cannot tell which value is which.
+  Name the fix: keyword-only arguments, or one input object for values that travel together.
 
 The project's own file organization wins. When the neighbour files follow another order, the
 diff follows the neighbours, and this is not a finding.

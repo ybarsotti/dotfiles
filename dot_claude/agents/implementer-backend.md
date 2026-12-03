@@ -73,7 +73,9 @@ The task is done when all of these are true:
   output (rule 39a of `implementer-rules.md`);
 - the test command of the task passes;
 - the gates of `ub-mode` pass;
-- `grep -nE 'noqa|type: ?ignore|pyright: ?ignore|eslint-disable|@ts-(ignore|expect-error)|nolint|biome-ignore' <files you wrote>` prints nothing.
+- `grep -nE 'noqa|type: ?ignore|pyright: ?ignore|eslint-disable|@ts-(ignore|expect-error)|nolint|biome-ignore' <files you wrote>` prints nothing;
+- each row of `python3 -I ~/.claude/skills/deep-review/scripts/call-signals.py . <base>` is
+  fixed (rules 13a to 13c of `implementer-rules.md`), or its line holds a `none:` reason.
 
 ## Output
 

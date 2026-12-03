@@ -433,4 +433,28 @@ assert_contains "$("$REPORT" "$RP_DIR")" "**Verdict: INCOMPLETE**" \
   "report: a persona skipped for another reason still blocks APPROVE"
 rm -rf "$RP_DIR"
 
+# ─── call-signals.py: literal None and positional arguments on added lines ───
+CS_REPO=$(mktemp -d)
+git -C "$CS_REPO" init -q
+printf 'def price(a, b, c, d):\n    return a\n' > "${CS_REPO}/svc.py"
+git -C "$CS_REPO" add . && git -C "$CS_REPO" -c user.email=t@t -c user.name=t commit -qm base
+cat >> "${CS_REPO}/svc.py" <<'PY'
+def place(data):
+    price(1, 2, 3, 4)
+    quote(local_pickup_at=None)
+    quote(local_pickup_at=None)  # none: a quote never ships to a pickup center
+    return data.contact or None
+PY
+git -C "$CS_REPO" -c user.email=t@t -c user.name=t commit -qam change
+CS_OUT=$(python3 -I "$(dirname "$0")/../scripts/call-signals.py" "$CS_REPO" HEAD~1)
+assert_contains "$CS_OUT" "svc.py:5 passes \`local_pickup_at=None\`" "call-signals: flags a literal None argument"
+assert_contains "$CS_OUT" "svc.py:4 call with 4 positional arguments" "call-signals: flags 4 positional arguments"
+assert_contains "$CS_OUT" "svc.py:7 \`or None\` fallback" "call-signals: flags an or-None fallback"
+assert_eq "$(grep -c "svc.py:6" <<<"$CS_OUT")" "0" "call-signals: skips a line with a none: reason"
+assert_eq "$(grep -c "svc.py:1 " <<<"$CS_OUT")" "0" "call-signals: ignores a signature the diff did not change"
+printf 'def draft(a):\n    quote(local_pickup_at=None)\n' > "${CS_REPO}/new.py"
+assert_contains "$(python3 -I "$(dirname "$0")/../scripts/call-signals.py" "$CS_REPO" HEAD)" \
+  "new.py:2 passes" "call-signals: sees an untracked file an implementer has not committed"
+rm -rf "$CS_REPO"
+
 assert_summary

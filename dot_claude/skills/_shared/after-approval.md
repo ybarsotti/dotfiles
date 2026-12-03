@@ -159,7 +159,8 @@ the owning lane with `reply.sh RUN_DIR LANE "<finding, file, line, fix>"`, gate 
 
 1. When the repository workflow has a code review stage, run it and skip this step
    (`_shared/repo-workflow.md`). Add two inputs to its brief: the rows of
-   `python3 -I ~/.claude/skills/deep-review/scripts/dup-signals.py . <base>`, and the
+   `python3 -I ~/.claude/skills/deep-review/scripts/dup-signals.py . <base>` and of
+   `call-signals.py` from the same folder, and the
    paragraphs "The plan has it is not a pass" and "A copied pattern is judged" of
    `deep-review/personas/simplicity.md`. A repository review that asks only "is it in the plan?" misses
    duplicates and weak copied patterns. Otherwise run `/deep-review default` over the whole change, with its full process: every phase, the

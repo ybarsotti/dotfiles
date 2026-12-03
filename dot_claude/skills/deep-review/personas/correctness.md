@@ -8,6 +8,9 @@ For every changed function or component, ask what happens when the input is not 
 one:
 
 - Empty, null, zero, and missing values.
+- A dropped value: a literal `None` or `null` passed where the caller has the real value, or
+  a new parameter with a `None` default that lets a caller omit it. Trace the value from the
+  request to the last callee. The `Call signals` section of the context lists candidates.
 - Boundary values: maximum integers, very long strings, unicode and emoji.
 - Malformed payloads, and types that arrive as the wrong shape.
 - Dependency timeouts, partial failures, and retries.
