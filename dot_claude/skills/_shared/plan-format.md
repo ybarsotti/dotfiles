@@ -60,6 +60,11 @@ Every plan starts with this header:
 
 **Step file:** [The absolute path of `$RUN_DIR/chain.md`]
 
+**Plan started:** [UTC time when planning began, from `date -u +%Y-%m-%dT%H:%M:%SZ`]
+
+**Build started:** [Empty in the plan. The executor fills it with the UTC time when the build
+begins. The time budget of `delegate.md` counts from it.]
+
 ## Global Constraints
 
 [The project-wide requirements of the spec, one per line, with the exact values from the spec:

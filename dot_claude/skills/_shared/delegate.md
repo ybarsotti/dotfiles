@@ -57,7 +57,8 @@ the run for an answer.
 A delegated run can stall when each review round adds one more proof to collect. These rules
 stop that:
 
-- **Time budget.** Each task gets 3 hours from its approved plan to an open PR. When the
+- **Time budget.** Each task gets 3 hours from `build_started` in `$RUN_DIR/timing.md` to an
+  open PR. When the
   budget ends, open the PR with the evidence that exists. List each missing proof under
   `## Open` in the PR body and in the report. Use a draft only when a CRITICAL or HIGH
   finding is still open.

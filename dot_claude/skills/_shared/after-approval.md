@@ -123,6 +123,11 @@ A conflict found here costs minutes. The same conflict found after QA costs a QA
 
 ## 1. Build
 
+**Record the start.** Before the first task, write the UTC time
+(`date -u +%Y-%m-%dT%H:%M:%SZ`) in the plan's `**Build started:**` line and in
+`$RUN_DIR/timing.md` as `build_started: <time>`. That file also holds `plan_started: <time>`,
+from the plan header. The report shows both times and the time to the PR.
+
 **Start the environment now, in parallel with the build.** When the plan has QA steps or a
 canvas, start one environment worker before the first task (an Orca worker under Orca, else a
 background agent). It brings up the app, runs items 1 and 2 of the step 3 preflight, writes
