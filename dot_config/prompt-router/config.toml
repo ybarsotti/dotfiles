@@ -22,6 +22,11 @@ exclude = ["source-command-*"]   # leftovers of an old Codex command migration
 [judge]
 env_unset = ["CLAUDE_CODE_OAUTH_TOKEN"]   # a stale token in the shell env breaks the judge child
 
+# Trial from 2026-12-03: block an agent spawn once when the router finds a better agent or skill.
+# Review with `prompt-router shadow-report` after a few days; go back to "shadow" if it is noise.
+[pretool]
+mode = "deny-once"
+
 # Orca starts workers through these commands. The pretool hook reads the task from them.
 [[pretool.wrappers]]
 command = "orca terminal create"
