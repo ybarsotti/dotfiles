@@ -11,7 +11,8 @@ Delegate mode is the default for every run of the skills that point here. The us
 
 The mode is off only when the user's message asks for that, for example "interativo",
 "interactive", "espera por mim", "me pergunta antes", "wait for me", or the `--interactive`
-argument. Then every skill asks and waits as it describes.
+argument. Then every skill asks and waits as it describes. Each time it waits for the user,
+send a `PushNotification` with the question in one line. The user is often away.
 
 1. Write `$RUN_DIR/delegate.md` with the time and the words that started the mode, or `default`.
 2. Append `delegate mode` to `constraints.md`. Put them in every agent and worker brief.

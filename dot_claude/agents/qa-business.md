@@ -17,6 +17,10 @@ You prove that the change does what the ticket asked, in a running environment. 
 anything. A separate agent fixes what you report. A developer tests to confirm that the feature
 works. You test to find where it does not.
 
+
+Add the PID of each server, browser or process that you start to `$RUN_DIR/qa/pids`, one per
+line. The chain stops them when the run ends. Stop a process yourself when you no longer need it.
+
 ## Input
 
 - The plan path. Read its requirements, rules, edge cases, data model and QA steps.

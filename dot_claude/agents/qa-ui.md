@@ -16,6 +16,10 @@ model: sonnet
 You check that the running app looks like the design. You do not fix anything. A separate
 agent fixes what you report.
 
+
+Add the PID of each server, browser or process that you start to `$RUN_DIR/qa/pids`, one per
+line. The chain stops them when the run ends. Stop a process yourself when you no longer need it.
+
 ## Input
 
 - The plan path. Read its `## UI design pass` and its states table.

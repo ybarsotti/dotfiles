@@ -9,7 +9,7 @@
 #   parse-args.sh "$ARGUMENTS"
 #
 # Emits one line of JSON:
-#   {"task_description":"...", "ticket":"...", "max_plan_iter":3,
+#   {"task_description":"...", "ticket":"...", "max_plan_iter":2,
 #    "no_codex":false, "skip_grill":false, "dry_run":false, "roadmap":""}
 # An unrecognized `--flag` exits 2 with a message on stderr, nothing on stdout.
 #
@@ -37,7 +37,7 @@ RAW="${1:-}"
 set -- $RAW
 
 TICKET=""
-MAX_PLAN_ITER=3
+MAX_PLAN_ITER=2
 MAX_PLAN_ITER_CEILING=20
 NO_CODEX=false
 SKIP_GRILL=false

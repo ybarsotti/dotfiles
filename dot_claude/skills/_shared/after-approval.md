@@ -26,6 +26,13 @@ happens at each one.
 The ultracode question of option C is not a stop case. The planning skill asks it once, at
 plan approval, before this chain starts (`plan-routing.md`). This chain never asks it.
 
+## Waiting
+
+Never wait in a foreground loop (`until`/`while` with `sleep`, a repeated `orca orchestration
+check`, `gh run watch`). The `poll-guard.sh` hook refuses it. Orca wakes this session when a
+worker reports. A background command wakes it when it exits. For CI and other external state,
+use the `Monitor` tool, or `run_in_background: true`.
+
 ## 0. Hold the chain open
 
 1. Open `/goal` unless a goal is already active. State the objective as the finished result:
@@ -116,6 +123,14 @@ A conflict found here costs minutes. The same conflict found after QA costs a QA
 
 ## 1. Build
 
+**Start the environment now, in parallel with the build.** When the plan has QA steps or a
+canvas, start one environment worker before the first task (an Orca worker under Orca, else a
+background agent). It brings up the app, runs items 1 and 2 of the step 3 preflight, writes
+`$RUN_DIR/qa/env.md` with the URL and the blockers, and stays open. It adds every process it
+starts to `$RUN_DIR/qa/pids`, one PID per line. Do not wait for it: the build goes on. Step 3
+only reloads the app at HEAD.
+
+
 The executor comes from the last section of `~/.claude/skills/_shared/plan-routing.md`:
 A is `/deep-execute`, B is the `implement` skill, C is `Workflow`, D is Codex. The planning
 skill picks it before this chain starts. Run option C only when `$RUN_DIR/decisions.md`
@@ -175,8 +190,8 @@ Find the app URL in this order: the `base_url` of `qa-plan.yaml`, the QA steps o
 the project `CLAUDE.md`. Check it with `curl -sf -o /dev/null <url>`.
 
 - It answers: run the preflight below, then steps 4 and 5.
-- It does not answer: skip step 5. Record "QA skipped: <url> did not answer" in the report.
-  Do not start or rebuild an environment the user did not ask for. Run step 4 anyway when a
+- It does not answer: read `$RUN_DIR/qa/env.md` and fix its blockers once. When it still does
+  not answer, skip step 5. Record "QA skipped: <url> did not answer" in the report. Run step 4 anyway when a
   canvas exists: `qa-ui` then compares from the recordings, the screenshots and the code.
 
 **Preflight, once, before any QA agent starts.** An environment defect found inside a QA run
@@ -293,7 +308,8 @@ the fixes>..HEAD` once on the fixes only. Do not review the whole change again.
 4. When the change adds or alters a feature a person uses, record a narrated demo with the
    `video-demo` skill. Skip it for a refactor, a lone migration or an internal API, and say
    why.
-5. Build the report of section 8.
+5. Start the report of section 8 in the background: one agent writes `how.md`, and the page
+   waits for the PR. Do not wait for it. Go to step 6.
 6. **Human review in Lynceus.** Present the change with the `lynceus-review` skill
    (`~/.claude/skills/lynceus-review/SKILL.md`; Codex reads the copy in `~/.agents/skills`).
    Use the frozen SHA as `--head`, the PR base as `--base`, and `$RUN_DIR/lynceus` as the run
@@ -313,6 +329,9 @@ the fixes>..HEAD` once on the fixes only. Do not review the whole change again.
    PR is open.
 
 ## 8. Deliver the report
+
+Finish the report after the PR is open and the active watch ends, so it shows the final CI
+state. Then add `Run report: <link>` to the PR body.
 
 `/deep-execute` builds its report with `build-run-report.sh`. That script reads the lane
 records of a run (`manifest.json`, `events.jsonl`, `decision.sh` output), which options B, C
@@ -354,6 +373,10 @@ Deliver it so the user sees it:
    script refuses a PR link or a sentence as evidence.
 3. Put the artifact link and the absolute path in your final message to the user, and in the
    PR body as `Run report: <link>`.
+
+When the report is delivered, stop each process in `$RUN_DIR/qa/pids` and close the browser
+sessions that QA opened: `xargs kill < "$RUN_DIR/qa/pids" 2>/dev/null; rm -f "$RUN_DIR/qa/pids"`.
+Stop the environment worker. A QA server left running holds memory for days.
 
 Skip the report only in a plan-only run, where another session builds the change. That
 session owns the report. A PR body, a draft PR or pending QA does not replace it: write the

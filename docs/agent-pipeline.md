@@ -14,6 +14,12 @@ Each step ends before the next one starts, unless the step says otherwise.
    `/hotfix` is the fast path for one defect: the root cause, a test that must fail before the
    fix (`red` step), the fix, one reviewer, the QA that the user picks at the start (the
    environment comes up in parallel) and `/ship-it --no-codex`.
+   **Delegate mode is the default** (`_shared/delegate.md`). The run answers each question and
+   gate with the recommended option, records it in `decisions.md`, and goes on to a PR with
+   green CI and a report. The user reviews those decisions in Lynceus after the PR. It never
+   merges, deploys, writes to production or messages a person. `--interactive` turns it off.
+   The environment starts with the build, the report is finished after the PR, and the
+   `poll-guard.sh` hook refuses a foreground polling loop.
 2. **Repository workflow.** The planning skill reads the repository's own workflow first
    (`_shared/repo-workflow.md`). A stage that the repository covers replaces the matching
    chain step, so one change never goes through two review systems.

@@ -101,8 +101,6 @@ that starts its own agents, or a direct `/ship-it`. Run these checks against HEA
    counts instead. A `/hotfix` run counts when its `qa` step is done, or skipped with the
    user's QA choice. A `/quick` run counts when its `proof` step is done: `/quick` accepts only
    changes with no UI and no business risk.
-0. **Run report.** When the run's step file has a `report` step, it is done with an existing
-   `report/index.html`. Build the report first (`after-approval.md` section 8) when it is not.
 3. **UI parity.** When the change alters UI and a design canvas exists for it: a `qa-ui`
    report with `Verdict: MATCH at <sha>`, where `<sha>` is HEAD or a commit after which no UI
    file changed. Look for the canvas in the `Canvas:` line of the plan, in the run's

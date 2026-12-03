@@ -30,7 +30,7 @@ the plan format `_shared/plan-format.md` (1.5), `/qa-plan` (2.4, when user flows
 Run `~/.claude/skills/deep-plan/scripts/parse-args.sh "$ARGUMENTS"` and follow the returned
 fields: `task_description`, `ticket` (from `--ticket KEY-123`, else auto-detect: branch name,
 last commit body, current Jira/Linear context), `max_plan_iter` (from `--max-plan-iter N`,
-default 3, must be 1-20), `no_codex` (`--no-codex`), `skip_grill` (`--skip-grill`), `dry_run`
+default 2, must be 1-20), `no_codex` (`--no-codex`), `skip_grill` (`--skip-grill`), `dry_run`
 (`--dry-run`), `roadmap` (`--roadmap PLAN`: plan the next stage of that plan's `## Stages`, per
 `~/.claude/skills/_shared/stages.md`; Phase 0.3 copies that section into `related-context.md`). An unknown `--flag`, or `--max-plan-iter` outside 1-20, exits 2 with a message —
 surface it to the user verbatim.
@@ -169,7 +169,8 @@ stage instead of this loop.
 1. Run `dispatch-reviewers.sh "$RUN_DIR" "$ITER"`. It starts the Sonnet and Codex reviewers in
    parallel. Each writes `verdict-<persona>-iter<N>.json`.
 2. Run `aggregate-verdicts.sh "$RUN_DIR" "$ITER"`. Exit 0 means all APPROVED: go to Phase 3.
-   Exit 1 means continue.
+   Exit 1 means continue. When no verdict of the round holds a CRITICAL or HIGH finding, apply
+   the edits of step 3 and go to Phase 3 with no new round.
 3. Apply the consolidated `proposed_edits` to `plan.md`. Replace the text that an edit
    changes; do not append a second version. Record the plan size of the round in the step
    note: `workflow.sh wait "$RUN_DIR/chain.md" plan-review "round $ITER, $(wc -c < "$RUN_DIR/plan.md") bytes"`.
