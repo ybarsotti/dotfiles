@@ -52,6 +52,27 @@ Take the recommended option. Record it in `decisions.md` as
 The user reviews the delegated decisions in Lynceus, not one by one in the Inbox. Never hold
 the run for an answer.
 
+## Time budget and new gates
+
+A delegated run can stall when each review round adds one more proof to collect. These rules
+stop that:
+
+- **Time budget.** Each task gets 3 hours from its approved plan to an open PR. When the
+  budget ends, open the PR with the evidence that exists. List each missing proof under
+  `## Open` in the PR body and in the report. Use a draft only when a CRITICAL or HIGH
+  finding is still open.
+- **A new risk is an open item, not a gate.** A reviewer or QA round can find a new risk
+  after the plan, such as a race, query cost on a replica, or parity with an old report.
+  Record it under `## Open`. Fix it before the PR only when it is CRITICAL or HIGH and the
+  fix fits in the budget.
+- **"No mock" covers the system under test.** When the user asks for tests without mocks, run
+  the code, the API, the authentication and the database for real. A third-party service
+  that the isolated environment cannot reach (a payment provider, a carrier, a partner API)
+  may run in its test mode or behind the repository's own mock of its HTTP boundary. Name
+  each simulated boundary in the evidence.
+- **The loop does not wait on itself.** When the same blocker shows up in two checks in a
+  row, apply the rule above that fits it. Do not check it a third time.
+
 ## Hard stops
 
 Delegate mode never does these. Each one goes to `## Waiting for you` in the report, and
