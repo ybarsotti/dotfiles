@@ -23,6 +23,15 @@ command -v codex >/dev/null 2>&1 || {
     exit 0
 }
 
+# Lynceus, the user's local review app, ships as a plugin from its own checkout. Codex copies
+# the plugin into its cache, so run `codex plugin add lynceus@lynceus-local` after an update.
+LYNCEUS="${HOME}/Developer/Pers/lynceus"
+if [ -f "${LYNCEUS}/.codex-plugin/plugin.json" ]; then
+    codex plugin marketplace add "$LYNCEUS" >/dev/null 2>&1 || true
+    CODEX_PLUGINS="${CODEX_PLUGINS}lynceus@lynceus-local
+"
+fi
+
 INSTALLED=$(codex plugin list 2>/dev/null || true)
 
 while IFS= read -r plugin; do

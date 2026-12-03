@@ -114,7 +114,7 @@ that starts its own agents, or a direct `/ship-it`. Run these checks against HEA
    "approve"` and a `headSha` that is HEAD, or a commit after which only the PR body changed.
    The line `Lynceus skipped: "<user words>"` or `Lynceus deferred: delegate mode`
    in the run's `decisions.md` counts instead. With
-   no run folder (a direct `/ship-it`), present HEAD with the `lynceus-review` skill now and
+   no run folder (a direct `/ship-it`), present HEAD with the `lynceus:review` skill now and
    wait for the decision.
 
 When a check fails, do not open or update the PR. Print `Chain gate: <check> not done` and

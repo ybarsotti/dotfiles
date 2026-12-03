@@ -115,4 +115,12 @@ if [ ! -f "${HOME}/.claude/hooks/caveman-activate.js" ]; then
   bash -c "$(curl -fsSL https://raw.githubusercontent.com/JuliusBrussee/caveman/main/hooks/install.sh)" 2>/dev/null || true
 fi
 
+# Lynceus, the user's local review app, ships as a plugin from its own checkout. The plugin
+# loads in place, so edits in the checkout take effect at the next session.
+LYNCEUS="${HOME}/Developer/Pers/lynceus"
+if [ -f "${LYNCEUS}/.claude-plugin/marketplace.json" ]; then
+  "${CLAUDE}" plugin marketplace add "${LYNCEUS}" 2>/dev/null || true
+  "${CLAUDE}" plugin install lynceus@lynceus-local 2>/dev/null || true
+fi
+
 echo "Claude Code plugins and skills installed."

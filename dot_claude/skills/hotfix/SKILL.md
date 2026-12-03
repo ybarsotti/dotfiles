@@ -120,7 +120,7 @@ One `quick-reviewer` pass, as `/quick` step 4 describes
 1. Run each proof of the Evidence map at HEAD. Write `$RUN_DIR/evidence.tsv` as
    `~/.claude/skills/pr-description/references/proofs.md` says, then
    `$W done "$RUN_DIR/chain.md" proof "$RUN_DIR/evidence.tsv"`.
-2. When the user chose Lynceus, present HEAD with the `lynceus-review` skill and act on the
+2. When the user chose Lynceus, present HEAD with the `lynceus:review` skill and act on the
    feedback. Otherwise write `Lynceus skipped: "<their words>"` in `decisions.md`.
 3. Run `/ship-it --no-codex --plan "$RUN_DIR/plan.md"`. Its chain gate accepts the hotfix
    review, the `qa` step and the `proof` step. Mark `pr` done with the PR URL.

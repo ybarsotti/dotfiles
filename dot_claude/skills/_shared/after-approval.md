@@ -316,8 +316,8 @@ the fixes>..HEAD` once on the fixes only. Do not review the whole change again.
    why.
 5. Start the report of section 8 in the background: one agent writes `how.md`, and the page
    waits for the PR. Do not wait for it. Go to step 6.
-6. **Human review in Lynceus.** Present the change with the `lynceus-review` skill
-   (`~/.claude/skills/lynceus-review/SKILL.md`; Codex reads the copy in `~/.agents/skills`).
+6. **Human review in Lynceus.** Present the change with the `lynceus:review` skill
+   (the `lynceus` plugin; Codex calls it `$lynceus:review`).
    Use the frozen SHA as `--head`, the PR base as `--base`, and `$RUN_DIR/lynceus` as the run
    folder. Write its `plan.md` from the plan and the evidence of step 3. Then act on the
    feedback that the command prints:

@@ -43,7 +43,7 @@ Take the recommended option. Record it in `decisions.md` as
   PR and list it.
 - **The Lynceus human review** (`after-approval.md`, section 7 step 6): it moves after the
   PR. Write `Lynceus deferred: delegate mode` in `decisions.md`. `/ship-it` accepts that line.
-  When CI is green, open the review with `lynceus-review` on the PR head and leave it open for
+  When CI is green, open the review with `lynceus:review` on the PR head and leave it open for
   the user. Its `decisions.md` holds one row per `delegated` decision: `Decision`, `Rejected
   alternative`, and in `Reason` the reason and how to reverse it. The user comments on a
   decision there to reverse it. A `request-changes` goes through the chain as usual: fix,

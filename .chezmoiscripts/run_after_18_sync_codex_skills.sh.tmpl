@@ -5,8 +5,8 @@
 # that were made by hand, and Codex runs outdated skills. The script copies real files: Codex
 # skips symlinked prompts (see run_after_14), so the copies resolve every symlink.
 #
-# A `symlink_<name>` entry links a skill that another repository owns, such as
-# lynceus-review. Claude reads it through the link; Codex gets a real-file copy.
+# A `symlink_<name>` entry links a skill that another repository owns. Claude reads it
+# through the link; Codex gets a real-file copy.
 #
 # Only the skills in this repo's dot_claude/skills are synced. Every other skill in
 # ~/.agents/skills, such as one that another installer added, stays untouched.
