@@ -20,7 +20,6 @@ now="$(date -u +%s)"
 # Only chains touched in the last 2 days can be active.
 find "$HOME/.claude" -maxdepth 3 -path '*-runs/*/chain.md' -mtime -2 2>/dev/null | while IFS= read -r chain; do
   grep -qE '^- \[ \] pr \|' "$chain" || continue
-  grep -q '^Closed:' "$chain" && continue
   project="$(sed -n 's/^Project: //p' "$chain" | head -1)"
   [ -n "$project" ] && [ "$cwd" = "$project" ] || continue
   started="$(sed -n 's/^Started: //p' "$chain" | head -1)"
