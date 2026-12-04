@@ -11,6 +11,11 @@
           },
           {
             "type": "command",
+            "command": "'{{ .chezmoi.homeDir }}/.claude/hooks/stdin-guard.sh'",
+            "timeout": 10
+          },
+          {
+            "type": "command",
             "command": "'{{ .chezmoi.homeDir }}/.claude/hooks/mermaid-guard.sh'",
             "timeout": 130
           }

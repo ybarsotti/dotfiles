@@ -68,7 +68,15 @@ Print the result of section 1 before the first worker, in one line: `Workers: or
    them with `--terminal`.
 4. Run one worker at a time in the shared worktree. Start workers in parallel only for tasks
    whose file sets do not overlap.
-5. End the turn. Orca wakes this session when a worker sends `worker_done`, a question or an
+5. Arm one stall check per worker, then end the turn. A worker can hang on a command that
+   never ends, and it then reports nothing. Start a background command (`run_in_background`)
+   that sleeps 20 minutes and then prints the last 30 lines of the worker terminal
+   (`orca terminal read --terminal "$HANDLE" --limit 30`). When it wakes this session and
+   the worker has not reported, read those lines once. When a command shows no progress for
+   10 minutes, stop that process and tell the worker why with `orca orchestration send`.
+   Arm the next check. This is one check per 20 minutes, not a poll. In Codex, run the same
+   check at each goal continuation. Orca also wakes this session when a worker sends
+   `worker_done`, a question or an
    escalation. Ending the turn to wait for a worker is not a stop: the goal stays open, and
    the chain continues when Orca wakes the session.
 6. Answer a question with `orca orchestration reply`. Send a fix to the worker that wrote the
@@ -86,7 +94,8 @@ Print the result of section 1 before the first worker, in one line: `Workers: or
    stop it, and when you replace it with a subagent. Before the run reports done, run
    `orca terminal list --json` and close each worker tab of this run that is still open.
 
-Never type into the terminal of a worker, and never poll a worker. Orca wakes this session
+Never type into the terminal of a worker, and never poll a worker. The stall check of step 5
+is the only scheduled read. Orca wakes this session
 when a worker finishes or asks. When you read its diff, check that it stays inside its task
 and its allowed files before you commit. A worker is Claude by default. Use
 `--agent codex --model gpt-6.1-terra` only when the user or the plan names Codex for that work.
