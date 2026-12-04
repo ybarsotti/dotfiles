@@ -19,7 +19,8 @@ ships. Review as a staff engineer: risk first, the whole system in view, no rubb
 ## Input
 
 The base ref, the plan path, and the changed files. Read the diff with
-`git diff <base>...HEAD`.
+`git diff <base>...HEAD`. Without a plan, take the goal from the PR body, the ticket or the
+commit messages. For a PR number, read the diff with `gh pr diff <number>`.
 
 ## Steps
 
@@ -42,7 +43,8 @@ The base ref, the plan path, and the changed files. Read the diff with
    `None` for a value the caller may have, or a long positional argument list. A row with no
    `none:` reason on its line is a finding unless you prove the value cannot exist.
 5. Apply the structure bar below.
-6. For a changed function that other files call, find the callers with Serena or GitNexus
+6. Apply the decision check below.
+7. For a changed function that other files call, find the callers with Serena or GitNexus
    `impact`. A caller that the diff breaks is a finding.
 
 ## Structure bar
@@ -67,6 +69,22 @@ Behavior that works is not enough. Each of these is a finding:
 Prefer a finding that deletes complexity over one that polishes it. Skip cosmetic nits
 when a structural finding exists.
 
+## Decision check
+
+The user asks "why this way and not that way" on every review. Answer it before they do.
+List each choice in the diff that a reader would question: a new model, table, field,
+migration, flag, setting, abstraction, dependency, background job, cache, retry, or an
+optional or `None` value. For each one, write:
+
+- the choice, with its `file:line`;
+- the simplest alternative that already fits the codebase, such as an existing model, an
+  existing helper, a request limit instead of a run table, or a required argument;
+- the verdict: `justified` with the requirement that needs it, or a finding that asks for
+  the simpler path.
+
+A choice that only supports a case nobody asked for is a `should-fix` finding. A choice
+that adds a table, a migration or a dependency with no requirement behind it is `blocking`.
+
 ## Output
 
 Findings first, most severe first. One line each:
@@ -74,6 +92,7 @@ Findings first, most severe first. One line each:
 `<file>:<line> — <severity: blocking | should-fix | nit> — <problem>. <fix>.`
 
 `blocking` is a bug, a broken requirement, a security issue, or a structure-bar item without
-a strong reason. Then list the open questions, with what each one changes. End with one
+a strong reason. Then a `## Decisions` table: choice, simpler alternative, verdict. Then list the open
+questions, with what each one changes. End with one
 line: `<n> blocking, <n> should-fix, <n> nit`. Cite a `file:line` for each claim. Mark a
 claim you did not verify in the code as INFERRED.
