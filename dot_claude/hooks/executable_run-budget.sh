@@ -12,6 +12,21 @@ set -uo pipefail
 
 payload="$(cat)"
 command -v jq >/dev/null || exit 0
+
+# Only the session that coordinates the run opens the PR. A headless reviewer
+# (`codex exec`, `claude -p`) or a worker (`claude --agent`) runs in the same folder, and the
+# message once made seven deep-review reviewers try to open the PR instead of reviewing.
+pid=$PPID
+for _ in 1 2 3 4; do
+  [ -n "$pid" ] && [ "$pid" -gt 1 ] 2>/dev/null || break
+  args="$(ps -o args= -p "$pid" 2>/dev/null)"
+  set -- $args  # word 1 is the program; match only a codex or claude process
+  case "${1##*/}" in
+    codex) [[ " $args " == *" exec "* ]] && exit 0 ;;
+    claude) [[ " $args " =~ \ (-p|--print|--agent)\  ]] && exit 0 ;;
+  esac
+  pid="$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')"
+done
 cwd="$(jq -r '.cwd // empty' <<<"$payload")"
 [ -n "$cwd" ] || cwd="$PWD"
 budget_m="${RUN_BUDGET_MINUTES:-150}"
