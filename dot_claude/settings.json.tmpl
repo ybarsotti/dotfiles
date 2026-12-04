@@ -570,6 +570,7 @@
     ]
   },
   "enabledPlugins": {
+    "agent-monitor@claude-mods": true,
     "claude-code-setup@claude-plugins-official": true,
     "claude-md-management@claude-plugins-official": true,
     "code-review@claude-plugins-official": true,
@@ -603,6 +604,15 @@
     "session-report@claude-plugins-official": true,
     "hookify@claude-plugins-official": true,
     "cloudflare@cloudflare": true
+  },
+  "pluginConfigs": {
+    "agent-monitor@claude-mods": {
+      "options": {
+        "customCards": "RUN={{ .chezmoi.homeDir }}/.local/bin/run-status",
+        "customCardRefresh": "run=30",
+        "statusLineSubinfo": "run"
+      }
+    }
   },
   "extraKnownMarketplaces": {
     "cloudflare": {
@@ -672,6 +682,12 @@
         "path": "{{ .chezmoi.homeDir }}/.local/share/claude-marketplaces/cursor-plugins"
       },
       "autoUpdate": true
+    },
+    "claude-mods": {
+      "source": {
+        "source": "directory",
+        "path": "{{ .chezmoi.homeDir }}/.local/share/claude-marketplaces/claude-mods"
+      }
     },
     "diagram-design": {
       "source": {

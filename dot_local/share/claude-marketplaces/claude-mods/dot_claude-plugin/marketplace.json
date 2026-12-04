@@ -1,0 +1,25 @@
+{
+  "name": "claude-mods",
+  "owner": {
+    "name": "ybarsotti"
+  },
+  "metadata": {
+    "description": "Third-party Claude Code mods, each pinned to a commit that was read before install. To update one, read the new commit, then change its sha here."
+  },
+  "plugins": [
+    {
+      "name": "agent-monitor",
+      "description": "A band above the prompt and a /monitor pane: running tool calls and subagents, quota, and custom cards (run-status).",
+      "author": {
+        "name": "NeriakTo",
+        "url": "https://github.com/NeriakTo/claude-code-agent-monitor"
+      },
+      "license": "MIT",
+      "source": {
+        "source": "github",
+        "repo": "NeriakTo/claude-code-agent-monitor",
+        "sha": "1a6774f3442e2f314fe757afb865b119caea0b78"
+      }
+    }
+  ]
+}

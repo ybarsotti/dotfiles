@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""run-status: the RUN card of the agent-monitor mod.
+
+It prints one JSON object in the custom-card format of agent-monitor:
+- each open run chain of the current project, with its next step and its age against
+  the time budget (RUN_BUDGET_MINUTES, default 150);
+- each Bash tool call of a Claude session that runs longer than RUN_STALL_MINUTES
+  (default 10). A worker once waited 39 minutes on `cat > file` with no input, and no
+  one saw it. A long test run shows here too, as a warning to look at.
+
+It only reads: chain.md files, and `ps`.
+"""
+
+import json
+import os
+import re
+import subprocess
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+BUDGET = int(os.environ.get("RUN_BUDGET_MINUTES", "150"))
+STALL = int(os.environ.get("RUN_STALL_MINUTES", "10"))
+OPEN_ROW = re.compile(r"^- \[ \] (\S+) \| ([^|]*)")
+
+
+def minutes(etime):
+    """Turn ps etime ([[dd-]hh:]mm:ss) into whole minutes."""
+    days, _, rest = etime.strip().rpartition("-")
+    parts = [int(p) for p in rest.split(":")]
+    while len(parts) < 3:
+        parts.insert(0, 0)
+    hours, mins, _ = parts
+    return (int(days or 0) * 24 + hours) * 60 + mins
+
+
+def chains(cwd):
+    items = []
+    cutoff = time.time() - 2 * 86400
+    for chain in Path.home().glob(".claude/*-runs/*/chain.md"):
+        if chain.stat().st_mtime < cutoff:
+            continue
+        text = chain.read_text(errors="replace")
+        project = re.search(r"^Project: (.+)$", text, re.M)
+        if not project or project.group(1).strip() != cwd:
+            continue
+        step = next((m for m in map(OPEN_ROW.match, text.splitlines()) if m), None)
+        if not step:
+            continue
+        started = re.search(r"^Started: (\S+)$", text, re.M)
+        age = 0
+        if started:
+            start = datetime.strptime(started.group(1), "%Y-%m-%dT%H:%M:%SZ")
+            age = int((datetime.now(timezone.utc) - start.replace(tzinfo=timezone.utc)).total_seconds() // 60)
+        items.append({
+            "mark": "warn" if age >= BUDGET else "running",
+            "text": f"{chain.parent.name}: next {step.group(1)}",
+            "right": f"{age // 60}h{age % 60:02d}/{BUDGET // 60}h{BUDGET % 60:02d}",
+            "group": "Runs",
+        })
+    return items
+
+
+def long_commands():
+    out = subprocess.run(["ps", "-axo", "pid=,ppid=,etime=,args="], capture_output=True, text=True).stdout
+    rows = {}
+    for line in out.splitlines():
+        pid, ppid, etime, args = line.split(None, 3)
+        rows[pid] = (ppid, etime, args)
+    items = []
+    for pid, (ppid, etime, args) in rows.items():
+        # Claude Code runs each Bash call as `zsh -c source <snapshot> ... eval '<command>'`.
+        if "shell-snapshots/snapshot-" not in args or minutes(etime) < STALL:
+            continue
+        command = args.split("eval '", 1)[-1].replace("\\012", " ").replace("'\"'\"'", "'")[:60]
+        owner, parent = "session", ppid
+        for _ in range(4):
+            if parent not in rows:
+                break
+            pargs = rows[parent][2]
+            agent = re.search(r"--agent[ =](\S+)", pargs)
+            if agent:
+                owner = f"worker {agent.group(1)}"
+                break
+            parent = rows[parent][0]
+        items.append({"mark": "stalled", "text": f"{owner}: {command}", "right": etime.strip(), "group": "Long commands"})
+    return items
+
+
+def main():
+    items = chains(os.getcwd()) + long_commands()
+    stalled = sum(i["mark"] == "stalled" for i in items)
+    late = sum(i["mark"] == "warn" for i in items)
+    summary = "no open run" if not items else ", ".join(
+        part for part in (
+            f"{sum(i['group'] == 'Runs' for i in items)} run(s)",
+            f"{late} past budget" if late else "",
+            f"{stalled} long command(s)" if stalled else "",
+        ) if part
+    )
+    print(json.dumps({"summary": summary, "items": items, "empty": "no open run, no long command"}))
+
+
+if __name__ == "__main__":
+    main()

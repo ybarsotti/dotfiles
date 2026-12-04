@@ -123,4 +123,11 @@ if [ -f "${LYNCEUS}/.claude-plugin/marketplace.json" ]; then
   "${CLAUDE}" plugin install lynceus@lynceus-local 2>/dev/null || true
 fi
 
+# Third-party mods, each pinned to a read commit in the local claude-mods marketplace.
+MODS="${HOME}/.local/share/claude-marketplaces/claude-mods"
+if [ -f "${MODS}/.claude-plugin/marketplace.json" ]; then
+  "${CLAUDE}" plugin marketplace add "${MODS}" 2>/dev/null || true
+  "${CLAUDE}" plugin install agent-monitor@claude-mods 2>/dev/null || true
+fi
+
 echo "Claude Code plugins and skills installed."
