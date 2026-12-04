@@ -36,6 +36,13 @@ Read the **Core** section, then the section of your work: **Backend**, **UI**, o
      tokens, its motion and its tests.
    Follow that pattern. Put the reference files and the pattern in your final report. When
    two patterns compete, follow the newer one, and say so in the report.
+3b. Before you create a new file, search for a file that already does the same work. In your
+   report, give each new file with the search you ran and the line that will call it.
+3c. Each fact about another system that your code relies on needs a source that you read: a
+   header, an endpoint, a field name, a status code, a setting or an environment variable.
+   Read it in the code, the schema, the docs or a real response, and put `file:line` or the
+   link in your report. A fact in your brief marked `INFERRED` is a guess: confirm it first.
+   When you cannot find a source, stop and report it. Do not write code on a guess.
 
 ### Scope and design
 
@@ -127,7 +134,9 @@ Read the **Core** section, then the section of your work: **Backend**, **UI**, o
     fail when the behavior breaks, and pass when only the internals change. Derive the
     expected value from the requirement, not from the code under test.
 
-39. Never weaken a check to make it pass: no lower limit, no skipped test, no cast, and no lint
+39. Never weaken a check to make it pass: no lower limit, no skipped or deleted test, no
+    changed assertion in a test that existed before your task (unless the plan changes that
+    behavior), no cast, and no lint
     or type escape (`noqa`, `type: ignore`, `eslint-disable`, `@ts-ignore`, `nolint`). A reason
     on the line does not make an escape allowed. When the cause cannot be fixed, report it.
 

@@ -48,6 +48,13 @@ Print the result of section 1 before the first worker, in one line: `Workers: or
    - the task and the plan path;
    - the files the worker may edit, and the files it must not touch;
    - the test command and the gates that prove it is done;
+   - each fact about a system outside the plan that the worker needs: a header, an endpoint,
+     a field, a status code, a setting or a credential name. Give each one its source
+     (`file:line`, a doc link or a command output). Mark a fact without a source `INFERRED`,
+     and tell the worker to confirm it in the code before it uses it. Never pass a guess as a
+     fact;
+   - every open question, answered before the start. A worker does not stop to ask, so it
+     runs a wrong guess to the end;
    - for the frontend, the `Canvas:` URL of the UI design pass, when the plan has one.
 
    The agent file holds the rules: strict TDD, `ub-mode`, the implementer rules, and no

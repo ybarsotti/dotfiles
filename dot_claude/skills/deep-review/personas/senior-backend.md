@@ -110,6 +110,27 @@ data in production. Name the exact call that replaces each one:
   block around code that writes nothing.
 - **Contract types.** `float` for money where `Decimal` belongs. `POST` for an endpoint that
   only reads.
+- **More small traps.** `len(queryset)` where `.count()` does it, and `if queryset:` where
+  `.exists()` does it. A mutable model default (`default=[]`, `default={}`) where
+  `default=list` or `default=dict` belongs. `select_for_update()` on several rows with no
+  `order_by("pk")`, which can deadlock against another writer.
+
+DRF and Celery pass, when the project uses them:
+
+- **Serializers.** `fields = "__all__"`, which exposes each new column, sensitive ones too.
+  A server-set field (`id`, `created_at`, an owner) that is not in `read_only_fields`. A
+  nested writable serializer with no `create()` or `update()`, which drops the nested data
+  without an error. The request user set in `validate()` instead of `perform_create()` or
+  the serializer context.
+- **Views.** A list endpoint with no pagination class. A view with no explicit
+  `permission_classes`: name it, and leave the severity to `security`.
+- **Tasks.** A task enqueued inside `transaction.atomic()` with no `transaction.on_commit`:
+  the worker can run before the commit and read the old row. A task that a retry or a
+  duplicate delivery runs twice with a second side effect. A transient failure with no
+  `self.retry()` and no backoff. A task argument that is a model instance or a queryset
+  instead of an id.
+- **Migrations.** A model change with no migration (`makemigrations --check` prints a
+  change). `RunPython` with no `reverse_code`. `atomic = False` with no stated reason.
 
 Before you record an ORM finding, read the framework's own query documentation for the version
 in the manifest. Use the `context7` MCP tool, or search the official documentation. Quote the
@@ -212,6 +233,7 @@ Tick every item with `record.sh --check` before you finish.
 - [ ] `orchestration` — Orchestration more sequential or less atomic than it needs to be.
 - [ ] `queries` — N+1, missing index, heavy query, work per row, rows read against rows returned, and the callers on page-load paths.
 - [ ] `orm` — Raw SQL the ORM covers, the ORM used against its idiom, query logic spread, load only what is used, bulk calls and lost updates.
+- [ ] `drf-celery` — Serializer fields and read-only fields, nested writes, pagination, permission classes, tasks enqueued in a transaction, task retries and duplicates, and Django migration checks. Mark it `na` when the diff has no DRF, Celery or Django migration code.
 - [ ] `schema` — Column types, nullability, constraints, JSON shape and index hygiene.
 - [ ] `migrations` — Lock safety, reversibility, the previous release during the deploy, and one migration per change.
 - [ ] `errors-observability` — Error context, structured logs, metrics, spans and an alerting hook.

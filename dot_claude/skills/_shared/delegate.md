@@ -73,6 +73,15 @@ stop that:
   each simulated boundary in the evidence.
 - **The loop does not wait on itself.** When the same blocker shows up in two checks in a
   row, apply the rule above that fits it. Do not check it a third time.
+- **Three tries per gate.** A gate (a test, a review finding, a QA check) gets 3 fix attempts
+  for the same cause. After the third failure, stop fixing it. Record it under `## Open` with
+  the 3 attempts and the premise they shared. Continue with the rest of the run.
+- **The builder does not move the finish line.** A worker or a fixer never deletes, skips or
+  loosens a test, an assertion or an acceptance criterion to make a gate pass. A gate that
+  passes only after such a change counts as failed. The plan's acceptance criteria change
+  only through a decision in `decisions.md`, made by this session, not by the worker.
+- **The builder never judges its own work.** The review and the QA of a change run in an agent
+  that did not write it.
 
 ## Hard stops
 
