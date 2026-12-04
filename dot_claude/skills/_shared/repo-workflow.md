@@ -28,6 +28,7 @@ stage that covers it, or `none`.
 | Chain step | Covered when the repository workflow has |
 |---|---|
 | plan review (`plan-reviewer`, deep-plan Phase 2) | a stage that reviews the plan |
+| `blindspot` and `shed-light` on the plan | a plan verifier, or a stage that cuts scope or machinery |
 | `/deep-review` and the `/simplify` pass | a stage that reviews the code |
 | `blindspot` on the PR body | a stage that checks claims before the PR |
 | the codex review of `/ship-it` | a stage that reviews the PR text or the PR |
@@ -37,6 +38,13 @@ The repository workflow sets the mode, the stage order and the records. Follow i
 choosing a mode, and use its lightest mode when its rules allow it.
 
 ## 3. Run
+
+**The user approves the plan once.** Run every plan stage of the repository before the
+approval gate (Plannotator or the chat question), also a stage that its own rules place
+after approval, such as a post-plan verifier. Run that stage on the draft, fix what it
+finds, then ask for the approval. After the approval, run the stage again only to write its
+record on the approved plan. A defect that the repository stage finds after the approval
+sends the plan back to the user: that costs a second approval round.
 
 - For each covered step, run the repository stage, and mark the chain step with
   `workflow.sh done <file> <id> "<the record of that stage>"`. The `review` step cannot be
