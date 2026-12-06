@@ -83,7 +83,7 @@ ok "hook ignores a step file outside a run folder" 'hook "$T4"'
 
 "$W" close "$F" "test" 2>/dev/null || true
 "$W" done "$F" review "/deep-review: 0 HIGH" >/dev/null
-"$W" close "$F" "test" >/dev/null
+"$W" close "$F" "user waived proof: test" >/dev/null
 ok "hook lets a finished workflow stop" 'hook "$T1"'
 
 # The proof step: each Evidence map id needs a passing proof at HEAD.
@@ -131,7 +131,7 @@ Q="$TMP/test-runs/r4/chain.md"; "$W" init "$Q" quick --plan "$R/plan.md" >/dev/n
 ok "quick flow has review and proof but no QA agents" 'grep -q "^- \[ \] proof " "$Q" && grep -q "^- \[ \] review " "$Q" && ! grep -q "qa-business" "$Q"'
 
 H="$TMP/test-runs/r5/chain.md"; "$W" init "$H" quick --plan "$R/plan.md" >/dev/null
-for s in setup acceptance scope build review proof; do "$W" done "$H" "$s" "t" >/dev/null 2>&1 || "$W" skip "$H" "$s" "user waived acceptance: t" >/dev/null 2>&1; done
+for s in setup acceptance scope build review proof; do "$W" done "$H" "$s" "t" >/dev/null 2>&1 || "$W" skip "$H" "$s" "user waived $s: t" >/dev/null 2>&1; done
 ok "last done step names the final message to the user" '"$W" done "$H" pr "https://x" 2>/dev/null | grep -q "final message to the user"'
 
 U="$TMP/ui"; mkdir -p "$U"; git -C "$U" init -q -b main; git -C "$U" -c user.email=t@t -c user.name=t commit -q --allow-empty -m base
@@ -156,6 +156,11 @@ ok "acceptance cannot be skipped without the user waiver" '! "$W" skip "$A" acce
 ok "acceptance accepts the user approval" '"$W" done "$A" acceptance "user approved: \"pode\"" >/dev/null 2>&1'
 printf 'R-001\ta\tt1\tpass\t%s\nEC-001\tb\tt2\tpass\t%s\n' "$SHA" "$SHA" >"$TMP/test-runs/r9/evidence.tsv"
 ok "proof refuses a map that leaves out an accepted id" '! "$W" done "$A" proof "$TMP/test-runs/r9/evidence.tsv" 2>"$TMP/p.err" && grep -q BR-002 "$TMP/p.err"'
+
+P="$TMP/test-runs/r10/chain.md"; "$W" init "$P" quick --plan "$R/plan.md" >/dev/null; "$W" done "$P" build "abc" >/dev/null 2>&1
+ok "proof cannot be skipped after a build step is done" '! "$W" skip "$P" proof "no tests here" 2>/dev/null'
+ok "close refuses to skip proof after a build without the user waiver" '"$W" done "$P" review "r" >/dev/null 2>&1; ! "$W" close "$P" "stop" 2>/dev/null'
+ok "proof skip works with the user waiver of proof" '"$W" skip "$P" proof "user waived proof: \"sem prova\"" >/dev/null 2>&1'
 
 # hotfix: the red step needs a test that fails on the defect.
 H="$TMP/test-runs/h1/chain.md"

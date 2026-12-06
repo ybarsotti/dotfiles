@@ -71,8 +71,10 @@ not the evidence of a review. A step whose id starts with `visual` or `qa-ui` ne
 `workflow.sh done` refuses it without an existing image file or a folder that holds images.
 
 The Stop hook `~/.claude/hooks/workflow-gate.sh` blocks the end of a turn while a step is
-`todo`. The `review` step cannot be skipped after code was built. When the user stops the run,
-run `workflow.sh close <file> "<reason>"`. When the user then asks for the build, run
+`todo`. The `review` step cannot be skipped after code was built. The `proof` step also cannot
+be skipped after code was built. Only the user's message can waive it: give the reason as
+`user waived proof: <quote>`, in `skip` or in `close`. When the user stops the run, run
+`workflow.sh close <file> "<reason>"`. When the user then asks for the build, run
 `workflow.sh reopen <file> "<reason>"` and start the chain at its first open step.
 
 ## Parallel agents run in Orca

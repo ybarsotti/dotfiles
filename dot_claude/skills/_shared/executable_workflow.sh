@@ -117,6 +117,10 @@ check_noskip() {
   if [ "$id" = screens ] && rows "$file" | awk -F'\t' '$1 == "x" && $2 == "ui" { f = 1 } END { exit !f }'; then
     die "'screens' cannot be skipped: the ui step ran, so screens change. Show the canvas screens to the user and wait for the approval."
   fi
+  # Built code needs its proof. Only the user can waive it, and the waiver names the step.
+  if [ "$id" = proof ] && any_build_done "$file" && [[ "$reason" != "user waived proof: "?* ]]; then
+    die "'proof' cannot be skipped after code was built. Run evidence-check.sh. Only the user's message that names the proof can waive it: 'user waived proof: <quote>'."
+  fi
   # A changed screen needs the qa-ui agent, also a new value shown by an existing component.
   # A waiver of the mobile check is not a waiver of qa-ui.
   if [ "$id" = qa-ui ] && any_build_done "$file" && [[ "$reason" != "user waived qa-ui: "?* ]]; then
@@ -323,10 +327,12 @@ cmd_mark() {
 }
 
 cmd_close() {
-  local file="$1" reason="${2:-}" id
+  local file="$1" reason="${2:-}" id r
   [ -n "$reason" ] || die "close needs a reason"
   for id in $(rows "$file" | awk -F'\t' '$1 == " " || $1 == "~" || $1 == "!" { print $2 }'); do
-    check_noskip "$file" "$id"
+    r=""
+    [ "$id" = proof ] && r="$reason"
+    check_noskip "$file" "$id" "$r"
     set_row "$file" "$id" - "skipped: $reason"
   done
   log_line "$file" "closed: $reason"
