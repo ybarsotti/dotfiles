@@ -87,7 +87,7 @@ ok "hook ignores a step file outside a run folder" 'hook "$T4"'
 ok "hook lets a finished workflow stop" 'hook "$T1"'
 
 # The proof step: each Evidence map id needs a passing proof at HEAD.
-R="$TMP/repo"; mkdir -p "$R"; git -C "$R" init -q; git -C "$R" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+R="$TMP/repo"; mkdir -p "$R"; git -C "$R" init -q; git -C "$R" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init; printf 'plan.md\n' >"$R/.git/info/exclude"
 SHA="$(git -C "$R" rev-parse --short HEAD)"
 printf '# Plan\n\n## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| R-001 | a | `true` | command |\n| <rule id> | x | y | z |\n| EC-001 | b | `t2` | qa |\n\n## QA\n| id | x |\n' >"$R/plan.md"
 P="$TMP/test-runs/r3/chain.md"; "$W" init "$P" implement --project "$R" --plan "$R/plan.md" >/dev/null
@@ -107,7 +107,7 @@ ok "evidence check passes with every id proved or deferred" '"$EC" "$R/plan.md" 
 ok "proof step accepts a passing evidence file" '"$W" done "$P" proof "$E" >/dev/null 2>&1'
 
 # The agent cannot claim a pass: the script runs the proof and believes its exit code.
-R2="$TMP/repo2"; mkdir -p "$R2"; git -C "$R2" init -q; git -C "$R2" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+R2="$TMP/repo2"; mkdir -p "$R2"; git -C "$R2" init -q; git -C "$R2" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init; printf 'plan.md\n' >"$R2/.git/info/exclude"
 S2="$(git -C "$R2" rev-parse --short HEAD)"; E2="$TMP/test-runs/r10/evidence.tsv"; mkdir -p "$(dirname "$E2")"
 printf '## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| R-001 | a | `false` | command |\n' >"$R2/plan.md"
 printf 'R-001\ta\tfalse\tpass\t%s\n' "$S2" >"$E2"
@@ -118,9 +118,11 @@ printf '## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|
 TEST_LOCAL="$STUB" "$EC" "$R2/plan.md" "$E2" --repo "$R2" >/dev/null 2>&1
 ok "a test proof runs through test-local" 'grep -qx "pytest tests/test_a.py::test_b" "$TMP/stub.args" && grep -qx "pytest tests/test_c.py::test_d" "$TMP/stub.args"'
 ok "a test proof that is not a test command is not run" 'grep -q "^R-003.*not run" "$E2"'
-: >"$TMP/stub.args"
-TEST_LOCAL="$STUB" "$EC" "$R2/plan.md" "$E2" --repo "$R2" >/dev/null 2>&1
-ok "a proof that passed at the same HEAD is not run again" '[ ! -s "$TMP/stub.args" ]'
+printf 'x\n' >"$R2/dirty.py"
+ok "evidence check refuses a dirty working tree" '! TEST_LOCAL="$STUB" "$EC" "$R2/plan.md" "$E2" --repo "$R2" 2>&1 | grep -q pass'
+rm "$R2/dirty.py"
+printf '## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| ../x | a | `true` | command |\n' >"$R2/plan.md"
+ok "evidence check refuses an id that is not like R-001" '! "$EC" "$R2/plan.md" "$E2" --repo "$R2" >/dev/null 2>&1 && [ ! -e "$(dirname "$E2")/x.log" ]'
 
 Q="$TMP/test-runs/r4/chain.md"; "$W" init "$Q" quick --plan "$R/plan.md" >/dev/null
 ok "quick flow has review and proof but no QA agents" 'grep -q "^- \[ \] proof " "$Q" && grep -q "^- \[ \] review " "$Q" && ! grep -q "qa-business" "$Q"'

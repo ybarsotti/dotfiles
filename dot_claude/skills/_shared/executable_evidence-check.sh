@@ -12,7 +12,9 @@
 # the script writes the result of those rows into evidence.tsv, and keeps each output in
 # proofs/<id>.log next to it. A test command that starts with pytest, jest, vitest or
 # playwright runs through test-local. A bare pytest node id (`tests/a.py::test_b`) runs as
-# pytest. A result at the same HEAD for the same command is reused from proof-runs.tsv.
+# pytest. The script never reuses an old result: the agent can write in the run folder, so a
+# cache there could be forged. It refuses a dirty working tree, because the proofs must run
+# on the code of HEAD.
 #
 # The agent writes the lines of the `qa` and `review` rows, and each `deferred by user: <quote>`
 # line. Each of those lines needs the result `pass` or a deferral, at HEAD. A line for an id
@@ -32,9 +34,9 @@ head_sha="$(git -C "$repo" rev-parse HEAD 2>/dev/null)" || die "$repo is not a g
 short="${head_sha:0:7}"
 test_local="${TEST_LOCAL:-$HOME/.local/bin/test-local}"
 dir="$(cd "$(dirname "$tsv")" && pwd)"
-cache="$dir/proof-runs.tsv"
 mkdir -p "$dir/proofs"
-touch "$cache"
+[ -z "$(git -C "$repo" status --porcelain)" ] \
+  || die "$repo has uncommitted changes. Commit them first: the proofs run on the code of HEAD."
 
 # The data rows of the `## Evidence map` table: id, covers, proof, kind. Template rows start with "<".
 map="$(awk '
@@ -67,19 +69,16 @@ test_command() {
 ran="" # the lines that the script writes for the rows that it runs
 while IFS=$'\t' read -r id covers proof kind; do
   [ "$kind" = test ] || [ "$kind" = command ] || continue
+  [[ "$id" =~ ^[A-Za-z]+-[0-9]+$ ]] || die "Evidence map id '$id' is not like R-001: it names the log file"
   # A user deferral in evidence.tsv still covers a runnable row.
   awk -F'\t' -v id="$id" '$1 == id && $4 ~ /^deferred by user: ./ { f = 1 } END { exit !f }' "$tsv" && continue
   cmd="$proof"
   if [ "$kind" = test ]; then
     cmd="$(test_command "$proof")" || { ran+="$id"$'\t'"$covers"$'\t'"$proof"$'\t'"not run: the proof is not a test command"$'\t'"$short"$'\n'; continue; }
   fi
-  result="$(awk -F'\t' -v s="$short" -v c="$cmd" '$1 == s && $2 == c { r = $3 } END { print r }' "$cache")"
-  if [ -z "$result" ]; then
-    log="$dir/proofs/$id.log"
-    printf '$ %s\n' "$cmd" >"$log"
-    if (cd "$repo" && bash -c "$cmd") >>"$log" 2>&1 </dev/null; then result=pass; else result="fail: exit $?, see proofs/$id.log"; fi
-    printf '%s\t%s\t%s\n' "$short" "$cmd" "$result" >>"$cache"
-  fi
+  log="$dir/proofs/$id.log"
+  printf '$ %s\n' "$cmd" >"$log"
+  if (cd "$repo" && bash -c "$cmd") >>"$log" 2>&1 </dev/null; then result=pass; else result="fail: exit $?, see proofs/$id.log"; fi
   ran+="$id"$'\t'"$covers"$'\t'"$proof"$'\t'"$result"$'\t'"$short"$'\n'
 done <<<"$map"
 
