@@ -72,11 +72,12 @@ Follow sections 2, 4 and 5 of `~/.claude/skills/_shared/spec-evidence.md`.
    `~/.claude/skills/_shared/plan-stamp.sh check <plan>`. Exit 1 stops here: report the changed
    plan to the user and open nothing. Exit 2 continues, and `## 🔍 Verification` says the plan
    carries no approval stamp.
-2. **Run each proof at HEAD.** Run every `test` and `command` proof, link every `qa` proof to
-   the `--evidence` artifact, and write one line per row to `$RUN_DIR/evidence.tsv`. Read
-   `references/proofs.md` before you build the rows. It holds the row sources and the line format.
-3. **A failed or missing proof blocks the PR.** Run
-   `~/.claude/skills/_shared/evidence-check.sh <plan> "$RUN_DIR/evidence.tsv"`. Exit 1 stops
+2. **Write the agent rows.** Link every `qa` proof to the `--evidence` artifact, and write one
+   line per `qa` and `review` row to `$RUN_DIR/evidence.tsv`. Read `references/proofs.md`
+   before you build the rows. It holds the row sources and the line format.
+3. **The script runs the proofs, and a failed or missing proof blocks the PR.** Run
+   `~/.claude/skills/_shared/evidence-check.sh <plan> "$RUN_DIR/evidence.tsv"`. It runs each
+   `test` and `command` proof at HEAD and writes the result. Exit 1 stops
    here: fix each gap it lists, or ask the user to defer the id (`deferred by user: "<quote>"`).
    Never write `pass` for a proof that did not run.
 4. **Deviations.** Copy the plan's `## Deviations` rows, or `None`.

@@ -89,21 +89,38 @@ ok "hook lets a finished workflow stop" 'hook "$T1"'
 # The proof step: each Evidence map id needs a passing proof at HEAD.
 R="$TMP/repo"; mkdir -p "$R"; git -C "$R" init -q; git -C "$R" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
 SHA="$(git -C "$R" rev-parse --short HEAD)"
-printf '# Plan\n\n## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| R-001 | a | `t1` | test |\n| <rule id> | x | y | z |\n| EC-001 | b | `t2` | test |\n\n## QA\n| id | x |\n' >"$R/plan.md"
+printf '# Plan\n\n## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| R-001 | a | `true` | command |\n| <rule id> | x | y | z |\n| EC-001 | b | `t2` | qa |\n\n## QA\n| id | x |\n' >"$R/plan.md"
 P="$TMP/test-runs/r3/chain.md"; "$W" init "$P" implement --project "$R" --plan "$R/plan.md" >/dev/null
 E="$TMP/test-runs/r3/evidence.tsv"; EC="$TMP/shared/evidence-check.sh"
-printf 'R-001\ta\tt1\tpass\t%s\n' "$SHA" >"$E"
+: >"$E"
 ok "evidence check fails on a missing id" '! "$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
 ok "proof step refuses a missing id" '! "$W" done "$P" proof "$E" 2>/dev/null'
+ok "evidence check writes the result of a command proof that it ran" 'grep -q "^R-001	a	true	pass	$SHA" "$E"'
 printf 'EC-001\tb\tt2\tfail\t%s\n' "$SHA" >>"$E"
 ok "evidence check fails on a failed proof" '! "$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
-printf 'R-001\ta\tt1\tpass\t%s\nEC-001\tb\tt2\tpass\tdeadbee\n' "$SHA" >"$E"
+printf 'EC-001\tb\tt2\tpass\tdeadbee\n' >"$E"
 ok "evidence check fails on a proof at an old SHA" '! "$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
-printf 'R-001\ta\tt1\tpass\t%s\nEC-001\tb\tt2\tpass\t%s\nR-999\tz\tt\tpass\t%s\n' "$SHA" "$SHA" "$SHA" >"$E"
+printf 'EC-001\tb\tt2\tpass\t%s\nR-999\tz\tt\tpass\t%s\n' "$SHA" "$SHA" >"$E"
 ok "evidence check fails on an id not in the map" '! "$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
-printf 'R-001\ta\tt1\tpass\t%s\nEC-001\tb\tt2\tdeferred by user: "ship without it"\t%s\n' "$SHA" "$SHA" >"$E"
+printf 'EC-001\tb\tt2\tdeferred by user: "ship without it"\t%s\n' "$SHA" >"$E"
 ok "evidence check passes with every id proved or deferred" '"$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
 ok "proof step accepts a passing evidence file" '"$W" done "$P" proof "$E" >/dev/null 2>&1'
+
+# The agent cannot claim a pass: the script runs the proof and believes its exit code.
+R2="$TMP/repo2"; mkdir -p "$R2"; git -C "$R2" init -q; git -C "$R2" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+S2="$(git -C "$R2" rev-parse --short HEAD)"; E2="$TMP/test-runs/r10/evidence.tsv"; mkdir -p "$(dirname "$E2")"
+printf '## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| R-001 | a | `false` | command |\n' >"$R2/plan.md"
+printf 'R-001\ta\tfalse\tpass\t%s\n' "$S2" >"$E2"
+ok "evidence check fails a command proof that fails, when the file says pass" '! "$EC" "$R2/plan.md" "$E2" --repo "$R2" >/dev/null && grep -q "R-001.*fail: exit 1" "$E2" && [ -s "$(dirname "$E2")/proofs/R-001.log" ]'
+STUB="$TMP/test-local"; printf '#!/bin/sh\necho "$@" >>"%s/stub.args"\n' "$TMP" >"$STUB"; chmod +x "$STUB"
+printf '## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| R-001 | a | `pytest tests/test_a.py::test_b` | test |\n| R-002 | b | `tests/test_c.py::test_d` | test |\n| R-003 | c | `just e2e` | test |\n' >"$R2/plan.md"
+: >"$E2"
+TEST_LOCAL="$STUB" "$EC" "$R2/plan.md" "$E2" --repo "$R2" >/dev/null 2>&1
+ok "a test proof runs through test-local" 'grep -qx "pytest tests/test_a.py::test_b" "$TMP/stub.args" && grep -qx "pytest tests/test_c.py::test_d" "$TMP/stub.args"'
+ok "a test proof that is not a test command is not run" 'grep -q "^R-003.*not run" "$E2"'
+: >"$TMP/stub.args"
+TEST_LOCAL="$STUB" "$EC" "$R2/plan.md" "$E2" --repo "$R2" >/dev/null 2>&1
+ok "a proof that passed at the same HEAD is not run again" '[ ! -s "$TMP/stub.args" ]'
 
 Q="$TMP/test-runs/r4/chain.md"; "$W" init "$Q" quick --plan "$R/plan.md" >/dev/null
 ok "quick flow has review and proof but no QA agents" 'grep -q "^- \[ \] proof " "$Q" && grep -q "^- \[ \] review " "$Q" && ! grep -q "qa-business" "$Q"'

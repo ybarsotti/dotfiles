@@ -58,14 +58,17 @@ that will show it.
 
 | id | covers | proof | proof kind |
 |---|---|---|---|
-| R-001 | <requirement, as the requirements matrix states it> | `<test node id or command>` | test |
+| R-001 | <requirement, as the requirements matrix states it> | `<runner command, e.g. pytest tests/test_a.py::test_b>` | test |
 | <rule id> | <rule, as the Rules table states it> | `<test or check>` | test |
-| EC-003 | <edge case with decision Cover now or Fail loudly> | `<test node id>` | test |
+| EC-003 | <edge case with decision Cover now or Fail loudly> | `<runner command>` | test |
 
 - Give one row per requirement (`R-NNN`, in the order of the requirements matrix), per
   applicable rule, and per edge case decided `Cover now` or `Fail loudly`.
 - The ids come from `acceptance.md` (`_shared/acceptance.md`) when the run has one. Each
   accepted `R`, `BR` and `EC` id needs a row: the `proof` step refuses a map without it.
+- `evidence-check.sh` runs each `test` and `command` proof itself, so write the proof as a
+  command that runs from the repository root: `pytest tests/test_a.py::test_b`, `cd web &&
+  vitest run src/a.test.ts`, `just check-x`. A bare pytest node id also works.
 - `proof kind` is `test`, `command`, `qa` (a QA scenario with a screenshot or a recording) or
   `review` (a human reads it). Use `review` only when no runnable proof exists, and say why.
 - An edge case decided `Out of scope` has no row. The pull request lists it as deferred.

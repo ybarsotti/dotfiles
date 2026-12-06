@@ -304,10 +304,11 @@ the fixes>..HEAD` once on the fixes only. Do not review the whole change again.
 1. When `.workflow/config.json` exists, run `Skill(skill="workflow-post-implementation")` with
    the step 2 review and the QA results as evidence. It chains to `workflow-finish`.
 2. Freeze the commit SHA. Every result in the report names this SHA.
-3. **Prove each requirement.** Run every proof of the plan's `## Evidence map` at this SHA and
-   write `$RUN_DIR/evidence.tsv` as `pr-description/references/proofs.md` describes. Then run
+3. **Prove each requirement.** Write the lines of the `qa` and `review` proofs to
+   `$RUN_DIR/evidence.tsv` as `pr-description/references/proofs.md` describes. Then run
    `workflow.sh done <file> proof "$RUN_DIR/evidence.tsv"`. It runs
-   `~/.claude/skills/_shared/evidence-check.sh` and refuses the step while an id has no line,
+   `~/.claude/skills/_shared/evidence-check.sh`, which runs each `test` and `command` proof
+   itself at HEAD and writes its result. It refuses the step while an id has no line,
    a result other than `pass`, or an older SHA. Only the user can defer an id: write
    `deferred by user: "<their words>"` as its result. Until this step is done, do not tell the
    user that the task is done, works or is finished.

@@ -286,8 +286,6 @@ $open_threads"
       plan="$(sed -n 's/^Plan: //p' "$file" | head -1)"
       project="$(sed -n 's/^Project: //p' "$file" | head -1)"
       [ -n "$plan" ] || die "'proof' needs a 'Plan:' line in $file (init --plan)"
-      "$HERE/evidence-check.sh" "$plan" "${first/#\~/$HOME}" --repo "${project:-$PWD}" >&2 \
-        || die "'proof' needs a passing evidence check, not '$evidence'"
       # Each id that the user accepted needs a row in the plan's Evidence map.
       local acc missing
       acc="$(dirname "$file")/acceptance.md"
@@ -296,6 +294,9 @@ $open_threads"
           awk '/^## /{m=($0 ~ /^## Evidence map/)} m' "$plan" | grep -qw -- "$id" || echo "$id"; done)"
         [ -z "$missing" ] || die "'proof': the plan's Evidence map leaves out accepted ids: $(echo $missing)"
       fi
+      # The check runs the test and command proofs, so it comes after the cheap map check.
+      "$HERE/evidence-check.sh" "$plan" "${first/#\~/$HOME}" --repo "${project:-$PWD}" >&2 \
+        || die "'proof' needs a passing evidence check, not '$evidence'"
       ;;
   esac
   set_row "$file" "$id" x "$evidence"
