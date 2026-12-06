@@ -224,7 +224,7 @@ Every tool that `.chezmoidata/packages.yaml` installs, by category. Update this 
   - Setup: save the OAuth client to `~/.config/gws/client_secret.json`, then run `gws auth login -s gmail,calendar,drive`
   - Agents use it through the `google-workspace` skill
 - **`prompt-router`** - UserPromptSubmit hook that suggests a fitting skill, agent or command (private repo `ybarsotti/prompt-router`)
-  - Install: `.chezmoiscripts/run_onchange_after_19_install_prompt_router.sh.tmpl` (uv tool, Ollama `nomic-embed-text`)
+  - Install: `.chezmoiscripts/run_onchange_after_19_install_prompt_router.sh.tmpl` (uv tool, Ollama `embeddinggemma`)
   - Config: `~/.config/prompt-router/config.toml`; `mode = "shadow"` logs only, `hint` injects one hint
   - Usage: `prompt-router doctor`, `prompt-router shadow-report`; off: `PROMPT_ROUTER_OFF=1` or `touch ~/.cache/prompt-router/off`
   - Also a PreToolUse hook (`prompt-router pretool`) that checks agent spawns; `[pretool] mode = "shadow"` logs only

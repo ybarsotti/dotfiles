@@ -48,13 +48,13 @@ for a in "$@"; do
 done
 case "$dir" in
   "$HOME"/Developer|"$HOME"/Developer/*|"$HOME"/.orchestrator/worktrees/*|"$HOME"/orca/workspaces/*|"$HOME"/.local/share/chezmoi|"$HOME"/.local/share/chezmoi/*)
-    # A trusted folder also holds third-party clones, so the origin decides. A repository
-    # with no remote at all is local work of the user: a clone always has an origin.
-    origin="$(git -C "$dir" remote 2>/dev/null | head -1)|$(git -C "$dir" remote get-url origin 2>/dev/null)"
+    # A trusted folder also holds third-party clones, so the origin decides. A repository with
+    # no origin gets no bypass: an unpacked archive can hold a .git directory with hooks.
+    origin="$(git -C "$dir" remote get-url origin 2>/dev/null)"
     for owner in ybarsotti $(grep -E '^[A-Za-z0-9-]+$' "$HOME/.config/codex-wrap/trusted-owners" 2>/dev/null); do
       case "$origin" in
-        "|"|*"|git@github.com:$owner/"*|*"|ssh://git@github.com/$owner/"*|*"|https://github.com/$owner/"*)
-          git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 && exec "$real" --dangerously-bypass-hook-trust "$@" ;;
+        "git@github.com:$owner/"*|"ssh://git@github.com/$owner/"*|"https://github.com/$owner/"*)
+          exec "$real" --dangerously-bypass-hook-trust "$@" ;;
       esac
     done ;;
 esac

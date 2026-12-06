@@ -12,7 +12,7 @@
 
 set -uo pipefail
 
-PROMPT_ROUTER_REF="bd07dc33a16616d99c5c00127ed7c59c09f8d666"
+PROMPT_ROUTER_REF="bc397c619dcdcbf4d0b89094285661ceaf3e9f1e"
 REPO="git+ssh://git@github.com/ybarsotti/prompt-router.git"
 
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
@@ -31,7 +31,7 @@ fi
 # The embedding model. Without Ollama, the router uses only its fixed rules.
 if command -v ollama >/dev/null 2>&1; then
     brew services start ollama >/dev/null 2>&1 || true
-    ollama pull nomic-embed-text >/dev/null 2>&1 || echo "⚠️  prompt-router: model pull failed"
+    ollama pull embeddinggemma >/dev/null 2>&1 || echo "⚠️  prompt-router: model pull failed"
 fi
 
 # chezmoi manages the config: ~/.config/prompt-router/config.toml (shadow mode at first).
