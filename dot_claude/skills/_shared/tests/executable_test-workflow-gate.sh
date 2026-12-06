@@ -121,6 +121,9 @@ ok "a test proof that is not a test command is not run" 'grep -q "^R-003.*not ru
 printf 'x\n' >"$R2/dirty.py"
 ok "evidence check refuses a dirty working tree" '! TEST_LOCAL="$STUB" "$EC" "$R2/plan.md" "$E2" --repo "$R2" 2>&1 | grep -q pass'
 rm "$R2/dirty.py"
+printf 'a\n' >"$R2/f.py"; git -C "$R2" add f.py; git -C "$R2" -c user.email=t@t -c user.name=t commit -qm f; git -C "$R2" update-index --skip-worktree f.py; printf 'b\n' >"$R2/f.py"
+ok "evidence check refuses a skip-worktree file that hides an edit" '! "$EC" "$R2/plan.md" "$E2" --repo "$R2" >/dev/null 2>&1'
+git -C "$R2" update-index --no-skip-worktree f.py; git -C "$R2" checkout -q f.py
 printf '## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| ../x | a | `true` | command |\n' >"$R2/plan.md"
 ok "evidence check refuses an id that is not like R-001" '! "$EC" "$R2/plan.md" "$E2" --repo "$R2" >/dev/null 2>&1 && [ ! -e "$(dirname "$E2")/x.log" ]'
 

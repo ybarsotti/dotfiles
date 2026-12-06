@@ -37,6 +37,9 @@ dir="$(cd "$(dirname "$tsv")" && pwd)"
 mkdir -p "$dir/proofs"
 [ -z "$(git -C "$repo" status --porcelain)" ] \
   || die "$repo has uncommitted changes. Commit them first: the proofs run on the code of HEAD."
+# A file marked assume-unchanged or skip-worktree hides its local edits from git status.
+! git -C "$repo" ls-files -v | grep -qE '^([a-z]|S) ' \
+  || die "$repo has files marked assume-unchanged or skip-worktree. Clear the flags: the proofs run on the code of HEAD."
 
 # The data rows of the `## Evidence map` table: id, covers, proof, kind. Template rows start with "<".
 map="$(awk '
