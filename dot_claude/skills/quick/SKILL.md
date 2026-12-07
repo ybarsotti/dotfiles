@@ -1,6 +1,6 @@
 ---
 name: quick
-description: Use when invoked via /quick, or when the user asks for the fast path ("modo rápido", "rapidinho", "sem o processo todo") for a small code change with no UI and no business risk. Short plan, TDD, one reviewer, proof per requirement, PR. Escalates to simple-plan when the change is not eligible.
+description: Use when invoked via /quick, or when the user asks for the fast path ("modo rápido", "rapidinho", "sem o processo todo") for a small code change with no UI and no business risk. A structured plan with one automatic plan review and one approval gate, TDD, one code reviewer, proof per requirement, PR. Escalates to simple-plan when the change is not eligible.
 ---
 
 # quick
@@ -10,10 +10,16 @@ Build a small change fast. The user chose this path to cut the slow steps of the
 fazendo todo o processo demorado, entao seria cortar algumas coisas". Running `/quick` is the
 user's request to skip the steps below. Quote that line as the skip reason when a skill asks.
 
-**Dropped:** grill, brainstorm, plan-reviewer rounds, blindspot, shed-light, the Plannotator
-gate, `/goal`, the `/deep-review` panel, `qa-ui`, `qa-business`, the demo and the run report.
+`/quick` cuts the user's interactions, not the quality. The user: "a ideia do quick é quebrar
+a quantidade de interacao, mas tbm n peder qualidade, revierw continua sendo obrigatorio, plano
+certinho tambem etc."
 
-**Kept:** acceptance agreed with the user before the build, TDD, one reviewer, a passing proof for each requirement at HEAD, and the PR through
+**Dropped:** grill, brainstorm, a second plan-review round, blindspot, shed-light, the plan
+page, `/goal`, the `/deep-review` panel, `qa-ui`, `qa-business`, the demo and the run report.
+
+**Kept:** a plan in the task format of `~/.claude/skills/_shared/plan-format.md` that names the
+layer and the types of each change, one `plan-reviewer` round, one Plannotator gate where the
+user approves the acceptance and the plan together, TDD, one code reviewer, a passing proof for each requirement at HEAD, and the PR through
 `/ship-it`. The AI never says the work is done before the `proof` step passes.
 
 ## 1. Eligibility
@@ -25,6 +31,18 @@ Check the request and the code it touches. Use `/quick` only when every item hol
   policy, no migration or table change, no third-party integration or new contract.
 - One module, a pattern that the repository already has, about 5 files or fewer.
 - The scope has one reasonable reading.
+
+Check the business-risk item with a script, not by judgment. Save the user's request to
+`$RUN_DIR/request.md` in section 2, then run it again on the files of the plan and on the diff
+after the build:
+
+```bash
+risk='billing|pricing|price|invoice|payment|permission|authoriz|role|policy|order|migration|webhook'
+{ cat "$RUN_DIR/request.md"; sed -nE 's/^- (Create|Modify|Test): `([^`:]*).*/\2/p' "$RUN_DIR/plan.md"; } | grep -Eio "$risk" | sort -u
+```
+
+A word in the output fails the item, unless the match is plainly not that domain (say which
+one, and why, in `$RUN_DIR/decisions.md`).
 
 When an item fails, stop. Name the item in one sentence and recommend `/simple-plan` or
 `/deep-plan` with `~/.claude/skills/_shared/plan-routing.md`. Wait for the user's answer.
@@ -39,18 +57,37 @@ W=~/.claude/skills/_shared/workflow.sh
 $W init "$RUN_DIR/chain.md" quick --project "$PWD" --plan "$RUN_DIR/plan.md"
 ```
 
-First agree on acceptance with `~/.claude/skills/_shared/acceptance.md`, in its short form: a
-few requirements, the business rules (often "none"), one Given/When/Then each, the edge
-cases, and `## How it will work` in 2 or 3 lines. Show `$RUN_DIR/acceptance.md` and wait for the user's answer. This is the only point
-where `/quick` waits. Mark `acceptance` done with `user approved: <their words>`.
+Write the user's request, in their words, to `$RUN_DIR/request.md`.
 
-Then write `$RUN_DIR/plan.md` with two parts, and nothing more:
-
-1. `## Goal`: the goal of `acceptance.md`.
-2. `## Evidence map`: the table of `~/.claude/skills/_shared/spec-evidence.md` section 4. Each
-   accepted id gets the test or the command that proves it.
-
-`/quick` has no plan gate. Mark `scope` done with the plan path.
+1. **Acceptance.** Write `$RUN_DIR/acceptance.md` with `~/.claude/skills/_shared/acceptance.md`,
+   in its short form: a few requirements, the business rules (often "none"), one
+   Given/When/Then each, the edge cases.
+2. **Context.** Read the rule sources: the nearest `CLAUDE.md` and `AGENTS.md`, `.claude/rules/`,
+   and `~/.config/layer-rules/<origin repo name>.json` when it exists. Read one sibling file per
+   layer that the change touches: the endpoint, the service, the repository, the schema. Write
+   what you found to `$RUN_DIR/context.md`, one line per fact, each with its `file:line`.
+3. **Plan.** Write `$RUN_DIR/plan.md` with these parts, in this order:
+   1. `## Goal`: the goal of `acceptance.md`.
+   2. `## Where the code goes`: a table with one row per change. Columns: file, layer (api,
+      service, repository, schema, model, task), what it does, what it reuses (`file:line` of
+      the helper, repository or type), and the types it adds. A permission check goes in the
+      layer where the project checks it; cite the sibling that does. A query goes in the
+      layer that owns persistence. A new type names each field: no `Any`, no bare `dict` or
+      `str` for a structured value.
+   3. `## Tasks`: each task in the structure of `~/.claude/skills/_shared/plan-format.md`
+      section 5 (Files, Interfaces with exact signatures and types, checkbox TDD steps). Run its
+      section 7 self-review.
+   4. `## Evidence map`: the table of `~/.claude/skills/_shared/spec-evidence.md` section 4.
+      Each accepted id gets the test or the command that proves it.
+4. **Eligibility again.** Run the risk script of section 1 on the plan's files.
+5. **One plan review, no wait.** Start the `plan-reviewer` agent once (`lens: backend`, round 1)
+   with the plan, `$RUN_DIR/context.md` and `$RUN_DIR`. Apply each CRITICAL and HIGH finding.
+   Record a finding that you do not apply, with the reason, under `## Open findings` in the
+   plan. There is no second round. Mark `scope` done with the plan path and the verdict file.
+6. **One gate.** Open the acceptance and the plan as one review, in the background:
+   `plannotator annotate "$RUN_DIR/acceptance.md" "$RUN_DIR/plan.md" --gate`. This is the only
+   point where `/quick` waits. Apply the annotations and gate again until a pass returns none.
+   Mark `acceptance` done with `user approved: <their words or the gate output>`.
 
 ## 3. Build
 
@@ -74,7 +111,11 @@ Start one reviewer on the diff against the base branch:
   the base, the plan path and the changed files.
 
 The `quick-reviewer` agent applies the user's review standards: the checklists of the
-`/deep-review` personas and a strict bar on structure and file size. Do not swap in a
+`/deep-review` personas and a strict bar on structure and file size. Give it the plan's
+`## Where the code goes` table and the layer rules file, when one exists: code in another
+layer than the plan says is a blocking finding. Before the review, run the risk script of
+section 1 on `git diff --name-only <base>...HEAD`. A new match means the scope grew: stop and
+recommend `/simple-plan`. Do not swap in a
 generic reviewer.
 
 Fix each finding that is a real bug, a broken requirement or a security issue. Send the fix
