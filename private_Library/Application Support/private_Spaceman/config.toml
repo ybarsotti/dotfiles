@@ -1,0 +1,6 @@
+# Spaceman configuration.
+version = 1
+
+[[rules]]
+bundle_id = "com.bitwarden.desktop"
+action = "tile"
