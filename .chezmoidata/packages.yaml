@@ -197,6 +197,7 @@ packages:
         window_management:
           - alt-tab           # Windows-style Alt-Tab for macOS
           - raycast           # Spotlight replacement and productivity tool
+          - anomaly-spaceman  # Spaceman tiling window manager (not the `spaceman` cask, an unrelated Spaces utility)
 
         system_enhancement:
           - betterdisplay     # Display management utility

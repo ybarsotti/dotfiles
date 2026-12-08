@@ -187,6 +187,15 @@ Every tool that `.chezmoidata/packages.yaml` installs, by category. Update this 
   - Usage: `grpcurl localhost:9090 list`, `grpcurl -d '{"name":"test"}' localhost:9090 Service/Method`
 
 ## Stream Deck
+- **`Capy`** - Desktop app of capy.ai
+  - Install on macOS: `.chezmoiscripts/run_onchange_after_21_install_capy.sh.tmpl`. Homebrew has no cask. The script reads the newest arm64 build from the app's update feed and checks its SHA-512. The app updates itself after that.
+  - Configuration: none to sync. The app keeps its settings with the login and a local `state.json` of window state, beside the login credentials.
+- **`Spaceman`** (`anomaly-spaceman` cask) - Tiling window manager with stable logical windows
+  - Install: Homebrew cask `anomaly-spaceman`. The `spaceman` cask is an unrelated Spaces utility.
+  - Turn off any other window manager (AeroSpace, yabai, Amethyst) first.
+  - Permissions: allow Accessibility. The setup tour opens on the first launch.
+  - Configuration: `~/Library/Application Support/Spaceman/config.toml`, reloaded live. Check it with `spaceman config-check`. Save a change from the Settings window with `chezmoi re-add`.
+  - CLI: `spaceman ctl status`, `spaceman ctl switch 2`, `spaceman doctor 24`
 - **`OpenDeck`** - Stream deck software for the Risemode Vision 01 (15 buttons and 3 view-only screens)
   - Install on macOS: `.chezmoiscripts/run_onchange_after_20_install_opendeck.sh.tmpl` (pinned version and checksum). The app has an ad-hoc signature and no notarization.
   - Install on Windows: run the installer from `github.com/nekename/OpenDeck/releases` by hand.
@@ -355,7 +364,7 @@ For databases and heavy services (PostgreSQL, Kafka, Spark, etc.), use Docker Co
 
 **Development:** Apidog (API testing), Beekeeper Studio (SQL editor), Conductor (Claude Code + GitHub), OrbStack (containers and Linux VMs), Figma, Ghostty (terminal emulator), Wave Terminal (block/widget terminal with local-LLM AI panel), Visual Studio Code, P4Merge (visual merge tool), Slack CLI (create, run and deploy Slack apps: `slack login`, `slack create`, `slack run`, `slack deploy`)
 
-**Productivity:** Alt-Tab (window switcher), Raycast (launcher), BetterDisplay, Stats (menu bar monitor), Slack, Notion
+**Productivity:** Alt-Tab (window switcher), Raycast (launcher), Spaceman (tiling window manager), Capy, BetterDisplay, Stats (menu bar monitor), Slack, Notion
 
 **Media:** OBS, Spotify
 

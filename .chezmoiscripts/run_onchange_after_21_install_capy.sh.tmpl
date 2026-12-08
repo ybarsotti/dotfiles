@@ -1,0 +1,23 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "arm64") -}}
+#!/bin/bash
+
+# Installs the Capy desktop app, because Homebrew has no cask for it.
+# The script reads the newest build from the app's own update feed and checks its SHA-512.
+# After the install, the app updates itself.
+
+set -euo pipefail
+
+[ -d /Applications/Capy.app ] && exit 0
+
+FEED="https://d1lfowv2t69uz0.cloudfront.net/stable"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+curl -fsSL -o "$tmp/latest-mac.yml" "$FEED/latest-mac.yml"
+file="$(sed -nE 's/^  - url: (Capy-.*-arm64\.zip)$/\1/p' "$tmp/latest-mac.yml" | head -1)"
+sha="$(grep -A1 -F "url: $file" "$tmp/latest-mac.yml" | sed -nE 's/^ +sha512: (.*)$/\1/p')"
+[ -n "$file" ] && [ -n "$sha" ] || { echo "capy: no arm64 build in the feed" >&2; exit 1; }
+curl -fsSL -o "$tmp/capy.zip" "$FEED/$file"
+[ "$(openssl dgst -sha512 -binary "$tmp/capy.zip" | base64)" = "$sha" ] || { echo "capy: SHA-512 mismatch" >&2; exit 1; }
+ditto -x -k "$tmp/capy.zip" /Applications/
+
+{{ end -}}
