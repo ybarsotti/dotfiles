@@ -48,7 +48,7 @@ find "$HOME/.claude" -maxdepth 3 -path '*-runs/*/chain.md' -mtime -2 2>/dev/null
   mins=$(( (now - start_s) / 60 ))
   [ "$mins" -ge "$budget_m" ] || continue
   age="$((mins / 60))h$(printf %02d $((mins % 60)))"
-  text="Time budget exceeded: the build of the run in $(dirname "$chain") started ${age} ago and has no PR. The budget is ${budget_m} minutes. Stop new QA, new review rounds and new gates now. Open the PR through /ship-it with the evidence you have. List every missing proof and every unfixed P2 or P3 under ## Open in the PR body. Open it as a draft only when a P0 or P1 finding is still open. When a repository gate refuses the PR, record the gate under ## Open and tell the user in one message. Do not wait for anything else."
+  text="Time budget exceeded: the build of the run in $(dirname "$chain") started ${age} ago and has no PR. The budget is ${budget_m} minutes. Stop new QA, new review rounds and new gates now. Open the PR through /ship-it with the evidence you have. List every missing proof and every unfixed P2 or P3 under ## Open in the PR body. Open it as a draft only when a P0 or P1 finding is still open. When a repository hook or gate refuses the push or the PR, do only the minimum that it requires (one review of HEAD, the records that it names), then retry. When it still refuses, open the PR as a draft and record the gate under ## Open. The budget never excuses an unopened PR: end the turn only with the PR URL."
   jq -n --arg t "$text" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $t}}'
   break
 done
