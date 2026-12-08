@@ -47,8 +47,10 @@ find "$HOME/.claude" -maxdepth 3 -path '*-runs/*/chain.md' -mtime -2 2>/dev/null
     || date -u -d "$started" +%s 2>/dev/null)" || continue
   mins=$(( (now - start_s) / 60 ))
   [ "$mins" -ge "$budget_m" ] || continue
+  # A PR on the branch, draft or not, ends the budget: the PR watch takes over from here.
+  command -v gh >/dev/null && [ -n "$(cd "$cwd" && timeout 8 gh pr view --json url -q .url 2>/dev/null)" ] && continue
   age="$((mins / 60))h$(printf %02d $((mins % 60)))"
-  text="Time budget exceeded: the build of the run in $(dirname "$chain") started ${age} ago and has no PR. The budget is ${budget_m} minutes. Stop new QA, new review rounds and new gates now. Open the PR through /ship-it with the evidence you have. List every missing proof and every unfixed P2 or P3 under ## Open in the PR body. Open it as a draft only when a P0 or P1 finding is still open. When a repository hook or gate refuses the push or the PR, do only the minimum that it requires (one review of HEAD, the records that it names), then retry. When it still refuses, open the PR as a draft and record the gate under ## Open. The budget never excuses an unopened PR: end the turn only with the PR URL."
+  text="Time budget exceeded: the build of the run in $(dirname "$chain") started ${age} ago and has no PR. The budget is ${budget_m} minutes. Start no QA, review round or gate that the user did not ask for. When the user's message asks for QA, a test, a validation, a review or a fix, do it in full: the user's request always wins over this budget. Open the PR through /ship-it with the evidence you have. List every missing proof and every unfixed P2 or P3 under ## Open in the PR body. Open it as a draft only when a P0 or P1 finding is still open. When a repository hook or gate refuses the push or the PR, do only the minimum that it requires (one review of HEAD, the records that it names), then retry. When it still refuses, open the PR as a draft and record the gate under ## Open. The budget never excuses an unopened PR: end the turn only with the PR URL."
   jq -n --arg t "$text" '{hookSpecificOutput: {hookEventName: "UserPromptSubmit", additionalContext: $t}}'
   break
 done
