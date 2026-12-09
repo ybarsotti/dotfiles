@@ -38,5 +38,8 @@ task_file = "--spec-file"
 agent = "--agent"
 
 # Codex has no Skill tool, and it ignored "Invoke it" hints. Tell it how to load a skill.
+# Codex has no Agent tool, but it can start a Claude agent as an Orca worker. Without agents in
+# the Codex catalog, a design request routed to a weak skill instead of the ui-designer agent.
 [clients.codex]
-instruction = "When a Router line below names a skill, read ~/.agents/skills/<name>/SKILL.md before any other step and follow it, unless the prompt clearly needs something else."
+agents = true
+instruction = "When a Router line below names a skill, read ~/.agents/skills/<name>/SKILL.md before any other step and follow it. When it names an agent, Codex has no Agent tool: start that Claude agent as an Orca worker with `claude --agent <name>`, as ~/.claude/skills/_shared/orca-workers.md says, and give it the task. Skip the line only when the prompt clearly needs something else."
