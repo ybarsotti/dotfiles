@@ -44,6 +44,9 @@ $W done "$F" <id> "<evidence>"
    - `~/.claude/skills/_shared/plan-format.md`;
    - `~/.claude/skills/simple-plan/references/constraints.md`, all rules;
    - `~/.claude/skills/_shared/implementer-rules.md`, Core plus Backend or UI for your lens;
+   - `~/.claude/skills/_shared/code-standards.md`: a plan that puts a raw dict, a query or a
+     permission check in the wrong place, or that has no value type for a domain concept,
+     gets a HIGH finding;
    - `~/.claude/skills/_shared/external-services.md`;
    - backend lens: the data questions in `~/.claude/skills/simple-plan/references/reviewers.md`;
    - frontend lens: `~/.claude/skills/_shared/ui-quality.md`.

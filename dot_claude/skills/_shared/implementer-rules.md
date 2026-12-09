@@ -23,7 +23,8 @@ Read the **Core** section, then the section of your work: **Backend**, **UI**, o
 ### Before you write
 
 1. Read the task, the project instruction files near each file you change (`CLAUDE.md`,
-   `AGENTS.md`, `.claude/rules/`), and two neighbour files of the same kind.
+   `AGENTS.md`, `.claude/rules/`), and two neighbour files of the same kind. Read
+   `~/.claude/skills/_shared/code-standards.md`: the user's own rules, which reviewers enforce.
 2. Trace the real flow from end to end. Find every caller before you change a function.
 3. Search for an existing helper, type, constant or component before you write one. Then use
    the standard library, the platform, and an installed dependency, in that order. Do not add

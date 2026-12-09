@@ -49,8 +49,22 @@ LAST_MSG=$(mktemp)
 OUT_FILE=$(mktemp)
 trap 'rm -f "$INPUT_PIPE" "$LAST_MSG" "$OUT_FILE"' EXIT
 
+# The user's standards go to every reviewer. A panel once approved a function that returned a
+# raw dict, after the user had rejected that pattern in earlier reviews.
+STANDARDS="$HOME/.claude/skills/_shared/code-standards.md"
+ORIGIN="$(git remote get-url origin 2>/dev/null)"; ORIGIN="${ORIGIN%.git}"
+LAYER_RULES="$HOME/.config/layer-rules/${ORIGIN##*[/:]}.json"
 {
   cat "$PROMPT_FILE"
+  if [ -f "$STANDARDS" ]; then
+    printf '\n---\n\n'
+    cat "$STANDARDS"
+    printf '\nRecord each broken standard with record.sh, severity HIGH, category typing or architecture.\n'
+  fi
+  if [ -n "$ORIGIN" ] && [ -f "$LAYER_RULES" ]; then
+    printf '\nThe layer rules of this repository (%s):\n' "$LAYER_RULES"
+    cat "$LAYER_RULES"
+  fi
   echo
   echo "---"
   echo

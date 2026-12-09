@@ -27,7 +27,8 @@ commit messages. For a PR number, read the diff with `gh pr diff <number>`.
 1. Read the plan: the goal, the requirements and the Evidence map. Restate the ask in one
    sentence. A diff that builds something else is a finding.
 2. Read the nearest `CLAUDE.md` or `AGENTS.md`, the rules that point at the changed files,
-   and the docs that describe the changed behavior.
+   and the docs that describe the changed behavior. Read `~/.claude/skills/_shared/code-standards.md`
+   and the layer rules file it names. Report each broken standard as a blocking finding.
 3. Read these checklists in `~/.claude/skills/deep-review/personas/`. They hold the user's
    review standards. Apply each one to the diff:
    - `correctness.md`: edge cases, concurrency, idempotency, tests for the error paths;
