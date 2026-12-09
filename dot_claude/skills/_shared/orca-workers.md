@@ -73,6 +73,10 @@ Print the result of section 1 before the first worker, in one line: `Workers: or
    ```
    Do not pass `--model` or `--effort`: the agent file sets them, and `worker-start` refuses
    them with `--terminal`.
+   Do not pass `--permission-mode`, `--tools`, `--allowedTools` or `--disallowedTools` to
+   `claude`. The default mode already avoids permission prompts. `dontAsk` or a tool list
+   denies Bash, the `orca` commands and the run folder, and the worker stops at its first step.
+   `orca-spawn-guard.sh` refuses those flags.
 4. Run one worker at a time in the shared worktree. Start workers in parallel only for tasks
    whose file sets do not overlap.
 5. Arm one stall check per worker, then end the turn. A worker can hang on a command that

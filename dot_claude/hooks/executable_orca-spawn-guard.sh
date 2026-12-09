@@ -3,7 +3,8 @@
 # agent that builds, fixes, tests or reviews runs as a visible Orca worker
 # (~/.claude/skills/_shared/orca-workers.md). This hook refuses the hidden ways to start one:
 #   - the Agent tool with a build, fix, QA or design agent;
-#   - a `codex exec` or `claude -p` that the agent types in Bash.
+#   - a `codex exec` or `claude -p` that the agent types in Bash;
+#   - a Claude worker started with a permission mode or a tool list that blocks its work.
 # A background `codex exec` once waited 19 minutes on stdin, and nobody could see it.
 #
 # Outside Orca (no ORCA_WORKTREE_ID), the hook allows everything. Scripts that run `claude -p`
@@ -35,6 +36,13 @@ case "$tool" in
   Bash | shell | exec_command)
     cmd="$(jq -r '.tool_input.command // (.tool_input.cmd // "") | if type == "array" then join(" ") else . end' <<<"$input")"
     case "$cmd" in *ORCA_SPAWN_OK=1*) exit 0 ;; esac
+    # A Claude worker with --permission-mode dontAsk or a tool allow list could not run Bash or
+    # read the run folder, so a ui-designer worker stopped before its first step. The default
+    # mode (bypassPermissions in settings.json) already avoids prompts.
+    if grep -qE 'orca[[:space:]]+terminal[[:space:]]+create' <<<"$cmd" && grep -qE '(^|[[:space:]"'"'"'])claude[[:space:]]' <<<"$cmd" \
+      && grep -qE -- '--permission-mode[[:space:]=]+(dontAsk|default|plan|acceptEdits)|--(tools|allowedTools|allowed-tools|disallowedTools|disallowed-tools)([[:space:]=]|$)' <<<"$cmd"; then
+      deny "Start the Claude worker as plain 'claude --agent <name>'. Do not pass --permission-mode, --tools, --allowedTools or --disallowedTools: the default mode already avoids prompts, and dontAsk or an allow list denies the Bash, orca and run-folder access that the worker needs. See ~/.claude/skills/_shared/orca-workers.md."
+    fi
     # Drop quoted text, so a search for the words or an `orca ... --command "..."` passes.
     bare="$(sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g" <<<"$cmd")"
     if grep -qE '(^|[[:space:];&|(`])(codex[[:space:]]+exec|claude[[:space:]]+(-p|--print))([[:space:]]|$)' <<<"$bare"; then

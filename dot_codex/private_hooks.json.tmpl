@@ -18,6 +18,11 @@
             "type": "command",
             "command": "'{{ .chezmoi.homeDir }}/.claude/hooks/mermaid-guard.sh'",
             "timeout": 130
+          },
+          {
+            "type": "command",
+            "command": "'{{ .chezmoi.homeDir }}/.claude/hooks/orca-spawn-guard.sh'",
+            "timeout": 10
           }
         ]
       },

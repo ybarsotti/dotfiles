@@ -28,5 +28,9 @@ check "Agent Explore" allow w1 "$(agent_payload Explore)"
 check "Agent ux-writer" allow w1 "$(agent_payload ux-writer)"
 check "Agent implementer outside Orca" allow "" "$(agent_payload implementer-backend)"
 check "Codex shell payload" deny w1 '{"tool_name":"Bash","turn_id":"t","tool_input":{"command":"codex exec \"y\""}}'
+check "worker in dontAsk mode" deny w1 "$(bash_payload 'orca terminal create --worktree id:1 --command "claude --agent ui-designer --permission-mode dontAsk" --json')"
+check "worker with a tool list" deny w1 "$(bash_payload 'orca terminal create --worktree id:1 --command "claude --agent ui-designer --tools Read,Write --allowedTools Read" --json')"
+check "plain claude worker" allow w1 "$(bash_payload 'orca terminal create --worktree id:1 --command "claude --agent ui-designer" --json')"
+check "codex worker with sandbox flags" allow w1 "$(bash_payload 'orca terminal create --worktree id:1 --command "codex --sandbox danger-full-access" --json')"
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
