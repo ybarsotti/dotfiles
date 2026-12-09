@@ -73,7 +73,9 @@ Write the user's request, in their words, to `$RUN_DIR/request.md`.
       the helper, repository or type), and the types it adds. A permission check goes in the
       layer where the project checks it; cite the sibling that does. A query goes in the
       layer that owns persistence. A new type names each field: no `Any`, no bare `dict` or
-      `str` for a structured value.
+      `str` for a structured value. A domain concept (an address, a postal code, money)
+      gets its own value type that owns its rules, such as equality and normalization. Put its
+      row first: the service then uses that type instead of helpers over raw values.
    3. `## Tasks`: each task in the structure of `~/.claude/skills/_shared/plan-format.md`
       section 5 (Files, Interfaces with exact signatures and types, checkbox TDD steps). Run its
       section 7 self-review.
