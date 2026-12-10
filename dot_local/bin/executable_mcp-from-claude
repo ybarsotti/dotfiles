@@ -27,6 +27,12 @@ if [ -z "$url" ] || [ "$(jq -r '.type // "stdio"' <<<"$cfg")" = stdio ]; then
   exec "${cmd[@]}"
 fi
 
-args=(-y mcp-remote "$url" --transport "$( [ "$(jq -r .type <<<"$cfg")" = sse ] && echo sse-only || echo http-only )")
-while IFS= read -r h; do args+=(--header "$h"); done < <(jq -r '(.headers // {}) | to_entries[] | "\(.key):\(.value)"' <<<"$cfg")
+args=(-y mcp-remote@0.18.1 "$url" --transport "$( [ "$(jq -r .type <<<"$cfg")" = sse ] && echo sse-only || echo http-only )")
+# Header values go through the environment, so no token shows in `ps`. mcp-remote expands ${VAR}.
+i=0
+while IFS=$'\t' read -r k v; do
+  export "MCP_HDR_$i=$v"
+  args+=(--header "$k:\${MCP_HDR_$i}")
+  i=$((i + 1))
+done < <(jq -r '(.headers // {}) | to_entries[] | "\(.key)\t\(.value)"' <<<"$cfg")
 exec npx "${args[@]}"
