@@ -20,7 +20,7 @@ When the skill and this file disagree, this file wins inside Capy.
 | `model: "opus"`, or Sonnet by default | Set the model of each crew thread and subagent explicitly. Plans and designs: Fable 5.2 for a complex task, else Opus 5.5 (Codex: `gpt-6.2-sol`). Code, fixes, QA and review: Sonnet 5.5 (Codex: `gpt-6-astra`). The `captain` skill defines a complex task. |
 | `AskUserQuestion` | Ask in the thread. A crew thread asks through the Captain's Needs you card. |
 | `plannotator annotate --gate` | Run it. It opens a browser on this computer. When it fails, show the plan path and ask in the thread. |
-| A Stop hook blocks the turn while a step is open | Capy has no Stop hook. Before you end a turn, run `workflow.sh status`. Mark each finished step `done`, and each waiting step `wait` or `block`, with the reason. |
+| A Stop hook blocks the turn while a step is open | The `workflow-gate` Capy plugin (`~/.config/capy-plugins/workflow-gate`) does the same: its `stop` hook sends the thread back to work while the step file of its worktree has an open step, at most 3 times per turn. Before you end a turn, run `workflow.sh status`. Mark each finished step `done`, and each waiting step `wait` or `block`, with the reason. |
 | A PreToolUse or PostToolUse hook checks the edit | Capy runs no Claude hooks. The git hooks catch layer and push mistakes at commit time. Read `_shared/code-standards.md` before you write code. |
 | `/ship-it` opens the PR | Follow the `pr-description` skill. It is the only way to open a PR. Open it as a normal PR, not a draft. |
 
