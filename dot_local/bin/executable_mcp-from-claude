@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Starts an MCP server with the configuration that Claude Code already has in ~/.claude.json.
+#
+# Other agents on this computer, such as Capy, need the same servers. With this script their
+# configuration holds only `mcp-from-claude <name>`, and no secret: the script reads the URL,
+# the headers and the token from ~/.claude.json when the server starts. A token that changes in
+# Claude Code changes here too.
+#
+# A STDIO server runs its own command. An HTTP server runs through `mcp-remote`, which turns it
+# into a STDIO server and sends the headers.
+#
+# Usage: mcp-from-claude <server name in ~/.claude.json>
+set -euo pipefail
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+
+name="${1:?usage: mcp-from-claude <server name>}"
+cfg="$(jq -ce --arg n "$name" '.mcpServers[$n]' "$HOME/.claude.json")" || {
+  echo "mcp-from-claude: no server '$name' in ~/.claude.json" >&2
+  exit 1
+}
+
+url="$(jq -r '.url // empty' <<<"$cfg")"
+if [ -z "$url" ] || [ "$(jq -r '.type // "stdio"' <<<"$cfg")" = stdio ]; then
+  while IFS='=' read -r k v; do export "$k=$v"; done < <(jq -r '(.env // {}) | to_entries[] | "\(.key)=\(.value)"' <<<"$cfg")
+  cmd=()
+  while IFS= read -r a; do cmd+=("$a"); done < <(jq -r '.command, (.args // [])[]' <<<"$cfg")
+  exec "${cmd[@]}"
+fi
+
+args=(-y mcp-remote "$url" --transport "$( [ "$(jq -r .type <<<"$cfg")" = sse ] && echo sse-only || echo http-only )")
+while IFS= read -r h; do args+=(--header "$h"); done < <(jq -r '(.headers // {}) | to_entries[] | "\(.key):\(.value)"' <<<"$cfg")
+exec npx "${args[@]}"
