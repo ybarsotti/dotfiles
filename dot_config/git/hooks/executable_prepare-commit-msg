@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Global core.hooksPath replaces .git/hooks, so this hook runs the repository's own hook of the
+# same name. Without it, a repository's commit-msg, post-checkout (git-lfs) and other hooks stop.
+hook="$(git rev-parse --git-common-dir)/hooks/$(basename "$0")"
+[ -x "$hook" ] && exec "$hook" "$@"
+exit 0

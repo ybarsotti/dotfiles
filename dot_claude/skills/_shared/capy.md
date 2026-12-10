@@ -31,6 +31,23 @@ Capy's own orchestration comes first. These skills add to it and never replace i
 | A PreToolUse or PostToolUse hook checks the edit | The `claude-hooks` plugin runs the same scripts from `~/.claude/hooks`: the push, stdin and Mermaid guards before a shell command, the plan path guard before an edit, and the layer check and formatter after an edit. The git hooks check again at commit time. Read `_shared/code-standards.md` before you write code. |
 | `/ship-it` opens the PR | Write the title and the body with the `pr-description` skill. Open the PR with Capy's pull request tool, as ready for review, not with `gh pr create`. A PR from `gh` loses its link to the thread, so Capy cannot track it. |
 
+## After the pull request opens
+
+Capy owns the pull request from here. It wakes the thread when a CI result, a human review or
+a merge conflict arrives, and the thread fixes it.
+
+- Do not poll CI, and do not run the `/ship-it` watch loop. Mark the `ci` step `wait` with the
+  PR link, and end the turn. Capy wakes the thread with the result.
+- When the git `pre-push` hook refuses a docs-only push while CI runs, wait for that wake-up.
+  Then push the evidence once.
+- Merge only when the user asks for that merge in the thread.
+
+## Which plan
+
+Capy's built-in `plan` skill runs only when the user's message starts with `/plan`. For any
+other code change, follow the route of `_shared/plan-routing.md`: `$quick`, `$simple-plan`,
+`$deep-plan` or `$hotfix`. Each one plans, builds with TDD, reviews, runs QA and opens the PR.
+
 ## Issues
 
 When the thread belongs to a Captain, its Capy issue is the task record. Put the plan path,
