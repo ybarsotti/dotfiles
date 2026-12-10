@@ -1,0 +1,10 @@
+{
+  "name": "claude-hooks",
+  "version": "1.0.0",
+  "description": "Run the Claude Code hooks of this computer in Capy threads: guards before shell commands and edits, the layer check after edits, prompt routing, and the workflow gate that keeps a thread working until its step file is closed.",
+  "extensions": {
+    "ai.capy": {
+      "hooks": "./hooks.ts"
+    }
+  }
+}
