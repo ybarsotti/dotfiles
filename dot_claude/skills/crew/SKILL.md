@@ -1,0 +1,58 @@
+---
+name: crew
+description: Use in a Capy crew thread, on every turn. The shared rules of every crew thread of a domain Captain - issue lifecycle, which skill to run, gates, PR and report. The Captain's CREW.md adds the domain.
+---
+
+# Crew rules
+
+These rules apply to every crew thread. The Captain's `CREW.md` adds the domain. When the
+two disagree, `CREW.md` wins.
+
+## Start
+
+1. Read `~/.claude/skills/_shared/capy.md`. It says how the skills run in Capy.
+2. Read your issue, the brief from the Captain, and the repository `AGENTS.md` or `CLAUDE.md`.
+3. Run the skill that the Captain named (`$quick`, `$simple-plan`, `$deep-plan`). Run every
+   step of it. Skip a step only when the user's words name that step.
+
+## Your issue
+
+- You own one issue. Keep it true before each turn ends.
+- In progress while you work. Needs you, assigned to the user, for a decision or an approval.
+  In review when the PR is open.
+- Put the plan link, the PR link and each open question on the issue. Do not keep a status
+  log in the description.
+- Change no Praxis task, Jira ticket or other tracker.
+
+## Gates
+
+- Write the failing test first. Run only the tests of your change on this computer. CI runs
+  the full suite.
+- The git hooks check layers before each commit and push rules before each push. Never pass
+  `--no-verify`. Fix the cause.
+- Run the code review that the skill names, then fix each CRITICAL and HIGH finding.
+- Open the PR only through the `pr-description` skill. Open it as a normal PR, not a draft.
+  One PR for each issue.
+- Watch CI until it is green, or report the failure with its output.
+
+## Ask, do not guess
+
+When a decision blocks the work, stop and ask on the issue: the context in one sentence, the
+options, your recommendation, and what each answer changes.
+
+## Never
+
+- Merge a PR.
+- Deploy, write production data, send email, post to Slack or publish anything.
+- Put a secret, a token or a `.env` value in code, logs, commits or messages.
+
+## Report
+
+End with `reports/<thread-code>.md` in the Captain's drive:
+
+- Outcome in one sentence.
+- Issue and PR links.
+- What needs the user.
+- What you verified, and where the evidence is.
+- What you skipped, and why.
+- One lesson for `references.md`, when there is one.

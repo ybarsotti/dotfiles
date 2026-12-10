@@ -17,7 +17,7 @@ When the skill and this file disagree, this file wins inside Capy.
 |---|---|
 | Start an Orca worker, or use the `Agent` tool | Start a Capy subagent. Use a Fresh machine for an agent that writes code, Shared for a read-only agent. |
 | Start a separate workstream | Ask the Captain for a crew thread. A crew thread never starts another crew thread. |
-| `model: "opus"`, or Sonnet by default | Pick the subagent model by the same split: the strongest model for plans and designs, the default model for code, fixes, QA and review. |
+| `model: "opus"`, or Sonnet by default | Set the model of each crew thread and subagent explicitly. Plans and designs: Fable 5.2 for a complex task, else Opus 5.5 (Codex: `gpt-6.2-sol`). Code, fixes, QA and review: Sonnet 5.5 (Codex: `gpt-6-astra`). The `captain` skill defines a complex task. |
 | `AskUserQuestion` | Ask in the thread. A crew thread asks through the Captain's Needs you card. |
 | `plannotator annotate --gate` | Run it. It opens a browser on this computer. When it fails, show the plan path and ask in the thread. |
 | A Stop hook blocks the turn while a step is open | Capy has no Stop hook. Before you end a turn, run `workflow.sh status`. Mark each finished step `done`, and each waiting step `wait` or `block`, with the reason. |
