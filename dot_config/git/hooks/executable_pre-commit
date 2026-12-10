@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Global pre-commit hook (core.hooksPath = ~/.config/git/hooks).
+# Agent hooks bind only one harness. A git hook binds every agent that commits on this machine:
+# Claude Code, Codex, Capy, and a person. It runs the layer check on the staged files, then the
+# repository's own pre-commit hook. A repository with its own core.hooksPath (husky) skips this.
+set -u
+echo '{}' | "$HOME/.claude/hooks/layer-check.sh" || exit 1
+hook="$(git rev-parse --git-common-dir)/hooks/pre-commit"
+[ -x "$hook" ] && exec "$hook" "$@"
+exit 0

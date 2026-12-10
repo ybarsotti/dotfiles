@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Global pre-push hook (core.hooksPath = ~/.config/git/hooks).
+# It runs push-guard.sh for every agent, then the repository's own pre-push hook.
+# Escape: PUSH_GUARD_OK=1 git push.
+set -u
+refs="$(cat)"
+if [ -z "${PUSH_GUARD_OK:-}" ] && command -v jq >/dev/null; then
+  out="$(jq -n --arg d "$PWD" '{tool_input: {command: "git push"}, cwd: $d}' | "$HOME/.claude/hooks/push-guard.sh")"
+  if [ -n "$out" ]; then
+    jq -r '.hookSpecificOutput.permissionDecisionReason' <<<"$out" | sed 's/add PUSH_GUARD_OK=1 to the command/run PUSH_GUARD_OK=1 git push/' >&2
+    exit 1
+  fi
+fi
+hook="$(git rev-parse --git-common-dir)/hooks/pre-push"
+[ -x "$hook" ] || exit 0
+if [ -n "$refs" ]; then printf '%s\n' "$refs" | "$hook" "$@"; else "$hook" "$@" </dev/null; fi

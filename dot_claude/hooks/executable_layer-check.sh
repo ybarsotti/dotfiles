@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# layer-check.sh — a PostToolUse hook (Edit|Write) for Claude Code and Codex.
+# layer-check.sh — a PostToolUse hook (Edit|Write) for Claude Code and Codex, and a git
+# pre-commit check (~/.config/git/hooks/pre-commit) for every other agent, such as Capy.
 #
 # Agents kept putting code in the wrong layer: a query or a permission check in a service, and
 # `Any` in a type. A review caught it, and the next run did it again. This hook checks the lines
@@ -33,9 +34,14 @@ cfg = json.load(open(rules_file))
 rules, skip = cfg.get("rules", []), cfg.get("skip", [])
 
 # The edited files: Claude Code gives file_path; a Codex patch names them in its text.
+# Without tool_input (the git pre-commit hook sends {}), the staged files.
 ti = p.get("tool_input") or {}
-files = [ti["file_path"]] if isinstance(ti, dict) and ti.get("file_path") else \
-    re.findall(r"\*\*\* (?:Update|Add) File: (\S+)", json.dumps(ti).replace("\\n", "\n"))
+if not ti:
+    files = git("diff", "--cached", "--name-only", "--diff-filter=AM").stdout.split()
+    cwd = root
+else:
+    files = [ti["file_path"]] if isinstance(ti, dict) and ti.get("file_path") else \
+        re.findall(r"\*\*\* (?:Update|Add) File: (\S+)", json.dumps(ti).replace("\\n", "\n"))
 files = [os.path.relpath(os.path.join(cwd, f), root) for f in files]
 files = [f for f in files if any(re.search(r["path"], f) for r in rules) and not any(s in f for s in skip)]
 if not files:

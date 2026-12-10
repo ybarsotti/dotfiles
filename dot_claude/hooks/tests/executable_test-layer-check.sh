@@ -31,4 +31,10 @@ printf 'x: Any = 1\n' >"$R/app/tests/test_x.py"
 check "tests are skipped" app/tests/test_x.py pass
 out="$(jq -n --arg c "$R" '{cwd: $c, tool_input: {command: "*** Begin Patch\n*** Update File: app/services/new.py\n*** End Patch"}}' | HOME="$T" bash "$HOOK" 2>&1)"
 [ $? = 2 ] && echo "ok: codex patch path blocks" || { echo "FAIL: codex patch path $out"; fail=1; }
+git -C "$R" add app/services/new.py
+out="$(echo '{}' | (cd "$R/app" && HOME="$T" bash "$HOOK") 2>&1)"
+[ $? = 2 ] && echo "ok: git mode blocks a staged file" || { echo "FAIL: git mode $out"; fail=1; }
+git -C "$R" rm -q --cached app/services/new.py
+out="$(echo '{}' | (cd "$R" && HOME="$T" bash "$HOOK") 2>&1)"
+[ $? = 0 ] && echo "ok: git mode ignores unstaged files" || { echo "FAIL: git mode unstaged $out"; fail=1; }
 exit "$fail"
