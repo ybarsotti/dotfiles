@@ -18,6 +18,13 @@ Capy's own orchestration comes first. These skills add to it and never replace i
 - The git hooks in `~/.config/git/hooks`. They run the layer check before each commit and
   push-guard before each push. Never pass `--no-verify`.
 
+## Installed skills
+
+My Claude Code skills are installed on this computer, in `~/.claude/skills/`. Each one also has
+a stub in my Personal drive, so it shows as `$<name>`. When a repository workflow asks whether a
+skill is installed, such as `implement` for `fb-execute-plan`, the answer is yes. Read
+`~/.claude/skills/<name>/SKILL.md` and use it. Do not stop to ask for another engine.
+
 ## What changes
 
 | The skill says | In Capy, do this |
