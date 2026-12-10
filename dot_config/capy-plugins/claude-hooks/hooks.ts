@@ -26,7 +26,6 @@ const BASH_GUARDS = [
   "mermaid-guard.sh",
 ].map(hook);
 const BASH_CONTEXT = [hook("gitnexus-hook.sh"), hook("graphify-nudge.sh")];
-const RTK: Cmd = { file: "rtk", args: ["hook", "claude"] };
 const EDIT_GUARDS = [hook("plan-path-guard.sh")];
 const AFTER_EDIT = [hook("layer-check.sh"), hook("auto-format.sh")];
 const PROMPT = [
@@ -36,10 +35,9 @@ const PROMPT = [
 const SESSION = [hook("codeintel-context.sh")];
 
 const RULES = [
+  "Capy's own orchestration comes first: Captain and crew messages, plan mode, request_decision (Needs you), issues and Capy's pull request tool. The rules below add to it.",
   "Read ~/.claude/skills/_shared/capy.md before you run a skill from ~/.claude/skills.",
-  "Carry a task to an open, non-draft PR with green CI in one run.",
-  "End a turn only at a gate that the skill names (acceptance, plan approval, screens) or for a question that blocks the work. Mark that step `wait` or `block` with workflow.sh first.",
-  "Never end a turn to report progress or to ask whether to continue. A push and the PR of the task are part of the task, not publishing.",
+  "When you run such a skill, carry the task to a ready-for-review PR with green CI. Stop at the gates that Capy or the skill names. Do not end a turn only to report progress.",
 ].join("\n");
 
 type Answer = {
@@ -157,7 +155,7 @@ export default definePlugin({
       {
         id: "bash-guards",
         description:
-          "Push guard, stdin guard, Mermaid guard, then the rtk rewrite and code context",
+          "Push guard, stdin guard, Mermaid guard, then code context",
         match: ["bash"],
         timeoutSeconds: 120,
         async run(event, ctx) {
@@ -168,7 +166,7 @@ export default definePlugin({
           };
           const a = await chain(
             ctx,
-            [...BASH_GUARDS, RTK, ...BASH_CONTEXT],
+            [...BASH_GUARDS, ...BASH_CONTEXT],
             payload,
           );
           return a.block
@@ -218,7 +216,10 @@ export default definePlugin({
       id: "workflow-gate",
       description:
         "Send the agent back to work while its step file has an open step",
-      async run(_event, ctx) {
+      async run(event, ctx) {
+        // Messages to the Captain or another agent are Capy coordination: never hold them.
+        // Block once per turn, so Capy's own retry cap is never reached.
+        if (event.reason === "message_agent" || event.attempt > 1) return;
         if (!existsSync(WORKFLOW)) return;
         const file = stepFileFor(ctx.repoDir);
         if (!file) return;

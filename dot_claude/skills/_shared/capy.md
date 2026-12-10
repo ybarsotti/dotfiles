@@ -4,6 +4,13 @@ These skills were written for Claude Code. A Capy thread on this computer can ru
 because it reads `~/.claude/skills/` through the shell. Read this file before the skill.
 When the skill and this file disagree, this file wins inside Capy.
 
+Capy's own orchestration comes first. These skills add to it and never replace it:
+
+- Captains, crew threads and their messages, subagents, plan mode (`/plan`), Needs you and
+  `request_decision`, issues, automations, built-in skills and Capy's pull request tool.
+- When a skill step conflicts with how Capy coordinates, follow Capy. Mark the step `skip`
+  with the reason, and go on with the next step.
+
 ## What works without change
 
 - Shell scripts: `workflow.sh`, `plan-stamp.sh`, `evidence-check.sh`, `record.sh`.
@@ -18,11 +25,11 @@ When the skill and this file disagree, this file wins inside Capy.
 | Start an Orca worker, or use the `Agent` tool | Start a Capy subagent. Use a Fresh machine for an agent that writes code, Shared for a read-only agent. |
 | Start a separate workstream | Ask the Captain for a crew thread. A crew thread never starts another crew thread. |
 | `model: "opus"`, or Sonnet by default | Set the model of each crew thread and subagent explicitly. Plans and designs: Fable 5.2 for a complex task, else Opus 5.5 (Codex: `gpt-6.2-sol`). Code, fixes, QA and review: Sonnet 5.5 (Codex: `gpt-6-astra`). The `captain` skill defines a complex task. |
-| `AskUserQuestion` | Ask in the thread. A crew thread asks through the Captain's Needs you card. |
+| `AskUserQuestion` | Use Capy's `request_decision` (Needs you). A crew thread asks through its issue and the Captain. |
 | `plannotator annotate --gate` | Run it. It opens a browser on this computer. When it fails, show the plan path and ask in the thread. |
 | A Stop hook blocks the turn while a step is open | The `claude-hooks` Capy plugin (`~/.config/capy-plugins/claude-hooks`) does the same: its `stop` hook sends the thread back to work while the step file of its worktree has an open step, at most 3 times per turn. Before you end a turn, run `workflow.sh status`. Mark each finished step `done`, and each waiting step `wait` or `block`, with the reason. |
-| A PreToolUse or PostToolUse hook checks the edit | The `claude-hooks` plugin runs the same scripts from `~/.claude/hooks`: the push, stdin and Mermaid guards and the rtk rewrite before a shell command, the plan path guard before an edit, and the layer check and formatter after an edit. The git hooks check again at commit time. Read `_shared/code-standards.md` before you write code. |
-| `/ship-it` opens the PR | Follow the `pr-description` skill. It is the only way to open a PR. Open it as a normal PR, not a draft. |
+| A PreToolUse or PostToolUse hook checks the edit | The `claude-hooks` plugin runs the same scripts from `~/.claude/hooks`: the push, stdin and Mermaid guards before a shell command, the plan path guard before an edit, and the layer check and formatter after an edit. The git hooks check again at commit time. Read `_shared/code-standards.md` before you write code. |
+| `/ship-it` opens the PR | Write the title and the body with the `pr-description` skill. Open the PR with Capy's pull request tool, as ready for review, not with `gh pr create`. A PR from `gh` loses its link to the thread, so Capy cannot track it. |
 
 ## Issues
 

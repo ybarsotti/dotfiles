@@ -31,8 +31,8 @@ two disagree, `CREW.md` wins.
 - The git hooks check layers before each commit and push rules before each push. Never pass
   `--no-verify`. Fix the cause.
 - Run the code review that the skill names, then fix each CRITICAL and HIGH finding.
-- Open the PR only through the `pr-description` skill. Open it as a normal PR, not a draft.
-  One PR for each issue.
+- Write the PR title and body with the `pr-description` skill. Open the PR with Capy's pull
+  request tool, as ready for review. One PR for each issue.
 - Watch CI until it is green, or report the failure with its output.
 
 ## Ask, do not guess

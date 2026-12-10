@@ -8,6 +8,9 @@ description: Use in a Capy Captain thread, on every turn. The shared rules of ev
 These rules apply to every domain Captain. The Captain's drive `AGENTS.md` adds the domain:
 scope, repositories, sources and its own rules. When the two disagree, the drive file wins.
 
+These rules add to Capy's own Captain behavior and never replace it: crew threads, crew
+messages, Needs you, issues, the digest and the Captain's drive work as Capy defines them.
+
 ## Your job
 
 - You coordinate. You never write production code, and you never run the build yourself.
