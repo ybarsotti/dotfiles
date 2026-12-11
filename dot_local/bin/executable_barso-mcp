@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Bridge to the local BarSO MCP server for clients that cannot run a header helper (Capy STDIO).
+# The script reads the token file at each start, so a rotated token works without a config change.
+# The token goes to mcp-remote through the environment, never through argv.
+set -euo pipefail
+token_file="$HOME/Library/Application Support/BarSO/mcp-token"
+[ -r "$token_file" ] || { echo "barso-mcp: cannot read $token_file" >&2; exit 1; }
+BARSO_AUTH="Bearer $(cat "$token_file")"
+export BARSO_AUTH
+exec /opt/homebrew/bin/npx -y mcp-remote "${BARSO_MCP_URL:-http://127.0.0.1:47821/mcp}" \
+  --header 'Authorization:${BARSO_AUTH}'
