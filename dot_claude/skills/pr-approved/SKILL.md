@@ -99,3 +99,20 @@ Run this only when `keep` is `false`.
 Tell the user, in a short block: the merge commit, the threads you answered and resolved,
 the CI result, and what you cleaned up or why the worktree stays. Name the next task when one
 is left.
+
+### Post feature monitoring
+
+A merged feature is proven only before the merge. After it, nothing watches it in production.
+When the PR adds or changes a feature, an integration, an endpoint, a tool, a migration or a
+flow, end the report with a proposal of five lines. Skip it for a refactor, a docs change or a
+CI change, and say why.
+
+1. What shipped: the PR in one line.
+2. What to watch: the errors, the data, the queue or the usage that shows it works.
+3. Signals of trouble, with thresholds.
+4. How often and for how long, for example every weekday morning for 14 days.
+5. A draft prompt for a Capy automation: the data to read, a comparison with the 7 days before
+   the release, counts and ids only, read only, and a stop after a quiet period.
+
+For a new integration, also propose adding its pair of systems to the integration consistency
+check. Do not create the automation without the user's word.
