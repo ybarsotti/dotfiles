@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+{{ if eq .chezmoi.os "darwin" -}}
+# Remind me to upload the Capy skill stubs when a skill is added, removed or renamed.
+# Capy reads skills from its drives, not from ~/.claude, and has no folder sync.
+[ -d "$HOME/.capy" ] && [ -x "$HOME/.local/bin/capy-skill-stubs" ] && "$HOME/.local/bin/capy-skill-stubs" --check || true
+{{ end -}}
