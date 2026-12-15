@@ -38,6 +38,13 @@ skill is installed, such as `implement` for `fb-execute-plan`, the answer is yes
 | A PreToolUse or PostToolUse hook checks the edit | The `claude-hooks` plugin runs the same scripts from `~/.claude/hooks`: the push, stdin and Mermaid guards before a shell command, the plan path guard before an edit, and the layer check and formatter after an edit. The git hooks check again at commit time. Read `_shared/code-standards.md` before you write code. |
 | `/ship-it` opens the PR | Write the title and the body with the `pr-description` skill. Open the PR with Capy's pull request tool, as ready for review, not with `gh pr create`. A PR from `gh` loses its link to the thread, so Capy cannot track it. |
 
+## The code standards
+
+A Capy thread does not load the Claude Code agents, so it must read the rules itself. Before a
+thread writes, plans or reviews code, it reads `~/.claude/skills/_shared/code-standards.md`.
+Every subagent and crew brief that touches code says to read it too. A broken standard is HIGH.
+When I correct something twice, add the rule to that file in the same change.
+
 ## After the pull request opens
 
 Capy owns the pull request from here. It wakes the thread when a CI result, a human review or

@@ -47,8 +47,10 @@ A signature is documentation the compiler checks, and a loose one gives up both.
   a cast that hides a contract nobody stated. Ask for the explicit type or the typed model at
   the boundary, so the fallback branch disappears. An ad-hoc object shape that crosses a
   module boundary is the same finding.
-- **Stringly-typed sets.** A fixed set of values passed as free `str`. Use an enum, a
-  `Literal`, or a union of string literals so a typo fails the build.
+- **Stringly-typed sets.** A fixed set of values passed as free `str`, or as a `Literal` or a
+  union of string literals that the code uses in more than one place. Use an enum, so a typo
+  fails the build. The same names written twice (a `Literal` and the keys of a registry) are
+  one finding: one enum is the single source. The user's standards file states this as HIGH.
 
 Recommend the idiom this repository already uses — `NewType`, a dataclass, `NamedTuple`, an
 enum, a TypeScript branded type, a Go named type, a value object. Prefer a type the repo
@@ -113,7 +115,7 @@ pure core with the effects passed in.
   or a table of cases that the caller looks up, so that a new case is a new entry and the caller
   does not change. Name the rule that should leave, the abstraction it moves behind, and the
   second caller that proves the need. A plan that approved the narrow shape does not excuse
-  it: flag it, say the plan chose it, and mark it MEDIUM. Do not ask for the abstraction when
+  it: flag it and say the plan chose it. Do not ask for the abstraction when
   no second caller exists or is named; `simplicity` owns that.
 - **A dependency passed down more than it needs.** A whole client, request or settings object
   handed to code that reads one field. Pass the field.
@@ -129,9 +131,10 @@ Keep the finding proportionate:
   function argument or a constructor parameter is enough.
 - The composition root, a script entry point, a migration, a framework hook and a one-line
   glue function may create their collaborators.
-- Severity: a business rule that cannot run without a live service or a patched module is
-  MEDIUM, or HIGH when it carries money, permissions or data writes. A single hidden clock or
-  setting is LOW. Record the finding with category `architecture`.
+- Severity follows the user's standards, section 5: a collaborator built inside business
+  logic, effects mixed with a decision, and logic locked inside one caller with a second caller
+  named are HIGH. A single hidden clock or setting is LOW. Record the finding with category
+  `architecture`.
 
 ## 4. Removal the diff left half-done
 

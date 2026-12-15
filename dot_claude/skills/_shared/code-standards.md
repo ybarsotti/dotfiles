@@ -17,8 +17,16 @@ a finding, unless the change copies it.
   `object`, `Any`, `Record<string, unknown>` or `any` for a value with known fields.
 - A finding: a chain of `.get()` calls on a raw payload outside the one function that parses it.
   Parse the payload once, at the edge, into the named type. Treat a malformed field there.
-- A finding: a `str` for a value that has a closed set of values or a format. Use an enum, a
-  `Literal`, a `date`, a `Decimal` or a value type.
+- A finding: a `str` for a value that has a closed set of values. Use an enum: Python
+  `StrEnum` (or `Enum`), TypeScript `enum` or an `as const` object with its derived type, Go a
+  named type with constants. A `str` with a format gets a value type (`date`, `Decimal`, a
+  value object).
+- A finding: a `Literal` or a union of string literals for a closed set that the code uses in
+  more than one place. A `Literal` is allowed only for one inline parameter of two or three
+  values that nothing else reads.
+- A finding: the same names written twice, such as a `Literal` and the keys of a registry
+  dict, or two lists of the same values. One enum is the single source. The registry is keyed
+  by the enum, and a test fails when the two differ. The values on the wire stay the same.
 
 ## 2. A domain concept is a value type that owns its rules
 
@@ -41,3 +49,23 @@ service. Plan the value type first, then the service.
 
 A change that needs many lines for a small effect explains each block in the plan. A reviewer
 asks which block the requirement needs, and reports a block that no requirement needs.
+
+## 5. Collaborators are injected, and logic is decoupled
+
+- A finding: business logic (a service, a rule, a calculation) that builds its own client,
+  repository, session or settings, or reads one from a global, a singleton or a service
+  locator. Pass it in through a constructor, an argument or the framework's injection point.
+- A finding: a decision or calculation in the same body as the query, the call or the write.
+  Split it into a pure function that takes plain values and a thin shell that does the effect.
+- A finding: a rule locked inside one caller, with its varying parts hard-coded (one case, one
+  format, one list of types), when a second caller exists, is planned, or follows from the
+  name. Move the rule behind a function, an interface or a table of cases that the caller
+  receives. A new case is then a new entry, and the caller does not change.
+- Do not add a DI framework, an interface with one implementation or a factory. A parameter is
+  enough. A composition root, an entry point and a script may build their collaborators.
+
+## How a rule enters this file
+
+When the user corrects the same thing in review or in chat, the agent that heard it adds the
+rule here in the same change, with the finding wording above. A rule that lives only in a chat
+reply is lost for the next review.
