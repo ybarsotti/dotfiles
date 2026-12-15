@@ -81,6 +81,46 @@ test or reason about separately.
 - A type-only import may stay when it disappears at run time and the direction still reads
   correctly.
 
+## 3b. Injection and decoupled logic
+
+Business logic that builds or imports its own collaborators cannot be tested, replaced or
+reasoned about alone. Judge only the code the diff adds or changes. Push the logic toward a
+pure core with the effects passed in.
+
+- **A collaborator created inside the logic.** A function or method that constructs a client,
+  a repository, a session, a service, a queue or a settings object itself, or reaches it
+  through a module-level singleton, a global, a static call or a service locator. The caller or
+  the composition root should pass it in: through the constructor, an argument, or the
+  framework's own injection point (FastAPI `Depends`, Django Ninja or Nest providers, a React
+  prop, context or hook argument). Name the collaborator and where it should enter.
+- **A hidden input.** The clock (`now()`, `Date.now()`), randomness, environment variables,
+  configuration, the current user or the file system read from inside the rule. The rule takes
+  the value as an argument instead, so a test can set it.
+- **Logic and effects in one function.** A calculation, a decision or a validation that sits in
+  the same body as the query, the HTTP call, the write or the publish. Split it: a pure
+  function that takes plain values and returns a result, and a thin shell that does the effect
+  and calls it. Name the pure part that can leave.
+- **A concrete dependency where a port will do.** Logic that imports a vendor SDK, an ORM
+  model or a transport type to do a rule that needs only a small interface or a plain value.
+  Depend on the narrow interface that the logic uses and keep the vendor type at the edge.
+- **A dependency passed down more than it needs.** A whole client, request or settings object
+  handed to code that reads one field. Pass the field.
+- **A test that must patch.** When the diff's own tests need `patch`, `monkeypatch`, `jest.mock`
+  of a module path or a global reset to isolate the logic, the logic is coupled. Say which
+  collaborator would remove the patch if it were injected.
+
+Keep the finding proportionate:
+- The repo's own pattern decides. When neighbouring code uses a module-level client or a
+  container, follow it and report only a rule that becomes untestable. `project-fit` owns the
+  convention.
+- Do not ask for a DI framework, an interface with one implementation, or a factory. A
+  function argument or a constructor parameter is enough.
+- The composition root, a script entry point, a migration, a framework hook and a one-line
+  glue function may create their collaborators.
+- Severity: a business rule that cannot run without a live service or a patched module is
+  MEDIUM, or HIGH when it carries money, permissions or data writes. A single hidden clock or
+  setting is LOW. Record the finding with category `architecture`.
+
 ## 4. Removal the diff left half-done
 
 A deletion is an architectural change, and half a deletion leaves the structure lying.
@@ -177,6 +217,7 @@ Tick every item with `record.sh --check` before you finish.
 - [ ] `contracts` — Public contract changes and their consumers.
 - [ ] `types` — Type precision at contracts.
 - [ ] `cycles` — Dependency cycles the diff creates.
+- [ ] `injection` — Collaborators and hidden inputs created inside logic; effects mixed with decisions; a concrete dependency where a narrow one does; a test that must patch.
 - [ ] `removals` — The orphan chain and the surviving callers of a removed contract.
 - [ ] `concept-home` — One concept, one home.
 - [ ] `sharp-edges` — A new contract whose default or shape invites misuse.
