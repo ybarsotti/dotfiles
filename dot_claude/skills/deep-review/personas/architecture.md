@@ -103,19 +103,18 @@ pure core with the effects passed in.
 - **A concrete dependency where a port will do.** Logic that imports a vendor SDK, an ORM
   model or a transport type to do a rule that needs only a small interface or a plain value.
   Depend on the narrow interface that the logic uses and keep the vendor type at the edge.
-- **Logic locked inside its first consumer.** One unit of a family (a block, a handler, a rule,
-  a step, a command, a provider) that holds its own evaluation, matching, mapping or dispatch
-  loop, and fixes the choices that make it narrow: one operator, one combinator, a closed
-  list of types, one hard-coded format. The next unit of the family would copy the loop. Two
-  signs: a sibling already exists, is planned, or follows from the name (`if` beside `switch`
-  and `filter`; one payment provider beside the next); and the extension point is an edit to
-  the body, not an added entry. The fix is a small shared module that the unit receives:
-  a registry of operators or handlers, each declaring what it accepts; composition (all, any,
-  not; a pipeline; a chain); and a thin unit that carries only its own wiring and passes the
-  data in. Name the module, the registry entries and the second consumer that proves the
-  need. A plan that approved the narrow shape does not excuse it: flag the coupling, say the
-  plan chose it, and mark it MEDIUM. Do not ask for the abstraction when no second consumer
-  exists or is named; `simplicity` owns that.
+- **Logic locked inside one concrete caller.** A function, class or module that holds a rule
+  or a procedure itself (matching, formatting, pricing, validating, routing) and hard-codes
+  the parts that vary: one case, one format, one provider, one list of accepted types. A second
+  caller that needs the same rule would copy it, or would have to edit the body to add a case.
+  Flag it when a second caller exists, is planned, or follows from the name (an `export_csv`
+  next to a future `export_pdf`; one payment provider next to the next). The fix is to move the
+  rule behind a small abstraction that the caller receives: a function or interface passed in,
+  or a table of cases that the caller looks up, so that a new case is a new entry and the caller
+  does not change. Name the rule that should leave, the abstraction it moves behind, and the
+  second caller that proves the need. A plan that approved the narrow shape does not excuse
+  it: flag it, say the plan chose it, and mark it MEDIUM. Do not ask for the abstraction when
+  no second caller exists or is named; `simplicity` owns that.
 - **A dependency passed down more than it needs.** A whole client, request or settings object
   handed to code that reads one field. Pass the field.
 - **A test that must patch.** When the diff's own tests need `patch`, `monkeypatch`, `jest.mock`
@@ -230,7 +229,7 @@ Tick every item with `record.sh --check` before you finish.
 - [ ] `contracts` — Public contract changes and their consumers.
 - [ ] `types` — Type precision at contracts.
 - [ ] `cycles` — Dependency cycles the diff creates.
-- [ ] `injection` — Collaborators and hidden inputs created inside logic; effects mixed with decisions; a concrete dependency where a narrow one does; logic locked inside its first consumer when a sibling needs it; a test that must patch.
+- [ ] `injection` — Collaborators and hidden inputs created inside logic; effects mixed with decisions; a concrete dependency where a narrow one does; logic locked inside one caller when a second caller needs it; a test that must patch.
 - [ ] `removals` — The orphan chain and the surviving callers of a removed contract.
 - [ ] `concept-home` — One concept, one home.
 - [ ] `sharp-edges` — A new contract whose default or shape invites misuse.
