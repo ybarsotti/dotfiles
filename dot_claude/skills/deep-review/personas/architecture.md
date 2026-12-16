@@ -136,6 +136,16 @@ Keep the finding proportionate:
   named are HIGH. A single hidden clock or setting is LOW. Record the finding with category
   `architecture`.
 
+## 3c. Shared code stays agnostic of its consumers
+
+Read the `## Core signals` section of the context when it is present. Each row is a file that
+the diff adds to the core of a package, named for a domain that one consumer owns. Judge each
+row. The user's standards, section 6, state the rule: shared code knows only the contract, and the
+domain lives in the consumer. Report a confirmed row as HIGH. Also check the files the signals
+did not list: a core import of one domain's model, repository or service, and a branch in the
+core on the kind of one extension. A repository note such as "engine logic stays in this
+package" does not allow domain logic in the core.
+
 ## 4. Removal the diff left half-done
 
 A deletion is an architectural change, and half a deletion leaves the structure lying.
@@ -232,6 +242,7 @@ Tick every item with `record.sh --check` before you finish.
 - [ ] `contracts` — Public contract changes and their consumers.
 - [ ] `types` — Type precision at contracts.
 - [ ] `cycles` — Dependency cycles the diff creates.
+- [ ] `core-agnostic` — Domain files, imports and branches in the core of a package; each row of `## Core signals` judged.
 - [ ] `injection` — Collaborators and hidden inputs created inside logic; effects mixed with decisions; a concrete dependency where a narrow one does; logic locked inside one caller when a second caller needs it; a test that must patch.
 - [ ] `removals` — The orphan chain and the surviving callers of a removed contract.
 - [ ] `concept-home` — One concept, one home.

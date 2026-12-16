@@ -64,6 +64,27 @@ asks which block the requirement needs, and reports a block that no requirement 
 - Do not add a DI framework, an interface with one implementation or a factory. A parameter is
   enough. A composition root, an entry point and a script may build their collaborators.
 
+## 6. Shared code stays agnostic of the code that uses it
+
+A core is any code that many others build on: an engine, a runner, a framework layer, a base
+class, a shared module or a platform package. A consumer is a specific feature, plugin, block,
+handler, provider or domain that runs on it. The core knows only the contract between them: the
+ports, the registry and the data types. It never names, imports or branches on one consumer or
+one domain. Dependencies point from the consumer to the core, never the other way.
+- A finding: a file, class or function in the core named for the domain of one consumer
+  (`invoice_readers.py` in an engine package that has a `plugins/billing/` folder). It moves to
+  that consumer, or to the module that owns the domain.
+- A finding: a domain word, a domain method on a shared object, a domain column or a flag for
+  one consumer in core code. The consumer declares what it needs as data on the contract
+  (its collaborators, scopes, typed outputs), and the core handles that data generically.
+- A finding: the core imports a model, a repository or a service of one domain to do a
+  consumer's work. The consumer receives that dependency from the composition root.
+- A finding: an `if` or a `match` in the core on the kind of one consumer.
+- A repository note such as "engine logic stays in this package" says where engine logic
+  lives. It does not allow domain logic in the core.
+- Before you add a file to a core, ask which consumer would not need it if the contract were
+  right. Then change the contract, not the core.
+
 ## How a rule enters this file
 
 When the user corrects the same thing in review or in chat, the agent that heard it adds the

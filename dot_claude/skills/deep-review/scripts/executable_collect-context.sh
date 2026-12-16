@@ -206,6 +206,11 @@ printf '%s\n' "$DIFF_OUTPUT" | "$(dirname "${BASH_SOURCE[0]}")/security-signals.
 python3 -I "$(dirname "${BASH_SOURCE[0]}")/dup-signals.py" "$REPO_ROOT" "$SCOPE" >> "$OUT" 2>/dev/null \
   || log "duplicate signals unavailable"
 
+# A domain file that the diff adds to the core of a package that has extension folders, for
+# architecture.
+python3 -I "$(dirname "${BASH_SOURCE[0]}")/core-signals.py" "$REPO_ROOT" "$SCOPE" >> "$OUT" 2>/dev/null \
+  || log "core signals unavailable"
+
 # Literal None for a value the caller has, and long positional argument lists, for correctness
 # and simplicity.
 python3 -I "$(dirname "${BASH_SOURCE[0]}")/call-signals.py" "$REPO_ROOT" "$SCOPE" >> "$OUT" 2>/dev/null \
