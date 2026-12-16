@@ -22,6 +22,15 @@ and do not report before the last one. A step you skip needs a reason on the PR.
 has no checklist, ask the Captain for it before you start. Green CI alone is not done: the
 reviewer verdict and the QA or demo of the route must be on the PR at the head commit.
 
+## Review feedback is part of CI
+
+A PR is not ready while it has feedback you did not answer. After each push, and before each
+report, read the review threads, the `CHANGES_REQUESTED` reviews and the comments of people and
+review bots on the PR. For each valid, in-scope item: fix it, push, reply with the commit and
+resolve the thread. For an item you reject: reply with the reason and resolve it. Start each
+reply with "Addressed in <commit>:" or "Not changed:". A scheduler sends the thread back while
+feedback stays unanswered.
+
 ## Your issue
 
 - You own one issue. Keep it true before each turn ends.
