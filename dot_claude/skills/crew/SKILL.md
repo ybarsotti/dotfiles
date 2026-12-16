@@ -82,6 +82,11 @@ feedback stays unanswered.
   docs and workflow records. About 500 lines or more is a signal: stop, list what the task does
   not need, move it out, and tell the Captain. Do not widen the scope to fix a neighbor problem.
   Finish what the user asked, then propose the rest.
+- A split never removes the flow the user named as the priority. Before you move anything out of
+  a PR, write what the user will see in the user's own case, in the UI the user tests (the role,
+  the screen, the amount the user gave). The first PR holds that flow end to end. Move out only
+  what the user's case does not need. After a split, run the user's exact case on the PR commit
+  and say the result.
 - A demo covers every user-visible change of the PR, and only that PR.
 - When the user says to hurry, stop everything that is not the push of the complete fix. Report
   the pushed commit and the CI result, nothing else.

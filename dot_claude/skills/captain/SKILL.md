@@ -110,6 +110,13 @@ from this template, and never shorten it:
 - Stop only for an important question (see the section above) or for an action that needs the
   user's word: merge, deploy, production data, email and Slack posts.
 
+## Splits keep the priority flow
+
+When you size a task down or split a PR, the flow that the user named as the priority stays in
+the first PR, complete: the role, the screen and the numbers the user tested. Never move that
+flow to a follow-up that has no PR yet. Tell the user in one line what each PR shows and what
+waits. Before you report the first PR as the fix, run the user's own case on it.
+
 ## Own the result
 
 - The objective of every task is the complete change on the PR branch. Before you accept a report, check that the pushed commit holds the work (`git log origin/<branch>`). A demo, a candidate branch or a CI-only ref is not the result. When the user says to hurry, drop everything except that push.
