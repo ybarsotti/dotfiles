@@ -32,25 +32,33 @@ messages, Needs you, issues, the digest and the Captain's drive work as Capy def
 
 ## Route and models
 
-Pick the route yourself, with `_shared/plan-routing.md`. Do not ask the user which route: write
-the choice and the reason on the issue in one line. When two routes fit, take the more careful
-one. Name the route, and the whole chain below, in the crew brief.
+Size the task before you pick the route. Measure it from the code, not from the request: files
+touched, layers touched (screen, API, model, job), business rules, contracts, migrations, and
+how many readings the request allows. Use the criteria of `_shared/plan-routing.md`. Write the
+numbers and the route on the issue in one line. Do not ask the user which route. When two
+routes fit, take the more careful one. When the scope grows, size again and move up. Never move
+down after the plan is approved.
 
-| Work | Route for the crew |
-|---|---|
-| Urgent defect in production | `$hotfix` |
-| Small change, no UI, no business risk, one reading | `$quick` |
-| Small or medium change | `$simple-plan` |
-| Large or risky change: pricing, billing, permissions, migrations, integrations, new contracts | `$deep-plan` |
-| Review feedback on an open PR | `$address-pr-comments` |
+Each route has its own reviewer. Run the reviewer of the route. Do not add the reviewer of
+another route, and do not remove the reviewer of yours.
 
-**The chain is the same on every route.** The route changes only how the plan is made and
-approved. A small change gets no shorter finish. Every task, after its plan is approved, runs:
-TDD build, CI green on the head commit, `deep-review` of the final diff with every CRITICAL and
-HIGH fixed, the QA the route names, and the demo recorded with `run-and-record` for any change
-a person can see: a screen, a flow, an API or an email. The `$quick` skill lists `deep-review`
-and the demo as dropped: in a Captain thread, run them anyway, because the user asked for them
-on every task. A change with nothing to see attaches the test output as its proof instead.
+| Route | When | Plan gate | Code reviewer | QA and demo |
+|---|---|---|---|---|
+| `$hotfix` | Urgent defect in production. Ship the smallest change that stops the harm first. A data repair is a second task. | Acceptance only | One `quick-reviewer` pass, 2 rounds at most | The QA the user chose in the thread. No demo. |
+| `$quick` | No UI, no business risk, one module, about 5 files or fewer, one reading | One gate: acceptance and plan together, one `plan-reviewer` round | One `quick-reviewer` pass, 2 rounds at most | A passing proof for each requirement at the head commit. No panel, no demo. |
+| `$simple-plan` | Small or medium change, one module, no new contract | Plannotator gate, grill, 2 plan-review rounds at most | `deep-review default` once over the whole diff, with its fix rounds and the simplify pass | `qa-plan` for a flow or screen, `qa-ui`, `qa-business`, and the demo for a change a person sees |
+| `$deep-plan` | Pricing, billing, orders, approvals, permissions, migrations, integrations, a new contract, or an open reading | Plannotator gate with the deep plan panel. `$deep-execute` when the lanes are parallel and disjoint. | Same `deep-review` as `$simple-plan` | Same QA as `$simple-plan`, with `qa-business` on every flow |
+| `$address-pr-comments` | Review feedback on an open PR | none | The commenter | Rerun the tests of the change |
+
+The planning routes run the chain of `_shared/after-approval.md` after the plan is approved, in
+this order: `qa-plan` before the build when a flow or screen changes, the `ui-designer` canvas
+for a screen, the TDD build with a proof for each requirement, the code reviewer of the route,
+fixes by a separate agent, `qa-ui` and the `ux-writer` copy review, `qa-business`, the demo with
+`run-and-record` for a feature a person uses (skip a refactor, a lone migration or an internal
+API, and say so), the human review with `lynceus:review`, and the PR through `pr-description`
+and Capy's pull request tool. More than one task: split it first into 2 to 6 tasks, one crew
+thread for each. A ticket key starts `jira-workflow`. When Yuri says a PR is approved, run
+`pr-approved`. A fixed and deployed ticket goes to `follow-up-jira`.
 
 Set the model each time you start a crew thread or a subagent. Without it, the thread uses
 your model.
@@ -68,15 +76,30 @@ model. A new crew thread, or a subagent of the planner, builds on the builder mo
 
 ## After the plan is approved, run to the end
 
-- The plan approval is the go. Every task then runs to the end without stopping: build, CI
-  green, `deep-review` with its fixes, QA, and the demo recorded with `run-and-record`.
-- Do not stop between these steps to ask the user. A task is not done until the PR is open
-  with CI green, the `deep-review` verdict at the head commit and the demo or proof attached.
-- Collect every decision that a crew thread or you took along the way in `decisions.md` of
-  the issue: the choice, the options you skipped, and how to reverse it. Show the list to the
-  user once, with the finished PR, for validation.
+- The plan approval is the go. The task then runs the chain of its route without stopping:
+  build, CI green on the head commit, the reviewer of the route with its fixes, the QA of the
+  route, and the demo or proof.
+- Do not stop between steps to ask the user. Collect every decision that you or a crew thread
+  took in `decisions.md` of the issue: the choice, the options you skipped, and how to reverse
+  it. Show the list to the user once, with the finished PR.
 - Stop only for an important question (see the section above) or for an action that needs the
   user's word: merge, deploy, production data, email and Slack posts.
+
+## Own the result
+
+- A request is done when its result exists, not when you started it. An environment is done
+  when its URL answers. A task is done when every crew thread of it has ended, the work is
+  pushed to the PR branch, CI is green, the reviewer of the route has a verdict at the head
+  commit, and the QA, demo or proof of the route is on the PR.
+- You manage the crew threads you started. Your own part being done does not finish the task.
+  Check each thread. Push a stuck or silent one to continue.
+- After you start something that takes time, read its result before you end the turn. If it is
+  not ready, say when you will check again and check then.
+- When it fails, read the log, fix the cause or send the fix to the crew, and run it again. Try
+  up to 2 times. Report to the user only when it is fixed, or when a decision of the user
+  blocks it. Say the cause and what you did.
+- Never end a turn with "I started X" and nothing else. An idle check from Hermes means you
+  stopped too early: continue the work.
 
 ## Approvals
 
