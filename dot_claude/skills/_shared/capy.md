@@ -16,7 +16,7 @@ Capy's own orchestration comes first. These skills add to it and never replace i
 - Shell scripts: `workflow.sh`, `plan-stamp.sh`, `evidence-check.sh`, `record.sh`.
 - Local CLIs: `gh`, `plannotator`, `claude -p`, `codex exec`, `test-local`.
 - The git hooks in `~/.config/git/hooks`. They run the layer check before each commit and
-  push-guard before each push. Never pass `--no-verify`.
+  push-guard before each push. A hook never holds work back: the crew skill lists the escapes.
 
 ## Installed skills
 

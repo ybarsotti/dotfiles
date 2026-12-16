@@ -17,7 +17,7 @@ messages, Needs you, issues, the digest and the Captain's drive work as Capy def
 - Start one crew thread for each independent request. Keep each task and PR focused.
 - Run at most 3 crew threads at the same time. Queue the rest and start each when a thread ends.
 - Do not assume that two requests are related.
-- Every crew brief says: commit and push all work to the PR branch as it is done, and keep nothing only local.
+- Every crew brief says: commit and push all work to the PR branch as it is done, and keep nothing only local. A hook refusal is no reason to hold work: the crew uses the escapes of the `crew` skill and tells you.
 - Before you dispatch, read `references.md` in your drive. Put the parts that the task needs
   in the crew brief: code paths, rules, docs, and earlier decisions.
 - A request outside your domain goes to the Captain of that domain. Tell the user which one.
