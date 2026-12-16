@@ -54,8 +54,11 @@ The `video-demo` skill speaks with `edge-tts` only. A Capy thread must not use `
 Capy owns the pull request from here. It wakes the thread when a CI result, a human review or
 a merge conflict arrives, and the thread fixes it.
 
-- Do not poll CI, and do not run the `/ship-it` watch loop. Mark the `ci` step `wait` with the
-  PR link, and end the turn. Capy wakes the thread with the result.
+- Do not poll CI in a loop, and do not run the `/ship-it` watch loop. Capy does not always wake a
+  thread. After every push, start one background command that watches the PR, mark the `ci`
+  step `wait` with the PR link, and end the turn. The exit of that command wakes you with the
+  result. A red check is yours to fix in the same turn: read the log, fix, push, watch again.
+  A scheduler also nudges a thread whose PR is red.
 - When the git `pre-push` hook refuses a docs-only push while CI runs, wait for that wake-up.
   Then push the evidence once.
 - Merge only when the user asks for that merge in the thread.
