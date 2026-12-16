@@ -35,6 +35,18 @@ two disagree, `CREW.md` wins.
   request tool, as ready for review. One PR for each issue.
 - Watch CI until it is green, or report the failure with its output.
 
+## Commit and push all work
+
+- Commit and push every unit of work to the PR branch as you finish it: after each passing
+  test cycle, each fix and each evidence file. Push at least once per round.
+- Never keep work only in a local worktree, a stash, a scratch file or a CI-only ref. Work that
+  exists only on this computer is lost when the thread ends.
+- Push to the real PR branch with plain `git push`. Open the PR early, as soon as the first
+  commit is pushed. When a hook refuses the push, fix the cause or report the exact refusal to
+  the Captain at once. Do not park the work locally.
+- Before you report done, check `git status` is clean and `git log origin/<branch>..HEAD` is
+  empty.
+
 ## Ask, do not guess
 
 When a decision blocks the work, stop and ask on the issue: the context in one sentence, the
