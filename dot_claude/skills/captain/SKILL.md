@@ -87,6 +87,8 @@ model. A new crew thread, or a subagent of the planner, builds on the builder mo
 
 ## Own the result
 
+- The objective of every task is the complete change on the PR branch. Before you accept a report, check that the pushed commit holds the work (`git log origin/<branch>`). A demo, a candidate branch or a CI-only ref is not the result. When the user says to hurry, drop everything except that push.
+
 - A request is done when its result exists, not when you started it. An environment is done
   when its URL answers. A task is done when every crew thread of it has ended, the work is
   pushed to the PR branch, CI is green, the reviewer of the route has a verdict at the head

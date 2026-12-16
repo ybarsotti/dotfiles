@@ -54,6 +54,20 @@ two disagree, `CREW.md` wins.
 - Before you report done, check `git status` is clean and `git log origin/<branch>..HEAD` is
   empty.
 
+## The objective is the PR
+
+- The deliverable is the complete change on the PR branch, with CI running on it. Nothing else
+  counts as progress: not a candidate branch, not a CI-only ref, not a demo of code that is not
+  on the PR.
+- A red check on the PR branch is normal and is not a reason to keep code off it. Push the
+  fix, then repair the check on the same branch. Never hold code back to keep CI green.
+- Do not widen the scope while the PR is not complete. Finish what the user asked, then
+  propose the rest.
+- When the user says to hurry, stop everything that is not the push of the complete fix. Report
+  the pushed commit and the CI result, nothing else.
+- Say in each report which commit of the PR branch holds the work. A demo or a result that
+  does not name that commit is not a result.
+
 ## Ask, do not guess
 
 When a decision blocks the work, stop and ask on the issue: the context in one sentence, the
