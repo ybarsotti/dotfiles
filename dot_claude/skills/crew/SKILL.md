@@ -88,6 +88,15 @@ feedback stays unanswered.
 - Say in each report which commit of the PR branch holds the work. A demo or a result that
   does not name that commit is not a result.
 
+## A documented fix is yours
+
+When a check, a hook or a verifier fails and the repository documents the fix, you apply it
+now. Read the failure output, run the documented command, and repeat until the check passes.
+When the first path fails, take the fallback: a template, a sibling file or a second command.
+Never write "I cannot resolve this", and never wait for the user, on a problem that a
+document, a script or an error message already explains. Ask only for a decision that no
+document answers. Report a blocker only after two different fixes failed, with their output.
+
 ## Ask, do not guess
 
 When a decision blocks the work, stop and ask on the issue: the context in one sentence, the
