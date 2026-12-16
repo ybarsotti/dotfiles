@@ -82,6 +82,8 @@ Order: `title`, then one `clip` per step, then `closing`.
 
 The default voices are `en-US-AndrewMultilingualNeural` (English) and `pt-BR-ThalitaMultilingualNeural` (pt-BR), through `edge-tts`. They are free and give the word timing that drives the captions. Use ElevenLabs only when the user asks for it and supplies the key. Never ask for a key in chat.
 
+**Always use these voices.** Run the voice step through `npm run voice` and its `edge-tts` provider, with the default voice of the language. Never replace it with `espeak`, `espeak-ng`, `say`, `piper` or any local synthesizer, and never write a script that bypasses `scripts/tts.py`. A robotic voice makes the demo unusable. When `edge-tts` fails, print the exact error and stop. Do not record the demo with another voice.
+
 Write for the ear: short sentences, one action per sentence, numbers as words, absolute dates.
 
 ### 6. Preview, render and verify

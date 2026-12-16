@@ -45,6 +45,10 @@ thread writes, plans or reviews code, it reads `~/.claude/skills/_shared/code-st
 Every subagent and crew brief that touches code says to read it too. A broken standard is HIGH.
 When I correct something twice, add the rule to that file in the same change.
 
+## Demo voice
+
+The `video-demo` skill speaks with `edge-tts` only. A Capy thread must not use `espeak`, `say` or a local voice script, even when the network or a license check looks like a problem. On a voice error, report the exact error and stop.
+
 ## After the pull request opens
 
 Capy owns the pull request from here. It wakes the thread when a CI result, a human review or
