@@ -104,8 +104,6 @@ Open `work/verify/chapters.png`. Check each still: no login screen, no spinner, 
 | `ffmpeg`, `ffprobe` | Encodes clips, mixes audio, verifies | `brew install ffmpeg` |
 | Playwright and Chrome for Testing | Records the clips | Any project's `@playwright/test`, then `npx playwright install chromium` |
 
-Remotion is free for individuals and for companies of up to 3 people. A larger company needs a company license for continued use. Tell the user before this becomes a routine.
-
 ## Deliverables
 
 Give the user the path of each `out/tour-final.mp4` and its length. For chat tools, also make a 720p copy:
