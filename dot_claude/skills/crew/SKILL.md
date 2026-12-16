@@ -22,6 +22,12 @@ and do not report before the last one. A step you skip needs a reason on the PR.
 has no checklist, ask the Captain for it before you start. Green CI alone is not done: the
 reviewer verdict and the QA or demo of the route must be on the PR at the head commit.
 
+## Browser checks run headless
+
+Run every browser check headless, through Playwright headless, `agent-browser` without a window,
+or the QA agent. Never open a visible browser window on the user's screen. Record the video and
+screenshots from the headless run and post them on the PR.
+
 ## Review feedback is part of CI
 
 A PR is not ready while it has feedback you did not answer. After each push, and before each
