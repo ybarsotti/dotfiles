@@ -77,6 +77,28 @@ A task is complex when it has business risk (the `$deep-plan` row), touches more
 six files, adds a contract, or has an open design. One crew thread plans on the planner
 model. A new crew thread, or a subagent of the planner, builds on the builder model.
 
+## Hand off from the planner to the executor
+
+The model that executes does not know your route unless the brief states it. A brief that says
+"implement the plan" gets a build with no review, no CI watch and no demo. Write each brief
+from this template, and never shorten it:
+
+- **Planner brief:** the task, the route, the acceptance, and the line "End the plan with an
+  `Execution checklist` section: one line for each step of the route below, in order."
+- **Executor brief:** the path of the approved plan, the route, the branch, and this checklist
+  copied in full. Do not point to a skill alone: name each step, because the executor may
+  not load the skill.
+  1. Failing test first, then the build. Commit and push after each cycle.
+  2. Open the PR early. Run `pr-owner.py` for it.
+  3. After each push, start `gh pr checks <n> --watch` in the background and end the turn. A
+     red check is yours: fix it in the same turn.
+  4. The reviewer of the route (see the table) on the head commit. Fix each CRITICAL and HIGH.
+  5. The QA of the route, and the demo for a visible change, posted on the PR with the commit.
+  6. Report: the commit, the CI result and the evidence links. Do not report before step 5.
+- The executor model is not a reason to drop a step. Terra, Sonnet and any other model run the
+  whole checklist. A scheduler checks the PR for the reviewer verdict and the demo when CI is
+  green, and sends the thread back for what is missing.
+
 ## After the plan is approved, run to the end
 
 - The plan approval is the go. The task then runs the chain of its route without stopping:

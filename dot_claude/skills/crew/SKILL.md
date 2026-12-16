@@ -15,6 +15,13 @@ two disagree, `CREW.md` wins.
 3. Run the skill that the Captain named (`$quick`, `$simple-plan`, `$deep-plan`). Run every
    step of it. Skip a step only when the user's words name that step.
 
+## The checklist is the task
+
+The Captain brief ends with a checklist of the steps of your route. Run every line, in order,
+and do not report before the last one. A step you skip needs a reason on the PR. When the brief
+has no checklist, ask the Captain for it before you start. Green CI alone is not done: the
+reviewer verdict and the QA or demo of the route must be on the PR at the head commit.
+
 ## Your issue
 
 - You own one issue. Keep it true before each turn ends.
