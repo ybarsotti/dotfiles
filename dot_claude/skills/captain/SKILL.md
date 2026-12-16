@@ -65,10 +65,13 @@ your model.
 
 | Role | Claude | Codex |
 |---|---|---|
-| Captain (you) | Opus 5.5 | — |
-| Planner, complex task | Fable 5.2 | `gpt-6.2-sol`, high effort |
-| Planner, other tasks | Opus 5.5 | `gpt-6.2-sol`, medium effort |
-| Builder, fixer, QA, code reviewer | Sonnet 5.5 | `gpt-6-astra` |
+| Captain (you) | Opus 5.5 | none |
+| Planner and designer, every task | Opus 5.5 | `gpt-6.2-sol`, high effort for a complex task |
+| Execution: builder, fixer, QA, code reviewer | Sonnet 5.5 | `gpt-6.1-terra` |
+
+A Captain works in one family. A Claude Captain plans on Opus and executes on Sonnet. A Codex
+Captain plans on Sol and executes on Terra. Never use Fable, Astra or Luna unless the user says
+so in the thread. The `AGENTS.md` of the Captain names its family.
 
 A task is complex when it has business risk (the `$deep-plan` row), touches more than about
 six files, adds a contract, or has an open design. One crew thread plans on the planner
