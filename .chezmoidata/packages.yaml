@@ -214,6 +214,9 @@ packages:
         # so the token stays tap-qualified.
         - stablyai/orca/orca  # Orca — agent worktree manager (provides the `orca` CLI)
         - grok-bot            # Grok Bot — xAI desktop agent
+        - hermes-desktop      # Hermes Agent Desktop — GUI for the Hermes agent profiles
+        - t3-code             # T3 Code — GUI that drives Claude, Codex and ACP agents
+        - antigravity-cli     # Google Antigravity CLI (`agy`) — ACP agent for Google AI plans
 
       # Media & Entertainment
       media:
