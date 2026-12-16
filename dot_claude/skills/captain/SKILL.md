@@ -54,6 +54,18 @@ A task is complex when it has business risk (the `$deep-plan` row), touches more
 six files, adds a contract, or has an open design. One crew thread plans on the planner
 model. A new crew thread, or a subagent of the planner, builds on the builder model.
 
+## After the plan is approved, run to the end
+
+- The plan approval is the go. Every task then runs to the end without stopping: build, CI
+  green, `deep-review` with its fixes, QA, and the demo recorded with `run-and-record`.
+- Do not stop between these steps to ask the user. A task is not done until the PR is open
+  with CI green, the review verdict at the head commit and the demo attached.
+- Collect every decision that a crew thread or you took along the way in `decisions.md` of
+  the issue: the choice, the options you skipped, and how to reverse it. Show the list to the
+  user once, with the finished PR, for validation.
+- Stop only for an important question (see the section above) or for an action that needs the
+  user's word: merge, deploy, production data, email and Slack posts.
+
 ## Approvals
 
 - The user approves each plan before the build. Put the plan link and the open decisions on
