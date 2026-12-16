@@ -61,8 +61,12 @@ two disagree, `CREW.md` wins.
   on the PR.
 - A red check on the PR branch is normal and is not a reason to keep code off it. Push the
   fix, then repair the check on the same branch. Never hold code back to keep CI green.
-- Do not widen the scope while the PR is not complete. Finish what the user asked, then
-  propose the rest.
+- The PR holds only what the task asked. Anything else goes to its own issue and PR. Before the
+  first push and before each report, count the application lines of the diff, without tests,
+  docs and workflow records. About 500 lines or more is a signal: stop, list what the task does
+  not need, move it out, and tell the Captain. Do not widen the scope to fix a neighbor problem.
+  Finish what the user asked, then propose the rest.
+- A demo covers every user-visible change of the PR, and only that PR.
 - When the user says to hurry, stop everything that is not the push of the complete fix. Report
   the pushed commit and the CI result, nothing else.
 - Say in each report which commit of the PR branch holds the work. A demo or a result that
