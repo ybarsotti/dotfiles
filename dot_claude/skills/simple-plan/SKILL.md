@@ -168,6 +168,10 @@ each task lists the "Then Make it Right" gates on its files: `crapper` and `drye
 
 ### UI/UX consultation, when the change touches an interface
 
+First run the screen lookup in `~/.claude/skills/_shared/screen-lookup.md`. It decides, for each
+screen, whether it exists or is new, and asks the user when that is ambiguous. No `ui-designer`
+agent starts before the lookup ends.
+
 Before drafting, when the task adds or changes a user-facing screen, component, page or
 layout, read `~/.claude/skills/simple-plan/references/ui-consultation.md` and follow it. It reads
 `~/.claude/skills/_shared/ui-quality.md`, runs `ui-ux-pro-max`, dispatches one UI/UX agent and

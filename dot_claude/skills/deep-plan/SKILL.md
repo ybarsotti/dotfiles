@@ -141,8 +141,9 @@ plan format on every run, then record it with `superpowers-invoke.sh "$RUN_DIR" 
 
 1. Read `~/.claude/skills/_shared/plan-format.md`.
 2. Record the receipt.
-3. Start the `ui-designer` agent as an Orca worker with `--keep-open` when the change touches an
-   interface. Answer its copy request with the `ux-writer` agent in `write` mode. When it hands
+3. Run the screen lookup in `~/.claude/skills/_shared/screen-lookup.md`. When it is ambiguous,
+   ask the user and wait. Then start the `ui-designer` agent as an Orca worker with
+   `--keep-open` when the change touches an interface, with the `Screens:` table in its brief. Answer its copy request with the `ux-writer` agent in `write` mode. When it hands
    over, run the `ux-writer` in `review` mode on the final `copy.tsv`, and send the table back. Before the plan gate, show the user the canvas link and the artboard images, and wait. Mark
    the `screens` step done with `user approved: <their words>`. A plan approval does not
    approve the screens, and no screen is built before this step.

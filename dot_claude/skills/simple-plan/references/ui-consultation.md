@@ -2,6 +2,10 @@
 
 This file belongs to `simple-plan`. `SKILL.md` names the step that needs it.
 
+Run the screen lookup first (`~/.claude/skills/_shared/screen-lookup.md`). It sets, for each
+screen, `exists` or `new`, and asks the user when the answer is ambiguous. The `ui-designer`
+agent in step 3 starts only after it.
+
 Before drafting, when the task adds or changes a user-facing screen, component, page or
 layout, consult the design intelligence and dispatch one UI/UX agent:
 
