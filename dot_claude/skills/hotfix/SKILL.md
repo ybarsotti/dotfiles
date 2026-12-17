@@ -90,6 +90,11 @@ $W done "$RUN_DIR/chain.md" red "$RUN_DIR/red.log"
 The `red` step refuses a test that passes, a run with no test, and a test that fails to load.
 The test must fail on the wrong behavior. Do not write fix code before this step is done.
 
+**A visual or flow bug also gets a "before" recording.** Check out the commit that still has the
+bug. Run the real flow headless, with `agent-browser` and no visible window. Record a video and a
+screenshot of the wrong screen as `$RUN_DIR/qa/before.webm` and `before.png`. When the bug does not
+reproduce, write the steps you tried in `decisions.md` and do not fix it blind.
+
 ## 5. Fix
 
 Change the code at the root cause, with the least code. Run the red test again: it passes.
@@ -114,6 +119,10 @@ One `quick-reviewer` pass, as `/quick` step 4 describes
 - **qa-business**: send HEAD to the environment worker. It runs the scenarios of the
   acceptance only, with a budget of 30 minutes, and writes a report with `GO` or `NO-GO` at
   HEAD. A failure goes back to step 5 with a new red test. Mark `qa` done with the report.
+
+For a visual or flow bug, record "after" on the fixed commit with the same steps, viewport and
+data: `$RUN_DIR/qa/after.webm` and `after.png`. This recording is required even when the user chose
+no other QA. Post the "before" and "after" recordings in the PR, each with its commit sha.
 
 ## 8. Proof and PR
 

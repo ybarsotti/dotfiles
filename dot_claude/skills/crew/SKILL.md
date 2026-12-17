@@ -28,6 +28,14 @@ Run every browser check headless, through Playwright headless, `agent-browser` w
 or the QA agent. Never open a visible browser window on the user's screen. Record the video and
 screenshots from the headless run and post them on the PR.
 
+## A bug is reproduced before the fix
+
+Write the test that fails on the wrong behavior and read it red in CI before any fix code. A
+visual or flow bug also gets a headless "before" recording (video and screenshot) of the broken
+commit, and an "after" recording of the fixed commit with the same steps and data. Post both on
+the PR with their commit shas. A bugfix PR without them is not finished. When the bug does not
+reproduce, say which steps you tried and do not fix it blind.
+
 ## Review feedback is part of CI
 
 A PR is not ready while it has feedback you did not answer. After each push, and before each
