@@ -43,7 +43,10 @@ else:
     files = [ti["file_path"]] if isinstance(ti, dict) and ti.get("file_path") else \
         re.findall(r"\*\*\* (?:Update|Add) File: (\S+)", json.dumps(ti).replace("\\n", "\n"))
 files = [os.path.relpath(os.path.join(cwd, f), root) for f in files]
-files = [f for f in files if any(re.search(r["path"], f) for r in rules) and not any(s in f for s in skip)]
+skipped = lambda f: any(s in f for s in skip)
+# A rule with "tests": true also checks the skipped paths (tests, migrations).
+applies = lambda r, f: re.search(r["path"], f) and (r.get("tests") or not skipped(f))
+files = [f for f in files if any(applies(r, f) for r in rules)]
 if not files:
     sys.exit(0)
 
@@ -72,7 +75,7 @@ for f in files:
         if "layer-ok:" in text:
             continue
         for r in rules:
-            if re.search(r["path"], f) and re.search(r["pattern"], text):
+            if applies(r, f) and re.search(r["pattern"], text):
                 errors.append(f"{f}:{n}: {r['fix']}\n    {text.strip()}")
 
 if errors:
