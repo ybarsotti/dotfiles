@@ -100,6 +100,10 @@ disabled rule, a self-exclusion. A shortcut that fakes the work in this change i
 hollow test, a swallowed error, a deferred requirement. A marker outside the task's scope and
 copied boilerplate are LOW.
 
+A suppression comment that the diff adds (`# noqa`, `# type: ignore`, `eslint-disable`,
+`@ts-ignore`, `@ts-expect-error`) is HIGH, never MEDIUM. Lower it only when the comment names the
+rule and states why the real fix is impossible. The fix is to satisfy the check, not to silence it.
+
 Do not lower a severity because the rest of the change is good. A hollow test in a strong
 change is still a hollow test.
 

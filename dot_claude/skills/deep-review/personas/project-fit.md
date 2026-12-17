@@ -80,7 +80,7 @@ These are the ones a diff slips past review most often.
 - **A silenced linter.** `# noqa`, `# type: ignore`, `eslint-disable`, `@ts-expect-error`,
   `pylint: disable`. The diff should not need one. Report every occurrence the diff adds,
   and accept it only when the surrounding comment states which rule it silences and why the
-  real fix is impossible. "It was failing CI" is not a reason.
+  real fix is impossible. "It was failing CI" is not a reason. An unjustified suppression is HIGH, never MEDIUM.
 - **A prefix doing a directory's job.** A run of files sharing a prefix —
   `invoice_export.py`, `invoice_export_mapper.py`, `invoice_export_errors.py` — is a package
   asking to exist. Name the directory those files belong in, and the shorter names they take
