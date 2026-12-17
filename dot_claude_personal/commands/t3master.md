@@ -14,8 +14,9 @@ Input from the user: $ARGUMENTS
 
 1. **Discover.** Read the project `CLAUDE.md` or `AGENTS.md` and follow its workflow, checks and
    commit format. Call `orchestrator_capabilities` once. Pick the crew target: provider instance
-   `antigravity` and the strongest Gemini 4 model in the list (Neon when it appears). If
-   `delegate_task` or that target is missing, stop and tell the user. Do not fall back to a
+   `antigravity` and the model `gemini-4-neon-high`. Use `gemini-4-neon-xhigh` for a hard task.
+   Never pick Hydrogen or Carbon: they are not the crew. If
+   `delegate_task`, that provider or a Neon model is missing, stop and tell the user. Do not fall back to a
    weaker model, and do not write the code yourself.
 2. **Plan with my skills.** If the input is the path of an approved plan, use its steps and do
    not plan again. Otherwise pick the planning skill with the criteria of
