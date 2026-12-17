@@ -61,10 +61,10 @@ feedback stays unanswered.
 - The git hooks check layers before each commit and push rules before each push. Fix the
   cause when it is quick. A hook never stops a push: see "Commit and push all work".
 - Run the code review that the skill names, then fix each CRITICAL and HIGH finding.
-- Open the PR only with `/ship-it` (the `pr-description` skill). Never open it by hand, with
-  `gh pr create` or with Capy's pull request tool: `/ship-it` writes the body (requirements
-  matrix, diagram, verification) and refuses to open before the review and QA ran. One PR for
-  each issue, as ready for review.
+- Open the PR only through `/ship-it`. It writes the body (requirements matrix, diagram,
+  verification) and refuses to open before the review and QA ran. Capy's pull request tool only
+  does the opening, with the exact body that `/ship-it` wrote. Never write the body by hand and
+  never use `gh pr create`. One PR for each issue, as ready for review.
 - Never add `# noqa`, `# type: ignore`, `eslint-disable`, `@ts-ignore` or `@ts-expect-error` to
   make a check pass. Fix the cause. A suppression is allowed only with a comment that names the
   rule and why the real fix is impossible.

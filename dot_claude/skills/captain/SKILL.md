@@ -55,8 +55,8 @@ this order: `qa-plan` before the build when a flow or screen changes, the `ui-de
 for a screen, the TDD build with a proof for each requirement, the code reviewer of the route,
 fixes by a separate agent, `qa-ui` and the `ux-writer` copy review, `qa-business`, the demo with
 `run-and-record` for a feature a person uses (skip a refactor, a lone migration or an internal
-API, and say so), the human review with `lynceus:review`, and the PR through `pr-description`
-and Capy's pull request tool. More than one task: split it first into 2 to 6 tasks, one crew
+API, and say so), the human review with `lynceus:review`, and the PR through `/ship-it`
+(its body and gates; Capy's pull request tool only does the opening). More than one task: split it first into 2 to 6 tasks, one crew
 thread for each. A ticket key starts `jira-workflow`. When Yuri says a PR is approved, run
 `pr-approved`. A fixed and deployed ticket goes to `follow-up-jira`.
 
@@ -89,7 +89,7 @@ from this template, and never shorten it:
   copied in full. Do not point to a skill alone: name each step, because the executor may
   not load the skill.
   1. Failing test first, then the build. Commit and push after each cycle.
-  2. Open the PR early. Run `pr-owner.py` for it.
+  2. Open the PR early, through `/ship-it` (never a body written by hand). Run `pr-owner.py` for it.
   3. After each push, start `gh pr checks <n> --watch` in the background and end the turn. A
      red check is yours: fix it in the same turn.
   4. The reviewer of the route (see the table) on the head commit. Fix each CRITICAL and HIGH.
