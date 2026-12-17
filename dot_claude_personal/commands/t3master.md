@@ -14,10 +14,12 @@ Input from the user: $ARGUMENTS
 
 1. **Discover.** Read the project `CLAUDE.md` or `AGENTS.md` and follow its workflow, checks and
    commit format. Call `orchestrator_capabilities` once. Pick the crew target: provider instance
-   `antigravity` and the model `gemini-4-neon-high`. Use `gemini-4-neon-xhigh` for a hard task.
-   Never pick Hydrogen or Carbon: they are not the crew. If
-   `delegate_task`, that provider or a Neon model is missing, stop and tell the user. Do not fall back to a
-   weaker model, and do not write the code yourself.
+   `antigravity`, model slug `gemini-4-neon`, `options:{"thought_level":"high"}`. Use
+   `"xhigh"` for a hard task. The T3 slug has no level suffix. Never use Hydrogen or Carbon:
+   they are not the crew. Copy this target into every `delegate_task` call, and check the
+   model of each call before you send it. If `delegate_task`, that provider or the Neon model is
+   missing, stop and tell the user. Do not fall back to another model, and do not write the
+   code yourself.
 2. **Plan with my skills.** If the input is the path of an approved plan, use its steps and do
    not plan again. Otherwise pick the planning skill with the criteria of
    `~/.claude/skills/_shared/plan-routing.md`: `Skill(skill="simple-plan")` for a narrow change,
