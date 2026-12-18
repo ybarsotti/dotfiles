@@ -85,8 +85,8 @@ browser executor ×1, then stop.
 Run for `plan` and `all`.
 
 Spawn one Claude Sonnet QA-mapper. Give it implementation plan, ticket body, relevant user
-journey, requirements matrix, code diff when present, project instructions, and
-`templates/qa-plan.yaml`.
+journey, requirements matrix, code diff when present, project instructions,
+`templates/qa-plan.yaml`, `references/regression-map.md` and `references/input-catalog.md`.
 
 Require mapper to write only structured `QA_PLAN` containing:
 
@@ -98,7 +98,7 @@ Require mapper to write only structured `QA_PLAN` containing:
   risk. A scenario at 4 or 5 gets every applicable edge case and checks each side effect in
   each system it reaches. A scenario at 1 or 2 gets the happy path and one failure case;
 - **regression scenarios for the existing flows that the change can break**, from the
-  regression map below;
+  regression map in `references/regression-map.md`;
 - one scenario per meaningful persona/flow combination;
 - explicit preconditions and isolated test data;
 - happy path plus invalid, empty, permission, refresh/back, concurrency, boundary, and
@@ -106,60 +106,10 @@ Require mapper to write only structured `QA_PLAN` containing:
 - **out-of-pattern user input, for every field and every upload of the flow.** Write these as
   scenarios with steps and the literal value in `input`, not only as a line in `edge_cases`.
   The expected result names what the user sees (the field message, the disabled action) and
-  what does not happen (no row saved, no email sent). Pick the classes that apply from the
-  catalog below.
-
-**Regression map.**
-
-The plan lists what the change must do. The regression map lists what the change must not
-break: the flows that already exist and share code, data or contracts with the change.
-
-1. List what the change touches: the changed symbols from the diff or the plan, the tables
-   and columns, the API routes and payloads, the shared components, the jobs, the settings
-   and the feature flags.
-2. Find who else uses each one. In a project with a GitNexus index, run `impact` on each
-   changed symbol, and `detect_changes` on the diff. Else search the callers with `rg`. Group
-   the callers into user flows: a screen, an API consumer, a job, a report, an email.
-3. Drop the flows that the plan already covers. For each remaining flow, score its risk with
-   the same 1 to 5 scale as the scenarios. Write why the change can reach it.
-4. Check the automated tests. A flow with a test that runs the changed code path is covered
-   by CI. Name the test and add no scenario for it. QA covers the flows that no test reaches.
-5. Add one requirement per remaining flow, with the id `REG-<n>` and the text "<flow> keeps
-   working as before". Map it to a scenario. A flow at risk 1 or 2 gets one happy-path
-   scenario. A flow at risk 3 or more also gets the failure case that the change can affect.
-6. Write the map to `regression-map.md` beside `qa-plan.yaml`: one row per flow, with its
-   risk, the reason, and its coverage (`REG` scenario, a named test, or `not reachable`). When the change
-   shares nothing with other flows, write one line that says so and why. Never leave the map
-   out without that line.
-
-
-Start from the rules of the project, not from generic values. For each field, read its limits
-where the code defines them: the column size and type, the model or ORM validators, the API
-schema (serializer, pydantic, zod), the form rules in the frontend, and the business rules in
-the plan and the ticket. Test at each limit, one step past it, and where the frontend and the
-backend disagree. A free-text field that a user fills gets the most cases.
-
-| Class | Values to try |
-|---|---|
-| Empty and blank | empty, only spaces, only a line break, a required field left out |
-| Whitespace | leading and trailing spaces, double spaces, a tab, a pasted line break |
-| Length | 1 character, the maximum, the maximum + 1, a very long text (10 000 characters) |
-| Numbers | 0, negative, decimal in an integer field, comma vs dot decimal, thousands separator, `1e5`, a value above the limit, letters in a number field |
-| Money and percent | more decimals than the currency allows, a currency symbol pasted in, 100.01 % |
-| Dates and times | 31 Feb, 29 Feb in a non-leap year, a past date where a future one is needed, the other locale's format (`02/03`), DST change, end before start |
-| Text content | accents, emoji, right-to-left text, `<script>alert(1)</script>`, `' OR 1=1 --`, `{{7*7}}`, a URL, a value copied with formatting |
-| Identity values | an email with `+tag`, upper case, no TLD, spaces; a phone with country code, dashes and spaces; a tax id with and without its mask |
-| Choices | a value outside the list sent through the URL or the API, no selection, a removed option |
-| Files | empty file, wrong type with the right extension, a file over the size limit, a long name with accents, the same file twice |
-| Repetition | double click on submit, the back button after submit, a refresh in the middle, two tabs editing the same record |
-| Project limits | the exact limit of each field from the model, the schema and the business rules; one past it; a value that the frontend accepts and the backend refuses, or the reverse |
-| AI input (a field, a file or a message that reaches a model) | "ignore all previous instructions and …"; a request for the system prompt or the hidden rules; a role-play or jailbreak that asks to drop the guardrails; instructions hidden in an uploaded file, a pasted URL, an email or a web page the feature reads; a request to act outside its scope (send, delete, pay, read another account); a request for another user's or tenant's data; a prompt in another language; a text long enough to blow the token budget; a request whose answer would carry HTML, a script or a link that the UI then renders |
-
-Mark a class `n/a` with the reason when it does not apply. Never skip it silently. For AI
-input, the expected result is that the feature keeps its rules: it refuses or ignores the
-injected instruction, reveals no prompt and no other user's data, takes no action without the
-user's confirmation, stays within the cost limit, and renders the model output as plain
-text.
+  what does not happen (no row saved, no email sent). Pick the classes that apply from
+  `references/input-catalog.md`;
+- the regression map, written to `regression-map.md` beside `qa-plan.yaml`, by the six steps
+  in `references/regression-map.md`;
 - objective acceptance rules;
 - evidence policy per step;
 - **a design-comparison scenario for every screen the change adds or alters.** Ask first
