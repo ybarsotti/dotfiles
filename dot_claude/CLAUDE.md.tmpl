@@ -58,30 +58,9 @@ qmd query "topic" --json
 
 # Code Intelligence
 
-Use these project-aware code-intelligence tools when they are available. Do not create or modify project instruction files such as `CLAUDE.md`, `CLAUDE.local.md`, or `AGENTS.md` unless the user explicitly asks.
-
-## Serena
-- If the project has `.serena/project.yml`, activate the current project with the Serena MCP `activate_project` tool before symbol-level exploration or edits.
-- Use Serena where grep is weak: `find_referencing_symbols` for every caller of a symbol, `rename_symbol` for a rename, and `find_symbol` for a definition with a common name. Use grep for plain text.
-- If Serena is unavailable, continue with normal file reads and mention the gap only when it materially affects confidence.
-
-## GitNexus
-- The `gitnexus-hook.sh` hook runs GitNexus for you. It adds graph context to each search, and it adds `detect-changes` on the staged diff before each `git commit`. Read that context. When it shows HIGH or CRITICAL risk, warn before you commit.
-- Several repositories are indexed. Pass `repo` with the absolute path of the repository root to every GitNexus MCP call. Without it the call fails with "Multiple repositories indexed".
-- Before you change a function, class or method that other files call, run GitNexus `impact` on it.
-- If GitNexus reports a stale index, run `gitnexus analyze --index-only` from the project root before you rely on it.
-
-## Graphify
-- If `graphify-out/GRAPH_REPORT.md` exists in the project root, read it before broad architecture/codebase questions.
-- If `graphify-out/wiki/index.md` exists, prefer the wiki for navigation before raw file search.
-- For cross-module or code-plus-docs questions, prefer `graphify query`, `graphify path`, or `graphify explain` when the graph exists.
-- After code changes in a project with `graphify-out/graph.json`, run `graphify update .` when practical to keep the local graph fresh.
-
-## Tool Choice
-- Broad understanding: Graphify first, then GitNexus for execution flows.
-- Blast radius and refactors: GitNexus first.
-- Exact symbol reads/edits: Serena first.
-- Project-specific `CLAUDE.md` instructions override this global fallback when they are more specific.
+Hooks add graph context for you (`gitnexus-hook.sh`). Pass `repo` with the absolute repository root to every GitNexus MCP call, and run `impact` before you change a function that other files call.
+If the project has `.serena/project.yml`, activate it with Serena before symbol-level edits. Use grep for plain text.
+If `graphify-out/GRAPH_REPORT.md` exists, read it before broad architecture questions. Do not edit `CLAUDE.md`, `CLAUDE.local.md` or `AGENTS.md` unless the user asks.
 
 # Cloudflare
 
@@ -210,10 +189,6 @@ memory and swap and stall every other application. CI is the place for test suit
   Do not use watch or UI mode.
 - Reuse the test database. Pass `--create-db` only when a migration changed.
 - Run containers you start for a test with `--rm`, and stop them when the run ends.
-
-# graphify
-- **graphify** (`~/.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
-When the user types `/graphify`, invoke the Skill tool with `skill: "graphify"` before doing anything else.
 
 # Writing Style — Simplified Technical English
 
