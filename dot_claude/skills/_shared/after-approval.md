@@ -307,7 +307,7 @@ the fixes>..HEAD` once on the fixes only. Do not review the whole change again.
    the step 2 review and the QA results as evidence. It chains to `workflow-finish`.
 2. Freeze the commit SHA. Every result in the report names this SHA.
 3. **Prove each requirement.** Write the lines of the `qa` and `review` proofs to
-   `$RUN_DIR/evidence.tsv` as `pr-description/references/proofs.md` describes. Then run
+   `$RUN_DIR/evidence.tsv` as `ship-it/references/proofs.md` describes. Then run
    `workflow.sh done <file> proof "$RUN_DIR/evidence.tsv"`. It runs
    `~/.claude/skills/_shared/evidence-check.sh`, which runs each `test` and `command` proof
    itself at HEAD and writes its result. It refuses the step while an id has no line,
@@ -332,7 +332,7 @@ the fixes>..HEAD` once on the fixes only. Do not review the whole change again.
    nao vou aprovar, tu aprova"). Then write `Lynceus skipped: "<their words>"` in
    `$RUN_DIR/decisions.md`. In delegate mode the review moves after the PR (`_shared/delegate.md`).
 7. Run `/ship-it`, with its watch. It attaches the screenshots and the demo with `gh --attach`,
-   opens the PR, and watches it as Phase 5 of `~/.claude/skills/pr-description/SKILL.md`
+   opens the PR, and watches it as Phase 5 of `~/.claude/skills/ship-it/SKILL.md`
    describes: review comments go to `address-pr-comments`, failing checks to systematic
    debugging, until the PR merges or closes. Mark the `pr` step done with the PR URL when the
    PR is open.

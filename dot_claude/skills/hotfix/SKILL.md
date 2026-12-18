@@ -127,7 +127,7 @@ no other QA. Post the "before" and "after" recordings in the PR, each with its c
 ## 8. Proof and PR
 
 1. Run each proof of the Evidence map at HEAD. Write `$RUN_DIR/evidence.tsv` as
-   `~/.claude/skills/pr-description/references/proofs.md` says, then
+   `~/.claude/skills/ship-it/references/proofs.md` says, then
    `$W done "$RUN_DIR/chain.md" proof "$RUN_DIR/evidence.tsv"`.
 2. When the user chose Lynceus, present HEAD with the `lynceus:review` skill and act on the
    feedback. Otherwise write `Lynceus skipped: "<their words>"` in `decisions.md`.

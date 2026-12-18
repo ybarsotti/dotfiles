@@ -41,7 +41,7 @@ Use the code-intelligence MCP servers in `~/.codex/config.toml` when they are av
 - Implementation, fixes, QA and code review run on `gpt-6.1-terra`. `gpt-6.1-sol` is for plans,
   designs and brainstorming. When you start another Codex agent for code, pass
   `-m gpt-6.1-terra`.
-- Open a pull request only with the `pr-description` skill (`/ship-it`). Never run `gh pr create`
+- Open a pull request only with the `ship-it` skill (`/ship-it`). Never run `gh pr create`
   by hand.
 - Push once per round. Commit the code, then the evidence that proves it, then push both
   together. Each push restarts CI, and a push during a CI run cancels that run.

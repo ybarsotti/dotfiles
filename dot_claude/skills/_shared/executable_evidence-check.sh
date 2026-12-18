@@ -29,7 +29,7 @@ die() { printf 'evidence-check.sh: %s\n' "$*" >&2; exit 2; }
 plan="$1" tsv="$2" repo="$PWD"
 [ "${3:-}" = "--repo" ] && repo="${4:-}"
 [ -f "$plan" ] || die "no plan file $plan"
-[ -f "$tsv" ] || die "no evidence file $tsv. Write the qa and review rows, or an empty file (pr-description/references/proofs.md)."
+[ -f "$tsv" ] || die "no evidence file $tsv. Write the qa and review rows, or an empty file (ship-it/references/proofs.md)."
 head_sha="$(git -C "$repo" rev-parse HEAD 2>/dev/null)" || die "$repo is not a git repository"
 short="${head_sha:0:7}"
 test_local="${TEST_LOCAL:-$HOME/.local/bin/test-local}"

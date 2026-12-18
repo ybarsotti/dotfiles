@@ -1,7 +1,7 @@
 # Writer dispatch (Phase 1)
 
 Assemble the writer input into `$RUN_DIR/writer-input.md`:
-1. The persona prompt: `~/.claude/skills/pr-description/personas/pr-writer.md`
+1. The persona prompt: `~/.claude/skills/ship-it/personas/pr-writer.md`
 2. `---`
 3. Context: detected ticket, `git diff --stat main...HEAD` **for the writer's private
    understanding only** (remind it: never echo file names/counts into the body), the

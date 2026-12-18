@@ -36,22 +36,7 @@ W=~/.claude/skills/_shared/workflow.sh
 $W init "$RUN_DIR/chain.md" simple-plan --project "$PWD"
 ```
 
-`$RUN_DIR/chain.md` is the step file of this run. It lists every phase below and every step of
-the build chain. Mark each step when it ends, as section 0 of
-`~/.claude/skills/_shared/after-approval.md` says: `done` with its evidence, `skip` with the
-reason, `wait` or `block` before you end a turn. After each phase, run `$W status` and tell
-the user what is done, what is next and what is left. The Stop hook
-`~/.claude/hooks/workflow-gate.sh` blocks the end of a turn while a step is open. When the
-user says not to build ("only plan", "do not implement", "não implementa"), run
-`$W close "$RUN_DIR/chain.md" "plan only"` after the approval. "Stop at the plan for my
-approval" is not that: it asks for the gate, and the build starts when the gate approves.
-Read the stop cases at the top of `~/.claude/skills/_shared/after-approval.md`.
-
-A new change request in the same session, after `close` or after the PR, is a new run of this
-skill. Reopen the step file (`workflow.sh reopen <file> "<the close reason>"`), or start a new
-run folder, and begin at the first open step. Never write the plan for it outside the skill:
-the plan review and the gate run for each change. A hook refuses a plan file in
-`docs/superpowers/plans/` when the step file of the session is closed.
+`$RUN_DIR/chain.md` is the step file of this run. Follow `~/.claude/skills/_shared/step-file.md`, and read the stop cases at the top of `~/.claude/skills/_shared/after-approval.md`.
 
 `$RUN_DIR` holds `context.md`, the review notes, and the `qa/` bundle. The plan is not stored
 there. The plan lives where `~/.claude/skills/_shared/plan-format.md` saves it:

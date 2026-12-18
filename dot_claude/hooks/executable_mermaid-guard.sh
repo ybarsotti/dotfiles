@@ -13,7 +13,7 @@ case "$cmd" in *MERMAID_GUARD_OK=1*) exit 0 ;; esac
 body="${BASH_REMATCH[2]}"
 body="${body/#\~/$HOME}"
 body="${body//\$HOME/$HOME}"
-# The hook sees shell variables unexpanded. pr-description passes "$RUN_DIR/pr-body.md": use the
+# The hook sees shell variables unexpanded. ship-it passes "$RUN_DIR/pr-body.md": use the
 # newest PR run folder for it.
 # shellcheck disable=SC2016  # the literal text "$RUN_DIR" is what the hook looks for
 if [[ "$body" == *'$RUN_DIR'* || "$body" == *'${RUN_DIR}'* ]]; then

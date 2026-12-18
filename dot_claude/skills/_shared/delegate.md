@@ -38,7 +38,7 @@ Take the recommended option. Record it in `decisions.md` as
 - **Option C:** never. Ultracode needs the user's typed word. Run option B.
 - **A round limit with failures left:** fix what is safe. List the rest in the report and in
   the PR body under `## Open`. Open the PR as a draft when a blocking finding is left.
-- **The watch** (`pr-description/references/watch.md`, steps 4 and 6): take the least-impact
+- **The watch** (`ship-it/references/watch.md`, steps 4 and 6): take the least-impact
   choice and record it. A conflict in logic that another PR changed: stop the watch for that
   PR and list it.
 - **The Lynceus human review** (`after-approval.md`, section 7 step 6): it moves after the

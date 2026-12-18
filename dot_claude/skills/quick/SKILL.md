@@ -128,7 +128,7 @@ the reason, in `$RUN_DIR/decisions.md`. Mark `review` done with
 ## 5. Proof
 
 Run each proof of the Evidence map at HEAD. Write `$RUN_DIR/evidence.tsv` as
-`~/.claude/skills/pr-description/references/proofs.md` says. Then run
+`~/.claude/skills/ship-it/references/proofs.md` says. Then run
 `$W done "$RUN_DIR/chain.md" proof "$RUN_DIR/evidence.tsv"`. The command refuses while a
 requirement has no passing proof at HEAD. Fix the gap. Do not tell the user that the work is
 done before this step passes.

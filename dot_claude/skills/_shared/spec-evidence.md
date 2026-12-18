@@ -2,7 +2,7 @@
 
 A plan is the contract for a change. This file keeps the contract true after the approval, and
 makes the pull request prove each part of it. `deep-plan`, `simple-plan`, `deep-execute` and
-`pr-description` follow it.
+`ship-it` follow it.
 
 ## 1. The plan lives in the repository
 

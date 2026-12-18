@@ -39,36 +39,19 @@ Refuse to proceed when the task is trivially small (typo, single one-line change
 
 Set `RUN_DIR=~/.claude/deep-plan-runs/$(date +%Y%m%d-%H%M%S)-$(echo "$ARGUMENTS" | sha1sum | cut -c1-6)`. Create it with `mkdir -p`. All artifacts (plan drafts, verdicts, final plan) live there.
 
-Create the step file of the run:
-`~/.claude/skills/_shared/workflow.sh init "$RUN_DIR/chain.md" deep-plan --project "$PWD"`.
-It lists every phase and every step of the build chain. Mark each step when it ends, as
-section 0 of `~/.claude/skills/_shared/after-approval.md` says. After each phase, run
-`workflow.sh status` and tell the user what is done, what is next and what is left. The Stop
-hook `~/.claude/hooks/workflow-gate.sh` blocks the end of a turn while a step is open. Write
-the step file path in the `**Step file:**` line of the plan header.
-
-When the user says not to
-build ("only plan", "do not implement", "não implementa"), run
-`workflow.sh close "$RUN_DIR/chain.md" "plan only"` after the approval. "Stop at the plan for
-my approval" is not that: it asks for the gate, and the build starts when the gate approves.
-
-A new change request in the same session, after `close` or after the PR, is a new run of this
-skill. Reopen the step file (`workflow.sh reopen <file> "<the close reason>"`), or start a new
-run folder, and begin at the first open step. Never write the plan for it outside the skill:
-the plan review and the gate run for each change. A hook refuses a plan file in
-`docs/superpowers/plans/` when the step file of the session is closed.
+Create the step file of the run with `workflow.sh init "$RUN_DIR/chain.md" deep-plan --project "$PWD"`, and follow `~/.claude/skills/_shared/step-file.md`.
 
 Verify binaries: `git`, `claude`, `jq`. Verify `codex` unless `no_codex` is true.
 
 If `dry_run` is true: print the list of phases below with the spawned-agent counts and exit. Do not spawn anything.
 
-## Phase 0.1 — No project edits before approval (mandatory)
+## Phase 0.1 — No project edits before approval
 
 Do not use plan mode. Phase 0.2 through Phase 3 touch **no project file**; artifacts go under
 `$RUN_DIR`. If a phase seems to need a project edit, it belongs in the plan. The Phase 3
 Plannotator gate is the only approval.
 
-## Phase 0.2 — Bootstrap code intelligence (mandatory)
+## Phase 0.2 — Bootstrap code intelligence
 
 Run `~/.claude/skills/deep-plan/scripts/bootstrap-codeintel.sh "$RUN_DIR"`. Serena needs no
 activation call. Read `graphify-out/GRAPH_REPORT.md` when it exists. Surface the index status
@@ -97,7 +80,7 @@ When the change meets the lean criteria of `~/.claude/skills/_shared/plan-routin
 ship in one PR, recommend stages (`_shared/stages.md`) in the same question. Say nothing when the
 change is genuinely large with no such slices. Read `references/phase-0-details.md` before you ask.
 
-## Phase 0.45 — Agree on acceptance, before any plan (mandatory)
+## Phase 0.45 — Agree on acceptance, before any plan
 
 Follow `~/.claude/skills/_shared/acceptance.md`. Write `$RUN_DIR/acceptance.md` with the
 requirements, the business rules, one Given/When/Then for each, the edge cases and what is out
@@ -106,7 +89,7 @@ of scope. Show it to the user and wait for the approval. Mark `acceptance` done 
 
 The clarifying questions below then cover only what `acceptance.md` left open.
 
-## Phase 0.5 — Clarifying questions (mandatory)
+## Phase 0.5 — Clarifying questions
 
 Before any grill or draft, surface every ambiguity with `AskUserQuestion` and focused options.
 Record every Q/A pair in `## Clarifying questions` with `### Q:` / `### A:` headers. The
@@ -114,7 +97,7 @@ validator requires at least 1 matched pair. Write exactly `_no ambiguity_` and s
 questions only when the task is genuinely unambiguous. This must be rare. Read
 `references/phase-0-details.md` before you ask.
 
-## Phase 0.7 — Grill-with-docs deep interview (mandatory unless `--skip-grill`)
+## Phase 0.7 — Grill-with-docs deep interview (unless `--skip-grill`)
 
 1. Run `Skill(skill="mattpocock-skills:grilling")`, then
    `Skill(skill="mattpocock-skills:domain-modeling")`. Never call `grill-with-docs`: the Skill
@@ -231,7 +214,7 @@ Inbox thread is not done.
 
 Do **not** paste the full `plan.md` into the chat.
 
-## Phase 3.5 — Execution recommendation (mandatory)
+## Phase 3.5 — Execution recommendation
 
 The approval is the go. Pick **how** to build, then build.
 

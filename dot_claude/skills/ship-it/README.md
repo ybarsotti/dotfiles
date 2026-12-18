@@ -1,4 +1,4 @@
-# pr-description
+# ship-it
 
 Generate **and** review a pull-request title + description, then open (or update) the PR
 assigned to you. A **claude Sonnet** agent writes the title/body; a **codex** agent reviews
@@ -42,7 +42,7 @@ waits on the user stays open. `--no-watch` skips this phase. When the reviewer a
 ## Layout
 
 ```
-~/.claude/skills/pr-description/
+~/.claude/skills/ship-it/
 ├── README.md                # this file
 ├── SKILL.md                 # protocol the orchestrator follows when /ship-it runs
 └── personas/

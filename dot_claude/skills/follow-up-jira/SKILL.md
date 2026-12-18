@@ -168,7 +168,7 @@ reasoning alone.
 **5. Update the pull request.** Commit and push to the existing branch when that
 pull request is still open. When the original already merged, create a fresh
 branch off the default branch, push it, and open the pull request with
-`Skill(skill="pr-description", args="--ticket <KEY>")`.
+`Skill(skill="ship-it", args="--ticket <KEY>")`.
 
 ## Step 5 — Report, then hand back
 

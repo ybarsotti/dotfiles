@@ -255,7 +255,7 @@ $open_threads"
       # After QA, the PR shows what QA saw: attached screenshots or videos, not a sentence.
       if rows "$file" | awk -F'\t' '$1 == "x" && $2 == "qa-business" { f = 1 } END { exit !f }' \
         && ! pr_has_media "$first"; then
-        die "'pr' needs evidence: QA ran, but the PR body has no attached screenshot or video. Attach the QA media under ## Evidence (pr-description references/evidence.md). A fix shows before and after."
+        die "'pr' needs evidence: QA ran, but the PR body has no attached screenshot or video. Attach the QA media under ## Evidence (ship-it references/evidence.md). A fix shows before and after."
       fi
       ;;
     acceptance)

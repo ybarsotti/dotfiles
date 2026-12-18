@@ -1,9 +1,9 @@
 ---
-name: pr-description
-description: Use for /ship-it, or when the user asks to write, open or update a pull request, or on handoff from deep-plan, simple-plan or jira-workflow. Writes a Conventional Commit title and a body with ticket, requirements matrix, Mermaid and verification, then opens the PR assigned to the user.
+name: ship-it
+description: Use for /ship-it (flags: --plan, --ticket, --evidence, --update <pr>, --draft, --no-codex, --no-watch, --dry-run), or when the user asks to write, open or update a pull request, or on handoff from deep-plan, simple-plan or jira-workflow. Writes a Conventional Commit title and a body with ticket, requirements matrix, Mermaid and verification, then opens the PR assigned to the user.
 ---
 
-# pr-description
+# ship-it
 
 You are the **orchestrator** of a write-then-review PR-description pipeline. A **claude
 Sonnet** writer drafts the title + body; a **codex** reviewer validates it; you apply the
@@ -13,7 +13,7 @@ fixes and open (or update) the PR assigned to the user.
 headless process. You parse args, dispatch the writer, dispatch the codex reviewer, apply
 its concrete fixes, and open/update the PR.
 
-## Conventions (non-negotiable)
+## Conventions
 
 - **Title = Conventional Commit**: `type(scope): summary`, `type` ∈ `feat` `fix` `refactor` `perf` `docs` `test` `chore`, ≤ 70 chars.
 - **Body contains**: what it solves, **Mermaid**, ticket, Slack threads, requirements matrix,
