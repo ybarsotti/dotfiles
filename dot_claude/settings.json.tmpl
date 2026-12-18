@@ -48,6 +48,11 @@
           },
           {
             "type": "command",
+            "command": "{{ .chezmoi.homeDir }}/.claude/hooks/pr-open-gate.sh",
+            "timeout": 20
+          },
+          {
+            "type": "command",
             "command": "{{ .chezmoi.homeDir }}/.claude/hooks/workflow-gate.sh",
             "timeout": 10
           },

@@ -1,12 +1,14 @@
 # Watch steps (Phase 5)
 
-1. **Poll every 5 minutes** with the `Monitor` tool while CI runs and bots review. Do not
-   poll in a foreground loop. Read:
+1. **Start the watcher once**, in the background with the `Monitor` tool. It calls no model, so a
+   quiet PR costs no tokens:
    ```bash
-   gh pr view <n> --json state,reviewDecision,reviews,comments,statusCheckRollup,mergeable
-   gh api repos/<owner>/<repo>/pulls/<n>/comments   # inline review comments
+   ~/.claude/skills/ship-it/scripts/pr-watch.sh <n> --repo <owner>/<repo>
    ```
-   Keep the ids you already handled in `$RUN_DIR/handled-comments.txt`.
+   It keeps the events it already printed in `~/.local/state/pr-watch/`, prints one line for each
+   new review, comment, inline comment, failed check or conflict, and ends by itself when the PR
+   merges or closes. Each line wakes you. Do not poll with `gh` yourself. The `pr-open-gate.sh`
+   Stop hook blocks a session that opened a PR and started no watcher.
 2. **A `CHANGES_REQUESTED` review or any new comment** from a human or a bot: run
    `Skill(skill="address-pr-comments")`. It verifies each claim, fixes only the valid ones in
    scope, reruns the tests, then replies in and resolves each thread. Do not reply here.
@@ -29,15 +31,10 @@
 6. **A merge conflict** (`mergeable: CONFLICTING`): rebase on the base branch, rerun the
    tests, and push. Ask the user first when the conflict touches logic that another PR changed.
 
-**Two stages.** Human reviewers answer hours later, so a quiet CI does not end the watch.
-
-- *Active*: the 5-minute `Monitor` poll above. It ends when CI is green and one full poll
-  after your last push brings no new comment. Report what you fixed, what you declined and
-  why, and what waits on the user.
-- *Long*: then run `Skill(skill="loop", args="<the watch prompt>")` with no interval, so the
-  loop paces itself with `ScheduleWakeup` at 1200 to 1800 seconds. The watch prompt names the
-  PR URL, `handled-comments.txt`, and steps 1 to 6. A new comment, a `CHANGES_REQUESTED`
-  review, a red check or a conflict starts the active stage again.
+**One watcher, no stages.** Human reviewers answer hours later, so a quiet CI does not end the
+watch. The watcher stays quiet and free until a line arrives. A new comment, a `CHANGES_REQUESTED`
+review, a red check or a conflict wakes you: handle it by steps 2 to 6, then wait for the next
+line. Report what you fixed, what you declined and why, and what waits on the user.
 
 When the PR is approved and green, and when a review needs the user, send it to the Inbox
 thread of the ticket or branch, with the PR in `pulls` (`~/.claude/skills/_shared/inbox.md`).
@@ -45,5 +42,6 @@ Without the Inbox, send a `PushNotification`. A `CHANGES_REQUESTED` that `addres
 cannot resolve alone becomes an Inbox question.
 In delegate mode, steps 4 and 6 do not ask. Follow `_shared/delegate.md`, then update the
 report and notify the user when the active stage ends.
-Stop the loop when the PR merges or closes. The loop lives in this session: when the session
-ends, the watch ends. Say so in the final report.
+The watcher ends when the PR merges or closes (`PR_MERGED` or `PR_CLOSED`). It lives in this
+session: when the session ends, the watch ends, and the Hermes `CI watch` job covers Capy
+threads. Say which one covers the PR in the final report.
