@@ -17,7 +17,7 @@ The user typed `/deep-review [args]`, OR the user asked for a multi-agent peer r
 
 Read `$ARGUMENTS` and extract:
 
-- **variant** (positional, default `"default"`): `default`, `security-focused`, `adversarial-debate`, or any `variants/<name>.yml`
+- **variant** (positional, default `"single"`): `single` (one reviewer that reads every persona file; temporary default to save quota), `default` (the full panel), `security-focused`, `adversarial-debate`, or any `variants/<name>.yml`
 - **--reviewers N** (default: `persona_count` — each persona runs **once**)
 - **--ratio C:X** (default: an even reviewer split). It moves only `runner: any` personas.
   `default` pins all: Codex runs security, architecture, correctness, senior-backend and

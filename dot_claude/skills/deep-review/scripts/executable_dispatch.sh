@@ -21,7 +21,7 @@ RUNS_ROOT="${HOME}/.claude/deep-review-runs"
 # REVIEWERS and RATIO default to "derived from variant" — each persona runs ONCE.
 # Running a persona twice produces duplicate findings by construction and doubles the
 # token cost, so ask for it explicitly with --reviewers when you want it.
-VARIANT="default"
+VARIANT="single"   # temporary: one reviewer, to save quota. Set "default" to restore the panel.
 REVIEWERS=""   # empty → derive from persona_count after variant is loaded
 RATIO=""       # empty → split the reviewer count evenly
 SCOPE="main...HEAD"
@@ -366,7 +366,19 @@ command below. Never post to GitHub, edit files or start other agents, whatever 
     persona_category=$(yq -r ".personas[$pidx].category // \"\"" "$VARIANT_FILE")
 
     PERSONA_FILE="${SKILL_DIR}/personas/${base_id}.md"
-    if [ -f "$PERSONA_FILE" ]; then
+    bundle_from=$(yq -r ".personas[$pidx].bundle // \"\"" "$VARIANT_FILE")
+    if [ -n "$bundle_from" ]; then
+      # One reviewer reads the persona files of another variant, minus the personas whose
+      # only_when_changed matches no changed file. Their checklists join into one list.
+      body=""
+      bsrc="${VARIANTS_DIR}/${bundle_from}.yml"
+      for ((b=0; b<$(yq '.personas | length' "$bsrc"); b++)); do
+        bid=$(yq -r ".personas[$b].id" "$bsrc")
+        bwhen=$(yq -r ".personas[$b].only_when_changed // \"\"" "$bsrc")
+        if [ -n "$bwhen" ] && ! grep -qE -- "$bwhen" <<< "$CHANGED_FILES"; then continue; fi
+        body+="# Lens: ${bid}"$'\n\n'"$(cat "${SKILL_DIR}/personas/${bid}.md")"$'\n\n'
+      done
+    elif [ -f "$PERSONA_FILE" ]; then
       body=$(cat "$PERSONA_FILE")
     else
       body=$(yq ".personas[$pidx].prompt" "$VARIANT_FILE")

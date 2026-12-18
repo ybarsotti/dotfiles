@@ -1,0 +1,20 @@
+name: single
+description: >-
+  One reviewer that reads every persona file of the `default` variant in one prompt. It is
+  the default while the user measures whether the panel finds more than one reviewer.
+  Run the `default` variant by name to get the full panel.
+
+record_findings: true
+
+# `bundle: default` makes dispatch.sh join the persona files of variants/default.yml into one
+# prompt. A persona whose `only_when_changed` matches no changed file is left out.
+# One reviewer on Codex (gpt-6.1-terra) keeps Claude quota free.
+# The benchmark that compares this variant with the panel is in docs/review-benchmark.md.
+personas:
+  - id: single
+    role: One reviewer that applies every lens of the review panel
+    focus: |
+      Security, backend data flow, frontend, UI/UX, correctness, architecture, simplicity,
+      shortcuts, test quality and project fit. Each lens below is a section of its own.
+    bundle: default
+    runner: codex
