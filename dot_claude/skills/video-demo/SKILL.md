@@ -5,6 +5,26 @@ description: Use when the user asks for a narrated demo or walkthrough video of 
 
 # Video Demo
 
+For standalone English narration, use the Kokoro workflow below. Do not combine it
+with the video renderer until word-level timing is implemented and verified.
+
+## Standalone narration: Kokoro
+
+Yuri's preferred English voice is `af_heart`. On Apple Silicon, set up the isolated
+environment and download the pinned model once (internet is required):
+
+```bash
+SKILL=~/.claude/skills/video-demo
+bash "$SKILL/scripts/kokoro-setup.sh"
+printf '%s\n' 'Welcome to the dashboard.' > narration.txt
+bash "$SKILL/scripts/kokoro-narrate.sh" narration.txt narration.wav
+```
+
+The scripts use `~/.local/share/video-demo-kokoro` by default; set `KOKORO_HOME`
+for another location. Generation uses the downloaded model offline. Supply a third
+argument such as `am_adam` to select another compatible voice. The output must not
+already exist. This standalone output does not include word-level timestamps.
+
 Show a feature as a person uses it. Give a brief introduction, then let the flow carry the video. Keep the narration plain, short and non-technical.
 
 ## Rules for the video
@@ -82,7 +102,10 @@ Order: `title`, then one `clip` per step, then `closing`.
 
 The default voices are `en-US-AndrewMultilingualNeural` (English) and `pt-BR-ThalitaMultilingualNeural` (pt-BR), through `edge-tts`. They are free and give the word timing that drives the captions. Use ElevenLabs only when the user asks for it and supplies the key. Never ask for a key in chat.
 
-**Always use these voices.** Run the voice step through `npm run voice` and its `edge-tts` provider, with the default voice of the language. Never replace it with `espeak`, `espeak-ng`, `say`, `piper` or any local synthesizer, and never write a script that bypasses `scripts/tts.py`. A robotic voice makes the demo unusable. When `edge-tts` fails, print the exact error and stop. Do not record the demo with another voice.
+For the existing video template, run `npm run voice` with its `edge-tts` provider.
+It supplies the word timings used by captions and camera moves. Kokoro standalone
+narration is not yet integrated into that template. If `edge-tts` fails, report the
+error and stop the video voice step; do not invent word timings.
 
 Write for the ear: short sentences, one action per sentence, numbers as words, absolute dates.
 
