@@ -4,81 +4,23 @@
 
 # Code Intelligence
 
-Use the code-intelligence MCP servers in `~/.codex/config.toml` when they are available.
-
-## Serena
-- The `serena` MCP server starts with `--context codex --project-from-cwd`, so it activates the project of the current folder.
-- Use Serena for exact symbol lookup, references and surgical symbol edits. Prefer it to raw `grep` and whole-file reads.
-- If Serena is unavailable, continue with normal file reads. Mention the gap only when it lowers your confidence.
-
-## GitNexus
-- If the project has a `.gitnexus/` index, use the `gitnexus` MCP server for architecture, execution flows and blast radius.
-- Before you change a function, class or method in an indexed project, run GitNexus impact analysis on it. Warn before you edit when the risk is HIGH or CRITICAL.
-- If GitNexus reports a stale index, run `gitnexus analyze --index-only` from the project root first.
-
-## Graphify
-- If `graphify-out/GRAPH_REPORT.md` exists, read it before broad architecture questions.
-- After code changes in a project with `graphify-out/graph.json`, run `graphify update .` when practical.
-
-## Other MCP servers
-- Use the configured MCP servers before a workaround: `context7` for library docs, `obscura` for local pages, `atlassian` for Jira and Confluence, `slack`, `logfire`, `ai-memory` and `memory`.
-- Project instructions override this section when they are more specific.
+Use the MCP servers in `~/.codex/config.toml` before a workaround: `serena` (symbols and references; it activates the project of the current folder), `gitnexus` (blast radius), `context7` (library docs), `obscura` (local pages), `atlassian`, `slack`, `logfire`.
+Run GitNexus impact on a function that other files call before you change it. If the index is stale, run `gitnexus analyze --index-only`. If `graphify-out/GRAPH_REPORT.md` exists, read it before broad architecture questions.
 
 # Building Code
 
-- When you write production code as a worker of the build chain, read
-  `~/.claude/skills/_shared/implementer-rules.md` as your brief says.
-- Before you write UI code, read `~/.claude/skills/_shared/ui-quality.md`.
-- Never draw a mockup or layout of a screen from memory. Start from the real screens: read
-  their code and components, and screenshot them when the app runs.
 - Write code, identifiers, comments, docs and commit messages in English.
-- Leave full suites, end-to-end runs and whole-project checks to CI. Push the branch and read
-  the result with `gh pr checks`. Run a full suite locally only when the user asks for it.
-- On this Mac, run focused tests through `~/.local/bin/test-local` with pytest, jest, vitest, or playwright from the package directory.
-  The command runs serially in one of two slots that all local sessions share. When both slots are busy, it waits in a queue for up to 9 minutes. Give the Bash call a timeout of 600000 ms, or run it in the background. Do not write a retry loop: exit 75 means the queue stayed full, so do other work and try once more later.
-  Do not bypass it with direct commands, containers, package scripts, or delegated workers.
-  Do not use watch or UI mode.
-- Implementation, fixes, QA and code review run on `gpt-6.1-terra`. `gpt-6.1-sol` is for plans,
-  designs and brainstorming. When you start another Codex agent for code, pass
-  `-m gpt-6.1-terra`.
-- Open a pull request only with the `ship-it` skill (`/ship-it`). Never run `gh pr create`
-  by hand.
-- Push once per round. Commit the code, then the evidence that proves it, then push both
-  together. Each push restarts CI, and a push during a CI run cancels that run.
-- Before a push that adds a migration, rebase on the PR base. When the base added a migration
-  in the same folder, delete yours and generate it again on top of the base.
-- The `push-guard.sh` hook refuses a docs-only push while CI runs, and a migration that
-  conflicts with the base.
-
-# graphify
-
-- **graphify** (`~/.Codex/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
-- When user types `/graphify`, invoke Skill tool with `skill: "graphify"` before anything else.
-
-# Browser and Web Navigation
-
-Three browser tools serve three targets. Pick by where the page lives.
-
-- **`kitesurf` MCP — the public web.** Cloudflare's remote headless browser for agents. It runs
-  on Cloudflare Workers, so this machine installs no browser and the request leaves from
-  Cloudflare. Use it to open a public URL, read a page, fill a form, click an element, take a
-  screenshot, or scrape. It reads `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from the
-  environment. If it fails to authenticate, report the missing variable and stop.
-  Docs: https://developers.cloudflare.com/browser-run/kitesurf/
-- **`obscura` MCP — this machine's network.** A local headless browser written in Rust, with no
-  Chrome. Use it for a `localhost` dev server, a private address, or any page kitesurf cannot
-  reach from Cloudflare. `obscura serve --port 9222` also exposes a CDP endpoint that Playwright
-  and Puppeteer connect to. Docs: https://github.com/h4ckf0r0day/obscura
-- **A real browser** — for the user's logged-in profile, an Electron application, or QA evidence
-  such as screenshots and video.
-
-Prefer `kitesurf` for a public page. It costs this machine nothing and starts fastest.
-
-# caveman
-
-- Activate `caveman` skill in full mode by default every session.
-- `/caveman lite|full|ultra` overrides current level.
-- `stop caveman` or `normal mode` disables it for current session.
+- When you write production code as a worker of the build chain, read `~/.claude/skills/_shared/implementer-rules.md`. Before UI code, read `~/.claude/skills/_shared/ui-quality.md`.
+- Start a mockup or screen layout from the real screens: read their code and components. Do not draw it from memory.
+- CI runs full suites, end-to-end runs and whole-project checks. Push the branch and read the result with `gh pr checks`. Run a full suite locally only when the user asks.
+- Run focused tests through `~/.local/bin/test-local` from the package directory. It queues for up to 9 minutes, so give the Bash call a timeout of 600000 ms. Exit 75 means the queue stayed full: do other work and retry once later. Do not bypass it and do not use watch mode.
+- Implementation, fixes, QA and review run on `gpt-6.1-terra`. Plans, designs and brainstorming run on `gpt-6.2-sol`. Pass `-m gpt-6.1-terra` when you start another Codex agent for code.
+- Open a pull request only with `/ship-it`. A hook (`push-guard.sh`) blocks a docs-only push while CI runs and a migration that conflicts with the base.
+- Push once per round: commit the code, then the evidence, then push both. Each push restarts CI.
+- Before a push that adds a migration, rebase on the PR base. If the base added a migration in the same folder, regenerate yours on top of it.
+- Choose the browser by target. `kitesurf` MCP for a public page. `obscura` MCP for `localhost` or a private address. A real browser only for the user's logged-in profile or QA video.
+- Use the `cf` CLI for Cloudflare unless the project has a Wrangler config.
+- Run `caveman` in full mode in chat. `stop caveman` or `normal mode` turns it off.
 
 # Writing Style — Simplified Technical English
 
@@ -106,11 +48,7 @@ reports, and memory files. Write complete sentences with articles. This prose is
 - **Code**: `ponytail` decides what gets built. STE shapes only the prose around it.
 - **Never compress away** a negation, a number, a unit, an exact error string, or a safety warning. Brevity never outranks accuracy.
 
-# Cloudflare
-
-When interacting with Cloudflare, use the cf CLI unless the project has a Wrangler configuration file.
-
-## User Instructions and Reports
+# User Instructions and Reports
 
 - When the user limits the scope, or names a tool, a name or an approach, append their exact
   words to `constraints.md` in the run folder (`$RUN_DIR`), or to the scratchpad when no run
