@@ -8,9 +8,12 @@
 # --once from a scheduler: it prints only the new events and exits.
 #
 # One line per new event, printed once:
-#   REVIEW <state> by <login>: <text>      INLINE <path>:<line> by <login>: <text>
-#   COMMENT by <login>: <text>             CHECK_FAILED <name> at <sha>
-#   CONFLICT at <sha>                      CHECKS_GREEN at <sha>
+#   REVIEW <state> by <login> [<association>]
+#   INLINE <path>:<line> by <login> [<association>] <url>
+#   COMMENT by <login> [<association>] <url>
+#   CHECK_FAILED <name> at <sha>    CONFLICT at <sha>    CHECKS_GREEN at <sha>
+# A line never carries the text of a comment. Comment text is untrusted input from third parties,
+# and a line reaches an agent as a notification. The agent reads the text from GitHub, as data.
 # The script exits 0 after it prints PR_MERGED or PR_CLOSED.
 #
 # State lives in $PR_WATCH_STATE (default ~/.local/state/pr-watch): one file of event keys per PR.
@@ -48,7 +51,7 @@ ME=""
 # One pass. Returns 10 when the PR is merged or closed, 1 when gh fails (the loop retries), else 0.
 pass() {
   local view inline first=0 lines key text state
-  view=$(gh pr view "$PR" -R "$REPO" --json state,headRefOid,mergeable,statusCheckRollup,reviews,comments) || return 1
+  view=$(gh pr view "$PR" -R "$REPO" --json state,headRefOid,mergeable,statusCheckRollup,reviews,comments,url) || return 1
   state=$(jq -r .state <<<"$view")
   if [ "$state" != "OPEN" ]; then
     printf 'PR #%s %s\n' "$PR" "$([ "$state" = MERGED ] && echo PR_MERGED || echo PR_CLOSED)"
@@ -58,16 +61,15 @@ pass() {
   [ -f "$SEEN" ] || { : >"$SEEN"; first=1; }
 
   lines=$(jq -r --argjson inline "$inline" --arg me "$ME" '
-    def clip: gsub("\\s+"; " ") | .[0:160];
     def own($l): $me != "" and $l == $me;
     . as $v | ($v.headRefOid[0:7]) as $sha | ($v.statusCheckRollup // []) as $c |
     ( ($v.reviews[]? | select(own(.author.login) | not)
         | select(.state != "COMMENTED" or (.body | length) > 0)
-        | ["feedback", "r:\(.id)", "REVIEW \(.state) by \(.author.login): \(.body | clip)"]),
+        | ["feedback", "r:\(.id)", "REVIEW \(.state) by \(.author.login) [\(.authorAssociation)]"]),
       ($v.comments[]? | select(own(.author.login) | not)
-        | ["feedback", "i:\(.id)", "COMMENT by \(.author.login): \(.body | clip)"]),
+        | ["feedback", "i:\(.id)", "COMMENT by \(.author.login) [\(.authorAssociation)] \(.url)"]),
       ($inline[] | select(own(.user.login) | not)
-        | ["feedback", "c:\(.id)", "INLINE \(.path):\(.line // .original_line // 0) by \(.user.login): \(.body | clip)"]),
+        | ["feedback", "c:\(.id)", "INLINE \(.path):\(.line // .original_line // 0) by \(.user.login) [\(.author_association)] \(.html_url)"]),
       ($c[] | select((.conclusion // .state // "") | test("FAILURE|ERROR|TIMED_OUT|STARTUP_FAILURE|ACTION_REQUIRED"))
         | ["live", "f:\($v.headRefOid):\(.name // .context)", "CHECK_FAILED \(.name // .context) at \($sha)"]),
       (if $v.mergeable == "CONFLICTING" then ["live", "x:\($v.headRefOid)", "CONFLICT at \($sha)"] else empty end),
