@@ -47,7 +47,9 @@ When I correct something twice, add the rule to that file in the same change.
 
 ## Demo voice
 
-The `video-demo` skill speaks with `edge-tts` only. A Capy thread must not use `espeak`, `say` or a local voice script, even when the network or a license check looks like a problem. On a voice error, report the exact error and stop.
+For standalone English narration, use the `video-demo` skill's Kokoro script and the
+preferred `af_heart` voice. The existing video template still uses `edge-tts` because
+it requires word-level timings. Do not substitute audio without verified timing.
 
 ## After the pull request opens
 
