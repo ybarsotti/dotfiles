@@ -45,6 +45,7 @@ All coordinates are CSS px, the unit that `shoot.sh` writes to `*.boxes.txt`.
 | `marks[].box` | yes | `[left, top, right, bottom]` of the element. |
 | `marks[].label` | yes | The callout text. Keep it under about 50 characters. |
 | `marks[].label_at` | no | Top-left corner of the callout pill. Without it, the script places the pill right of the box, else left of it (centered on the box vertically), else above it, else under it. The pill always stays inside the image. |
+| `marks[].dashed` | no | `true` draws the box with a dashed outline. Use it for what is new in an after image, so the reader sees it at once. |
 | `marks[].tone` | no | Color of the box, the leader line and the number. Default `green`. An unknown tone stops the script with the list of valid tones. |
 
 ## Numbering

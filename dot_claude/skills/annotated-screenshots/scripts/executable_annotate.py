@@ -61,6 +61,18 @@ def shift(values, dx, dy):
     return [v - (dx if i % 2 == 0 else dy) for i, v in enumerate(values)]
 
 
+def dashed_rect(draw, box, color, width, dash):
+    """Draw a dashed rectangle outline: dash on, dash off, along each edge."""
+    x0, y0, x1, y1 = box
+    for a, b in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
+        length = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+        steps = int(length // dash)
+        for i in range(0, steps, 2):
+            f0, f1 = i * dash / length, min((i + 1) * dash / length, 1)
+            draw.line([(a[0] + (b[0] - a[0]) * f0, a[1] + (b[1] - a[1]) * f0),
+                       (a[0] + (b[0] - a[0]) * f1, a[1] + (b[1] - a[1]) * f1)], fill=color, width=width)
+
+
 def default_label_at(box, label_width, image_width):
     """Place a callout right of the box, else left, else above, else under (CSS px).
 
@@ -134,8 +146,11 @@ def annotate(shot, root, scale):
         sx = min(max(px, pill[0] + 15 * s), pill[2] - 15 * s)
         sy = min(max(py, pill[1]), pill[3])
         draw.line([(sx, sy), (px, py)], fill=tone, width=max(2, round(2.5 * s)))
-    for _, _, tone, box, _ in callouts:
-        draw.rounded_rectangle(box, radius=8 * s, outline=tone, width=round(3.5 * s))
+    for _, m, tone, box, _ in callouts:
+        if m.get("dashed"):
+            dashed_rect(draw, box, tone, round(3.5 * s), 12 * s)
+        else:
+            draw.rounded_rectangle(box, radius=8 * s, outline=tone, width=round(3.5 * s))
     for n, m, tone, _, pill in callouts:
         bx, by = pill[0], pill[1]
         draw.rounded_rectangle(

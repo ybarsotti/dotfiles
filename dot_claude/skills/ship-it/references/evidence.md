@@ -14,6 +14,15 @@ different: a refactor, an internal job, a test. Never leave the section out and 
 a screenshot. When the QA agent ran, attach its media: `workflow.sh done <file> pr` refuses
 a PR whose body has no attached media after QA.
 
+## Static detail or changed flow?
+
+Before you capture evidence, ask: does this change a flow, or is it a static detail?
+
+- **Static detail** (copy, layout, style, a new field or element): attach a before and an after screenshot of the same screen and data. Annotate the after image with the `annotated-screenshots` skill and mark the new element with a dashed outline (`"dashed": true` in `spec.json`).
+- **Changed flow** (a new step, state or interaction): attach a recording of the whole path, and an annotated screenshot of the new element.
+- **Bug**: attach the before and the after of the same steps and data. Mark the wrong element in the before image and the fixed element in the after image.
+- The new or fixed element is the focus of the image. Crop to it plus some context, and never leave it unmarked.
+
 If it does, the section carries, in this order:
 
 1. **A GIF or recording of the flow working end to end** — the whole path a user takes, not a

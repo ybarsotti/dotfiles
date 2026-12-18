@@ -135,3 +135,12 @@ no other QA. Post the "before" and "after" recordings in the PR, each with its c
    review, the `qa` step and the `proof` step. Mark `pr` done with the PR URL.
 4. Report in 5 lines or fewer: the PR, the root cause, the red test, the QA result, the open
    risks.
+
+## Static detail or changed flow?
+
+Before you capture evidence, ask: does this change a flow, or is it a static detail?
+
+- **Static detail** (copy, layout, style, a new field or element): attach a before and an after screenshot of the same screen and data. Annotate the after image with the `annotated-screenshots` skill and mark the new element with a dashed outline (`"dashed": true` in `spec.json`).
+- **Changed flow** (a new step, state or interaction): attach a recording of the whole path, and an annotated screenshot of the new element.
+- **Bug**: attach the before and the after of the same steps and data. Mark the wrong element in the before image and the fixed element in the after image.
+- The new or fixed element is the focus of the image. Crop to it plus some context, and never leave it unmarked.
