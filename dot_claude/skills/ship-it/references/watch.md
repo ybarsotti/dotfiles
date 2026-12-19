@@ -37,6 +37,9 @@ watch. The watcher stays quiet and free until a line arrives. A new comment, a `
 review, a red check or a conflict wakes you: handle it by steps 2 to 6, then wait for the next
 line. Report what you fixed, what you declined and why, and what waits on the user.
 
+When the PR is approved and green, run `~/.claude/skills/ship-it/scripts/pr-risk.sh <pr> --repo <owner/name>`
+and put its one line in the message. The line is advice. It never authorizes a merge: the merge
+waits for the command of the user (`/pr-approved`), whatever the line says.
 When the PR is approved and green, and when a review needs the user, send it to the Inbox
 thread of the ticket or branch, with the PR in `pulls` (`~/.claude/skills/_shared/inbox.md`).
 Without the Inbox, send a `PushNotification`. A `CHANGES_REQUESTED` that `address-pr-comments`

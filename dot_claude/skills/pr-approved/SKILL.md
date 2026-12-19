@@ -100,6 +100,19 @@ Tell the user, in a short block: the merge commit, the threads you answered and 
 the CI result, and what you cleaned up or why the worktree stays. Name the next task when one
 is left.
 
+### Retro (optional, non-blocking)
+
+Write this block only when the user corrected the agent during this PR. Skip it, and say
+nothing, when no correction happened. It comes before cleanup, because removing the worktree
+can end this session (section 5, step 3 already writes the report first).
+
+1. Pick one kebab-case slug for the mistake, for example `raw-dict-in-service`.
+2. Run `~/.claude/skills/pr-approved/scripts/retro.sh add <owner/name> <pr> <slug> "<what the user corrected>"`.
+3. Add three lines to the report: what went wrong, what the user corrected, and the repeat.
+4. When the script prints `REPEAT #<pr> <date>`, a distinct earlier PR of this repo had the
+   same slug. Add one line to the report: "Repeat of #<pr>. Run `/correct` to make it
+   impossible." Do not run `correct` yourself and do not add an open question.
+
 ### Post feature monitoring
 
 A merged feature is proven only before the merge. After it, nothing watches it in production.
