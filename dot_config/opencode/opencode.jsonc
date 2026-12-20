@@ -51,7 +51,7 @@
           "name": "Muse Local",
           "tool_call": true,
           "modalities": { "input": ["text"], "output": ["text"] },
-          "limit": { "context": 300000, "output": 2048 }
+          "limit": { "context": 200000, "output": 2048 }
         }
       }
     },
