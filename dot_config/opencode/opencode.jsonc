@@ -1,9 +1,15 @@
 {
+  // OpenCode 2.x config format: `providers`, `package`, `settings`, `modelID`,
+  // `capabilities`, `plugins`, `agents` and `mcp.servers`. Check model ids with
+  // `opencode models`; ids are case-sensitive.
   "$schema": "https://opencode.ai/config.json",
-  "model": "anthropic/claude-sonnet-5",
-  "small_model": "openai/gpt-5.4-mini",
-  "autoupdate": false,
-  "plugin": [
+  "model": "local/muse",
+  "update": "disable",
+  "agents": {
+    // Replaces the old `small_model` key: the title agent uses the small model.
+    "title": { "model": "anthropic/claude-haiku-5-5" }
+  },
+  "plugins": [
     "opencode-anthropic-oauth@latest",
     "@franlol/opencode-md-table-formatter@0.0.3",
     "@mohak34/opencode-notifier@latest",
@@ -14,149 +20,134 @@
     "octto",
     "oh-my-openagent@latest"
   ],
-  "provider": {
+  "providers": {
+    // Thinking budgets are not set here. The catalog generates the reasoning
+    // variants of each model; pick one with `provider/model#variant`.
     "anthropic": {
       "models": {
-        "claude-sonnet-5": {
-          "options": {
-            "thinking": {
-              "type": "enabled",
-              "budgetTokens": 16000
-            }
-          }
-        },
-        "claude-opus-4-8": {
-          "options": {
-            "thinking": {
-              "type": "enabled",
-              "budgetTokens": 32000
-            }
-          }
-        }
+        "claude-sonnet-5-5": {},
+        "claude-opus-5-5": {}
       }
     },
     "openai": {
       "models": {
-        "gpt-5.5": {
-          "options": {
+        "gpt-6.2-sol": {
+          "settings": {
             "reasoningEffort": "high",
             "textVerbosity": "medium"
           }
         },
-        "gpt-5.4-mini": {
-          "options": {
+        "gpt-6-luna": {
+          "settings": {
             "reasoningEffort": "medium",
             "textVerbosity": "low"
           }
         }
       }
     },
+    // LM Studio local server (OpenAI-compatible). The key `muse` is the id that
+    // OpenCode uses. `modelID` is the id that LM Studio receives.
+    "local": {
+      "name": "LM Studio local",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:1234/v1"
+      },
+      "models": {
+        "muse": {
+          "name": "Muse Local",
+          "modelID": "meta/muse-glimmer-1.5",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 8192,
+            "output": 2048
+          }
+        }
+      }
+    },
     // Local models through Ollama. Added so Paperclip's opencode_local agents can
     // run open-weight and stay off the Claude and Codex subscriptions. This block
-    // is purely additive: `model` above still points at anthropic/claude-sonnet-5,
-    // so interactive opencode is unchanged. Pick ollama/* explicitly to go local.
+    // is purely additive: pick ollama/* explicitly to go local.
     // 127.0.0.1 rather than localhost: Ollama binds IPv4 only here, and localhost
     // resolves to ::1 first on macOS.
     "ollama": {
-      "npm": "@ai-sdk/openai-compatible",
-      "options": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
         "baseURL": "http://127.0.0.1:11434/v1"
       },
       // `cost` here is NOT a price. Ollama bills nothing, so opencode would report
       // cost 0, Paperclip's spentMonthlyCents would never move, and a budget cap
       // would be decoration. Declaring a synthetic rate turns that budget into a
-      // real stop condition — a token meter that happens to be denominated in
-      // cents, which is the only unit Paperclip counts in.
+      // real stop condition: a token meter denominated in cents, which is the
+      // only unit Paperclip counts in.
       //
-      // The rate is chosen so the arithmetic is legible, not so it matches any
-      // vendor: at input 1.0 / output 5.0 USD per 1M tokens,
-      //     1 cent = 10k input tokens, or 2k output tokens.
+      // The rate is chosen so the arithmetic is legible: at input 1.0 / output 5.0
+      // USD per 1M tokens, 1 cent = 10k input tokens, or 2k output tokens.
       // Output is weighted 5x on purpose: runaway generation is the failure mode
       // a cap exists to stop, so it should burn the budget faster.
       "models": {
         "qwen3-coder:30b": {
           "name": "Qwen3 Coder 30B (local)",
-          "cost": { "input": 1.0, "output": 5.0 }
+          "cost": [{ "input": 1.0, "output": 5.0 }]
         },
         "qwen2.5:14b": {
           "name": "Qwen2.5 14B (local)",
-          "cost": { "input": 1.0, "output": 5.0 }
+          "cost": [{ "input": 1.0, "output": 5.0 }]
         }
       }
     }
   },
   "mcp": {
-    "cloudflare": { "type": "remote", "url": "https://mcp.cloudflare.com/mcp", "enabled": true, "oauth": {} },
-    "context7": {
-      "type": "local",
-      "command": [
-        "npx",
-        "-y",
-        "@upstash/context7-mcp"
-      ],
-      "enabled": true
-    },
-    "sequential-thinking": {
-      "type": "local",
-      "command": [
-        "npx",
-        "-y",
-        "@modelcontextprotocol/server-sequential-thinking"
-      ],
-      "enabled": true
-    },
-    // Disabled 2026-07-22: same defect as `ai-memory` below — gitnexus'
-    // `api_impact` tool declares a top-level `anyOf`, which the Anthropic API
-    // rejects, 400ing EVERY opencode request while this server is enabled.
-    // opencode 1.14.30's `tools` config map does not filter MCP tools, so the
-    // whole server has to go. gitnexus remains available via Claude Code's own
-    // MCP config. Real fix is upstream: drop the top-level `anyOf`.
-    "gitnexus": {
-      "type": "local",
-      "command": [
-        "npx",
-        "-y",
-        "gitnexus@latest",
-        "mcp"
-      ],
-      "enabled": false
-    },
-    "serena": {
-      "type": "local",
-      "command": [
-        "uvx",
-        "--from",
-        "git+https://github.com/oraios/serena",
-        "serena",
-        "start-mcp-server",
-        "--context",
-        "codebuddy",
-        "--project-from-cwd"
-      ],
-      "enabled": true
-    },
-    "exa": {
-      "type": "remote",
-      "url": "https://mcp.exa.ai/mcp",
-      "enabled": true
-    },
-    // Disabled 2026-07-22: this server's `memory_read_page` tool declares a
-    // top-level `anyOf` in its input schema. The Anthropic API rejects that
-    // outright ("tools.N.custom.input_schema: input_schema does not support
-    // oneOf, allOf, or anyOf at the top level"), so EVERY opencode request to
-    // an Anthropic model 400s while this server is enabled. opencode 1.14.30's
-    // `tools` config map does not filter MCP tools, so the whole server has to
-    // go. Real fix is upstream: drop the top-level `anyOf` from that schema.
-    // chezmoi owns this entry, so `rea setup` does not write this file.
-    "rea": {
-      "type": "local",
-      "command": ["npx", "-y", "rea-agents@latest", "mcp"],
-      "enabled": true
-    },
-    "ai-memory": {
-      "type": "remote",
-      "url": "http://127.0.0.1:49374/mcp",
-      "enabled": false
+    "servers": {
+      "cloudflare": { "type": "remote", "url": "https://mcp.cloudflare.com/mcp", "oauth": {} },
+      "context7": {
+        "type": "local",
+        "command": ["npx", "-y", "@upstash/context7-mcp"]
+      },
+      "sequential-thinking": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"]
+      },
+      // Disabled 2026-07-22: the `api_impact` tool declares a top-level `anyOf`,
+      // which the Anthropic API rejects, so it 400s EVERY request while this
+      // server is enabled. gitnexus stays available through Claude Code's own MCP
+      // config. Real fix is upstream: drop the top-level `anyOf`.
+      "gitnexus": {
+        "type": "local",
+        "command": ["npx", "-y", "gitnexus@latest", "mcp"],
+        "disabled": true
+      },
+      "serena": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "--from",
+          "git+https://github.com/oraios/serena",
+          "serena",
+          "start-mcp-server",
+          "--context",
+          "codebuddy",
+          "--project-from-cwd"
+        ]
+      },
+      "exa": { "type": "remote", "url": "https://mcp.exa.ai/mcp" },
+      // chezmoi owns this entry, so `rea setup` does not write this file.
+      "rea": {
+        "type": "local",
+        "command": ["npx", "-y", "rea-agents@latest", "mcp"]
+      },
+      // Disabled 2026-07-22: `memory_read_page` declares a top-level `anyOf`, so
+      // the Anthropic API rejects every request while this server is enabled.
+      // Real fix is upstream: drop the top-level `anyOf` from that schema.
+      "ai-memory": {
+        "type": "remote",
+        "url": "http://127.0.0.1:49374/mcp",
+        "disabled": true
+      }
     }
   }
 }

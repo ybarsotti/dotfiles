@@ -2,15 +2,15 @@
   "port": 0,
   "agents": {
     "octto": {
-      "model": "openai/gpt-5.5",
+      "model": "openai/gpt-6.2-sol",
       "reasoningEffort": "high"
     },
     "bootstrapper": {
-      "model": "openai/gpt-5.5",
+      "model": "openai/gpt-6.2-sol",
       "reasoningEffort": "high"
     },
     "probe": {
-      "model": "openai/gpt-5.4-mini",
+      "model": "openai/gpt-6-luna",
       "reasoningEffort": "medium"
     }
   }
