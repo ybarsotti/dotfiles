@@ -40,4 +40,9 @@ while IFS=$'\t' read -r k v; do
   args+=(--header "$k:\${MCP_HDR_$i}")
   i=$((i + 1))
 done < <(jq -r '(.headers // {}) | to_entries[] | "\(.key)\t\(.value)"' <<<"$cfg")
+# MCP_FETCH_ORIGIN=<origin> adds an Origin header to every request to that server, for servers
+# that reject a request without one (token endpoint included).
+if [ -n "${MCP_FETCH_ORIGIN:-}" ]; then
+  export NODE_OPTIONS="${NODE_OPTIONS:-} --require=$HOME/.local/share/mcp-from-claude/fetch-origin.cjs"
+fi
 exec npx "${args[@]}"
