@@ -1,6 +1,6 @@
 # deep-review
 
-Multi-agent peer review skill. The default variant, `single`, starts one Codex reviewer that reads every persona file in one prompt. The `default` variant starts ten reviewer personas (Claude and Codex, headless). Both write one consolidated report.
+Multi-agent peer review skill. The default is `auto`: the full panel for a large or risky diff, one reviewer for a small diff and for the re-check of a fix. The `single` variant starts one Codex reviewer that reads every persona file in one prompt. The `default` variant starts ten reviewer personas (Claude and Codex, headless). Both write one consolidated report.
 
 ## Quick start
 
@@ -9,7 +9,7 @@ Multi-agent peer review skill. The default variant, `single`, starts one Codex r
 cd ~/your-project
 
 # 2. Run the slash command from Claude Code
-/deep-review                              # default variant `single`: 1 reviewer, branch vs main
+/deep-review                              # auto: panel for a large or risky diff, else 1 reviewer
 /deep-review default                      # the full panel: 10 personas, each once
 /deep-review --dry-run                    # preview the plan without spending tokens
 
@@ -46,7 +46,8 @@ All reviewers run **headless in background** (no Orca terminals, no UI clutter).
 
 | Variant | When to use |
 |---------|-------------|
-| `single` (the default) | One Codex reviewer. It reads the persona files of `default` as sections of one prompt (`bundle: default`) and leaves out a persona whose `only_when_changed` matches no changed file. Its persona id is `single`. It covers every lens, but a run of it is not ten separate results |
+| `auto` (the default) | `scripts/pick-variant.sh` picks `default` when the diff has 300 changed lines or more, 10 files or more, or a risky path, and `single` otherwise. A run with `--prior` (the re-check of a fix) is always `single`. Basis: one run of each on one real PR gave 20 real problems (1 serious) for the panel against 4 (none serious) for one reviewer, at 15.3M against 3.7M tokens. That is a signal, not proof |
+| `single` | One Codex reviewer. It reads the persona files of `default` as sections of one prompt (`bundle: default`) and leaves out a persona whose `only_when_changed` matches no changed file. Its persona id is `single`. It covers every lens, but a run of it is not ten separate results |
 | `default` | The full panel. General PR review with 10 fixed lenses, each run once — `security`, `senior-backend` (data flow, schema and query performance, observability), `senior-frontend` (component quality, accessibility, responsiveness, design fidelity), `ui-ux` (project UI patterns, usability, componentization, motion), `correctness` (edge cases, concurrency, test coverage), `architecture` (structure and type precision), `simplicity` (over-engineering and reinvention), `project-fit` (repo rules, docs, layout and naming, task scope), `shortcut-watchdog` (work claimed against work done), `test-quality` (needed, well built, right boundary; only when test files change) |
 | `stage-light` | A `light` stage of a staged feature (`_shared/stages.md`): `senior-frontend`, `ui-ux`, `simplicity`, `shortcut-watchdog` |
 | `security-focused` | Anything touching auth, payments, secrets, or external input |
@@ -86,7 +87,7 @@ personas:
 
 ## Cost guardrails
 
-The default variant `single` runs one reviewer on Codex. This variant keeps Claude quota free.
+The `single` variant runs one reviewer on Codex and keeps Claude quota free. `auto` uses it for small diffs and re-checks.
 
 The `default` variant runs 10 reviewers, each persona once. Each one uses roughly **3-8k input + 1-3k output tokens**. It makes no aggregator call. Codex runs security, architecture, correctness, senior-backend and shortcut-watchdog. Claude runs the other five.
 

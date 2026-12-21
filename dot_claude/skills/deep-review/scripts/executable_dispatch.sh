@@ -21,7 +21,7 @@ RUNS_ROOT="${HOME}/.claude/deep-review-runs"
 # REVIEWERS and RATIO default to "derived from variant" — each persona runs ONCE.
 # Running a persona twice produces duplicate findings by construction and doubles the
 # token cost, so ask for it explicitly with --reviewers when you want it.
-VARIANT="single"   # temporary: one reviewer, to save quota. Set "default" to restore the panel.
+VARIANT="auto"   # auto: pick-variant.sh chooses the full panel or one reviewer from the diff
 REVIEWERS=""   # empty → derive from persona_count after variant is loaded
 RATIO=""       # empty → split the reviewer count evenly
 SCOPE="main...HEAD"
@@ -59,6 +59,9 @@ while [ $# -gt 0 ]; do
 done
 
 # --- Validate ---
+if [ "$VARIANT" = "auto" ]; then
+  VARIANT="$("${SCRIPT_DIR}/pick-variant.sh" "$SCOPE" "$PRIOR")"
+fi
 VARIANT_FILE="${VARIANTS_DIR}/${VARIANT}.yml"
 [ -f "$VARIANT_FILE" ] || {
   AVAILABLE=$(find "$VARIANTS_DIR" -maxdepth 1 -name '*.yml' -exec basename {} .yml \; | tr '\n' ' ')

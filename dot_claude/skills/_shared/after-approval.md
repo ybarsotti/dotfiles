@@ -170,7 +170,7 @@ the owning lane with `reply.sh RUN_DIR LANE "<finding, file, line, fix>"`, gate 
    `call-signals.py` from the same folder, and the
    paragraphs "The plan has it is not a pass" and "A copied pattern is judged" of
    `deep-review/personas/simplicity.md`. A repository review that asks only "is it in the plan?" misses
-   duplicates and weak copied patterns. Otherwise run `/deep-review` over the whole change (the review variant rule: the chain uses the skill default, `single`. The full panel needs the user's request or a high-risk diff. Then the call names `default`. Other files point here), with its full process: every phase, the
+   duplicates and weak copied patterns. Otherwise run `/deep-review` over the whole change (the review variant rule: the chain uses the skill default, `auto`. `auto` picks the full panel for the first review of a large or risky diff and one reviewer for a small diff. Name `default` only to force the panel. Other files point here), with its full process: every phase, the
    fix rounds and the simplify pass. Each part had its own review; this pass checks how the
    parts fit together. Its Phase 4.5 fixes every CRITICAL and HIGH finding and
    re-runs the panel on the fix delta only (`--scope <round base> --prior <run>`), for 3 fix

@@ -23,9 +23,13 @@ gets a chance to invent a finding.
 ```
 /deep-review [variant] [flags]
 
-VARIANT (positional, optional, default: "single")
-  single              ONE reviewer (Codex) that reads every persona file of `default` in one
-                      prompt. Temporary default while the benchmark compares it with the panel
+VARIANT (positional, optional, default: "auto")
+  auto                the full panel when the diff has 300 changed lines or more, 10 files or more,
+                      or a risky path (migrations, auth, permissions, billing, payments, security,
+                      webhooks, integrations, CI workflows). One reviewer for a small diff and for the
+                      re-check of a fix (`--prior`). One run of each on a real PR: the panel found 20
+                      real problems and one serious one, the single reviewer 4 and none
+  single              ONE reviewer (Codex) that reads every persona file of `default` in one prompt
   default             the full panel: 10 personas, each run once: security, senior-backend, senior-frontend,
                       ui-ux, correctness, architecture, simplicity, project-fit,
                       shortcut-watchdog, test-quality
@@ -91,7 +95,7 @@ There is no per-reviewer verdict. Severity decides it: any CRITICAL is `REJECT`,
 ### Quick examples
 
 ```bash
-/deep-review                                    # ONE reviewer (single), current branch
+/deep-review                                    # auto: panel for a large or risky diff, else one reviewer
 /deep-review default                            # the full panel, 10 personas
 /deep-review security-focused                   # security lens
 /deep-review --scope PR-1234 --sarif            # review a GitHub PR, emit SARIF
@@ -101,8 +105,8 @@ There is no per-reviewer verdict. Severity decides it: any CRITICAL is `REJECT`,
 
 ### Cost awareness
 
-Each reviewer uses roughly 3-8k input tokens and 1-3k output tokens. The default variant
-(`single`) runs 1 reviewer. The `default` variant runs 10 reviewers; both make **no aggregator call**, because the report is built by `jq`.
+Each reviewer uses roughly 3-8k input tokens and 1-3k output tokens. The `single` variant
+runs 1 reviewer. The `default` variant runs 10 reviewers; both make **no aggregator call**, because the report is built by `jq`.
 
 The panel this replaced ran 16 personas twice each, so 32 reviewers plus an aggregator. Raise
 `--reviewers` only when a diff is large or risky enough to earn a second opinion per persona,
