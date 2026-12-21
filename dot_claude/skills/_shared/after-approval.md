@@ -170,7 +170,7 @@ the owning lane with `reply.sh RUN_DIR LANE "<finding, file, line, fix>"`, gate 
    `call-signals.py` from the same folder, and the
    paragraphs "The plan has it is not a pass" and "A copied pattern is judged" of
    `deep-review/personas/simplicity.md`. A repository review that asks only "is it in the plan?" misses
-   duplicates and weak copied patterns. Otherwise run `/deep-review default` over the whole change, with its full process: every phase, the
+   duplicates and weak copied patterns. Otherwise run `/deep-review` over the whole change (the default variant of the skill; ask for `default` only when the user asks for the full panel), with its full process: every phase, the
    fix rounds and the simplify pass. Each part had its own review; this pass checks how the
    parts fit together. Its Phase 4.5 fixes every CRITICAL and HIGH finding and
    re-runs the panel on the fix delta only (`--scope <round base> --prior <run>`), for 3 fix
@@ -298,7 +298,7 @@ the scenarios that are left.
    so ask each decision as an Inbox question when the Inbox exists, else `AskUserQuestion`
    (`~/.claude/skills/_shared/inbox.md`, "Decisions during a build chain").
 
-When a fix changes code that the review saw, run `/deep-review default --scope <commit before
+When a fix changes code that the review saw, run `/deep-review --scope <commit before
 the fixes>..HEAD` once on the fixes only. Do not review the whole change again.
 
 ## 7. Demo, report and PR

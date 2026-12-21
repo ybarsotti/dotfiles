@@ -2,7 +2,7 @@
 # `workflow.sh add <file> build.<n> "<task>" --after build`.
 goal|Open /goal and decisions.md (chain 0)
 build|Build every task of the plan (chain 1)
-review|/deep-review default over the whole change, full process (chain 2)
+review|/deep-review over the whole change, full process (chain 2)
 env|Environment worker started with the build; the app URL answers at HEAD (chain 1 and 3)
 qa-ui|qa-ui agent, when a UI design pass or a canvas exists (chain 4)
 qa-business|qa-business agent, when the environment answers (chain 5)

@@ -46,7 +46,7 @@ another route, and do not remove the reviewer of yours.
 |---|---|---|---|---|
 | `$hotfix` | Urgent defect in production. Ship the smallest change that stops the harm first. A data repair is a second task. | Acceptance only | One `quick-reviewer` pass, 2 rounds at most | The QA the user chose in the thread. No demo. |
 | `$quick` | No UI, no business risk, one module, about 5 files or fewer, one reading | One gate: acceptance and plan together, one `plan-reviewer` round | One `quick-reviewer` pass, 2 rounds at most | A passing proof for each requirement at the head commit. No panel, no demo. |
-| `$simple-plan` | Small or medium change, one module, no new contract | Plannotator gate, grill, 2 plan-review rounds at most | `deep-review default` once over the whole diff, with its fix rounds and the simplify pass | `qa-plan` for a flow or screen, `qa-ui`, `qa-business`, and the demo for a change a person sees |
+| `$simple-plan` | Small or medium change, one module, no new contract | Plannotator gate, grill, 2 plan-review rounds at most | `deep-review` once over the whole diff, with its fix rounds and the simplify pass | `qa-plan` for a flow or screen, `qa-ui`, `qa-business`, and the demo for a change a person sees |
 | `$deep-plan` | Pricing, billing, orders, approvals, permissions, migrations, integrations, a new contract, or an open reading | Plannotator gate with the deep plan panel. `$deep-execute` when the lanes are parallel and disjoint. | Same `deep-review` as `$simple-plan` | Same QA as `$simple-plan`, with `qa-business` on every flow |
 | `$address-pr-comments` | Review feedback on an open PR | none | The commenter | Rerun the tests of the change |
 
