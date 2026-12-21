@@ -60,7 +60,7 @@ done
 
 # --- Validate ---
 if [ "$VARIANT" = "auto" ]; then
-  VARIANT="$("${SCRIPT_DIR}/pick-variant.sh" "$SCOPE" "$PRIOR")"
+  VARIANT="$("${SCRIPT_DIR}/pick-variant.sh" "$SCOPE" "$PRIOR")" || err "pick-variant failed. Name a variant to skip the choice."
 fi
 VARIANT_FILE="${VARIANTS_DIR}/${VARIANT}.yml"
 [ -f "$VARIANT_FILE" ] || {
