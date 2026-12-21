@@ -26,7 +26,7 @@ From each file, extract only **conceptual knowledge** — the "why" and "what" b
 - "Why does X happen?" type of knowledge
 - Abstract mechanisms and how systems work conceptually
 
-**NEVER INCLUDE:**
+**Do not include:**
 - CLI commands, flags, or syntax
 - Step-by-step procedures or how-tos
 - Code snippets or implementation details

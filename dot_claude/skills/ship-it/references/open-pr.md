@@ -3,7 +3,7 @@
 **Create** (no `--update`):
 
 ```bash
-gh pr create \
+SHIP_IT=1 gh pr create \
   [--draft] \
   --title "$TITLE" \
   --body-file "$RUN_DIR/pr-body.md" \

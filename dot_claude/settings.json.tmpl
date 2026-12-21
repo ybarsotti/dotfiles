@@ -14,7 +14,21 @@
   "inputNeededNotifEnabled": true,
   "permissions": {
     "defaultMode": "bypassPermissions",
-    "denyInsteadOfPrompting": true
+    "denyInsteadOfPrompting": true,
+    "deny": [
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.production)",
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git stash drop *)",
+      "Bash(chezmoi apply*.claude/settings.json*)",
+      "Bash(chezmoi apply*.codex/config.toml*)",
+      "Bash(chezmoi apply*.codex/hooks.json*)",
+      "Bash(chezmoi apply*.gitconfig*)"
+    ]
   },
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
@@ -208,6 +222,16 @@
           {
             "type": "command",
             "command": "~/.claude/hooks/poll-guard.sh",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/pr-create-guard.sh",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/test-run-guard.sh",
             "timeout": 10
           },
           {

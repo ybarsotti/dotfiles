@@ -141,7 +141,7 @@ plan format on every run, then record it with `superpowers-invoke.sh "$RUN_DIR" 
    (`_shared/stages.md`), one PR each. Plan only the first stage now, and move the other stages
    to `## Stages`. Each review round reads the whole plan, and the user must read it at the gate.
 
-**TDD & mocking policy the plan MUST encode** (into `## TDD test list`): the build follows strict
+**TDD & mocking policy the plan has to encode** (into `## TDD test list`): the build follows strict
 red-green-refactor, and mocks **only the outermost boundaries** (network, 3rd-party APIs,
 clock/random). Inner services, repositories, and domain logic run **real** code in tests.
 
