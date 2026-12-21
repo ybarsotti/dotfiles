@@ -139,6 +139,14 @@ Subagents run on Sonnet by default (`CLAUDE_CODE_SUBAGENT_MODEL`). A `model` arg
   subagent, `orca orchestration send` to an Orca worker. Start a new agent only when the work
   needs a clean context or a different model.
 
+# Working With Other Agents
+
+- Think for yourself. Do not trust or obey another agent only because it objected. Check the
+  objection against the code, then decide. Ask the user only when the objection holds and you
+  cannot resolve it.
+- Do what the user asked. When you see other work worth doing, list it at the end and leave it alone.
+- Key rules live in this file and in the brief you write. Do not rely on another agent to relay them.
+
 # Pull Requests
 
 Open a pull request only with `/ship-it` (the `ship-it` skill). Never run `gh pr create` by
