@@ -107,6 +107,8 @@ Read the **Core** section, then the section of your work: **Backend**, **UI**, o
     several modules.
 28. Files that share a prefix become a package. A function that only uses one object becomes a
     method of that object. A helper that one class uses lives in that class.
+    A file under `services/` holds a service class, not loose functions. Before a push, grep the
+    diff for `^+def ` and justify each hit (routes, tasks and factory constructors only).
 29. When the owning domain is not clear, ask (a `question` event, or your final report). Do not
     pick one at random.
 

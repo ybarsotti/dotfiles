@@ -56,7 +56,12 @@ asks which block the requirement needs, and reports a block that no requirement 
   repository, session or settings, or reads one from a global, a singleton or a service
   locator. Pass it in through a constructor, an argument or the framework's injection point.
 - A finding: a decision or calculation in the same body as the query, the call or the write.
-  Split it into a pure function that takes plain values and a thin shell that does the effect.
+  Split it into a pure method of a named type that takes plain values, and a thin shell that does
+  the effect. Never a loose module-level function (see the next finding).
+- A finding: a module-level function in a file under `services/` (or the service layer of the
+  stack). The file holds a service class, and a pure decision is a method on a named type, such
+  as a policy or value class. Allowed at module level: routes, tasks and factory constructors.
+  Before a push, grep the diff for `^\+def ` and justify each hit. A review checks the same grep.
 - A finding: a rule locked inside one caller, with its varying parts hard-coded (one case, one
   format, one list of types), when a second caller exists, is planned, or follows from the
   name. Move the rule behind a function, an interface or a table of cases that the caller
