@@ -1,5 +1,8 @@
 # Workers in Orca
 
+> **Retired on 2026-12-21.** The user moved to Capy and T3 Code. Do not use this file. Use a T3
+> `delegate_task`, a Capy crew thread or the `Agent` tool. The text below stays for reference.
+
 The build chain starts its implementer and fixer agents as Orca workers when the session runs
 in Orca. Each worker is a child of this session: it gets its own pane, the user can watch it,
 and Orca wakes this session when the worker reports. Outside Orca, the chain uses its own

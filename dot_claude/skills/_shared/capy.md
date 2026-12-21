@@ -1,5 +1,8 @@
 # Running these skills in Capy
 
+The user left Orca on 2026-12-21 and works in Capy and T3 Code. Any "Orca worker" step in a
+skill means a Capy crew thread here.
+
 These skills were written for Claude Code. A Capy thread on this computer can run them,
 because it reads `~/.claude/skills/` through the shell. Read this file before the skill.
 When the skill and this file disagree, this file wins inside Capy.

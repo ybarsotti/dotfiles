@@ -161,12 +161,19 @@ when a design canvas exists.
 - The `push-guard.sh` hook refuses a docs-only push while CI runs, and a migration that
   conflicts with the base.
 
-# Agents in Orca
+# Where Agents Run
 
+The user left Orca on 2026-12-21 and works in Capy and T3 Code. Do not start Orca workers and
+do not run `orca` commands. In T3 Code, delegate with `delegate_task`. In Capy, use a crew
+thread. Elsewhere, use the `Agent` tool. Mentions of Orca in skills are dormant: when a skill
+says "Orca worker", use the route above.
+
+<!-- Retired on 2026-12-21. Kept for reference, not active:
 When `orca worktree current` resolves, start each agent that builds, fixes, runs QA or records
 a demo as an Orca worker, as `~/.claude/skills/_shared/orca-workers.md` describes. Use the
 `Agent` tool there only for read-only research and exploration. Outside Orca, use the `Agent`
 tool.
+-->
 
 # Test Runs — CI First
 

@@ -21,6 +21,10 @@ The user edits dotfiles on a work MacBook and on a Mac mini, and an agent runs o
 - After a pull that changes a target, apply that target (`chezmoi apply --force <file>`). Never apply `~/.claude/settings.json`, `~/.codex/config.toml`, `~/.codex/hooks.json` or `~/.gitconfig` from a pull: merge them by hand.
 - Tell the user, in one line, which commits came from the other Mac and what you applied.
 
+## Orca is retired
+
+The user moved from Orca to Capy and T3 Code on 2026-12-21. The Orca text in skills and hooks stays but is dormant. Do not start Orca workers. Delegate through T3 `delegate_task` or a Capy crew thread.
+
 ## Commands and skills also reach Codex
 
 - `~/.claude/commands` is the one source of slash commands. `run_after_14_sync_codex_prompts` copies them to `~/.codex/prompts`. Do not add a second copy.
