@@ -151,8 +151,11 @@ Once the ticket is clear and the branch exists, choose the planner. Read
 - `/simple-plan` for a small or medium change: one module, an existing pattern, no new contract.
 - `/deep-plan` for a large or risky change: business behavior, permissions, a migration, a
   third-party integration, or scope with more than one reasonable reading.
+- `/quick` for the smallest change: no UI, one module, about 5 files or fewer, one reasonable
+  reading. Run `/quick` in place of a planner.
+- `/hotfix` for an urgent defect in production, as `plan-routing.md` describes.
 
-Recommend one planner. Give the reason in one sentence. Stop and wait. The user confirms or
+Recommend one option. Give the reason in one sentence. Stop and wait. The user confirms or
 overrides, and an override needs no reason. Then run the chosen planner:
 
 ```

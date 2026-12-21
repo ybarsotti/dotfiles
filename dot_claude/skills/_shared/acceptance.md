@@ -46,6 +46,19 @@ workflow.sh done "$RUN_DIR/chain.md" acceptance "user approved: <the user's word
 The command refuses other evidence. Only the user can waive this step, with a message that
 names it: `workflow.sh skip <file> acceptance "user waived acceptance: <quote>"`.
 
+## Short form (`/quick` and `/hotfix`)
+
+`/quick` and `/hotfix` write only these parts of the page, with the same ids:
+
+1. `## Goal`, in one sentence.
+2. `## Requirements` and `## Business rules` (often "none"): a few ids, one behavior each.
+3. `## Acceptance criteria`: one Given/When/Then for each id. For `/hotfix`, one requirement
+   for each wrong behavior, and each criterion says `Fails today because:`.
+4. `## Edge cases`, each marked `Cover now`, `Fail loudly` or `Out of scope`.
+
+Skip `## How it will work`, `## Out of scope` and `## Open questions`. Section 2 (the
+agreement) and section 3 (the ids) still apply.
+
 ## 3. Carry the ids forward
 
 - The plan copies each `R`, `BR` and `EC` (`Cover now` or `Fail loudly`) id into its

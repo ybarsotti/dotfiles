@@ -72,8 +72,9 @@ between the trigger and the reply.
 - **`waiting`** — read `board.sh RUN_DIR` and wake the lane only when every lane in its
   `depends_on` has emitted `done`. An unsent wake strands the lane: it is an incident.
 - **`blocked` — contract drift.** A worker blocked on the contract means the contract is
-  wrong. A contract change goes to `AskUserQuestion` first (`_shared/after-approval.md`).
-  After approval: tell the affected lanes to pause, edit the contract,
+  wrong. A contract change is a decision, never a stop: take the decision with the least impact, record
+  it, and send it to the Inbox (`_shared/after-approval.md` stop cases, `_shared/delegate.md`
+  in delegate mode). Then: tell the affected lanes to pause, edit the contract,
   bump its semantic version, commit it, run `contract-bump.sh RUN_DIR <version>`, then `reply.sh RUN_DIR --all
   "<new version + summary>"`. The bump records the approved checkpoint that the gate compares
   the contract against.
@@ -103,7 +104,8 @@ acceptance commands → contract (`validate-contract.sh`) → run state (`valida
 **A failing `round-gate.sh` JSON is a hard gate: read the failed item, route the fix to the
 owning lane with `reply.sh`, rerun the gate — never advance the round on a failing gate.**
 `warn` items never block, but read each attribution warning before you commit. After 3 failed
-gates of one round, the gate refuses the round: `AskUserQuestion`.
+gates of one round, the gate refuses the round: report what is still open and ask through the
+Inbox (`_shared/after-approval.md`, stop cases).
 
 Run the gate only, not the full suites. The lane test commands are focused, and CI runs the
 full suites on the PR (`~/.claude/CLAUDE.md`, "Test Runs — CI First"). When the round passes,
@@ -113,7 +115,8 @@ Round 1 gets orchestrator review before anything reaches the human. Then bump
 `manifest.json`'s `round` and start the next round, or mark the build done
 (`workflow.sh done <step file> build "<round gate JSON path>, <commit>"`) and go to Phase 4.
 
-**After `max_rounds` rounds, stop and `AskUserQuestion`.** `round-gate.sh` refuses a round above
+**After `max_rounds` rounds, report what is still open and ask through the Inbox
+(`_shared/after-approval.md`, stop cases; `_shared/delegate.md` in delegate mode).** `round-gate.sh` refuses a round above
 the cap on its own.
 
 ## Phase 4 — The shared chain, through the lanes

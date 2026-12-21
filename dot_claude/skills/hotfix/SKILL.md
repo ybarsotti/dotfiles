@@ -60,6 +60,9 @@ ask the user once, in one message:
    - **none**: the red test and the focused tests are enough;
    - **qa-business** on the affected flow only, against the environment the user names;
    - **manual**: the user tests on the PR's environment.
+
+   Recommend **qa-business** when the fix touches billing, an order or a permission. Hotfix
+   allows such fixes, and a red test alone does not prove the business flow.
 3. Human review in Lynceus before the PR, yes or no. Recommend yes.
 
 Record the QA choice and the Lynceus choice in `$RUN_DIR/decisions.md`. Mark `acceptance`
@@ -109,13 +112,18 @@ proves it.
 ## 6. Review
 
 One `quick-reviewer` pass, as `/quick` step 4 describes
-(`~/.claude/skills/quick/SKILL.md`). Two rounds at most. Mark `review` done with
+(`~/.claude/skills/quick/SKILL.md`). Skip the risk-script sentence and the layer-table
+sentence of that step: the risk script stops on billing, order and permission diffs, which
+hotfix allows. Two rounds at most. Mark `review` done with
 `"<HEAD short sha>: <n> blocking found, <n> fixed, 0 open"`.
 
 ## 7. QA
 
 - **none**: `$W skip "$RUN_DIR/chain.md" qa "user chose no QA: <their words>"`.
 - **manual**: `$W skip "$RUN_DIR/chain.md" qa "user tests on the PR: <their words>"`.
+
+In delegate mode (`_shared/delegate.md`) there are no user words. Write
+`delegated: <recommended option>` as the reason, and take the recommended option of step 3.
 - **qa-business**: send HEAD to the environment worker. It runs the scenarios of the
   acceptance only, with a budget of 30 minutes, and writes a report with `GO` or `NO-GO` at
   HEAD. A failure goes back to step 5 with a new red test. Mark `qa` done with the report.
@@ -130,7 +138,7 @@ no other QA. Post the "before" and "after" recordings in the PR, each with its c
    `~/.claude/skills/ship-it/references/proofs.md` says, then
    `$W done "$RUN_DIR/chain.md" proof "$RUN_DIR/evidence.tsv"`.
 2. When the user chose Lynceus, present HEAD with the `lynceus:review` skill and act on the
-   feedback. Otherwise write `Lynceus skipped: "<their words>"` in `decisions.md`.
+   feedback. Otherwise write `Lynceus skipped: "<their words>"` in `decisions.md`. In delegate mode write `Lynceus deferred: delegate mode` instead (`_shared/delegate.md`).
 3. Run `/ship-it --no-codex --plan "$RUN_DIR/plan.md"`. Its chain gate accepts the hotfix
    review, the `qa` step and the `proof` step. Mark `pr` done with the PR URL.
 4. Report in 5 lines or fewer: the PR, the root cause, the red test, the QA result, the open

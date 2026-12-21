@@ -30,6 +30,7 @@ skill is installed, such as `implement` for `fb-execute-plan`, the answer is yes
 | The skill says | In Capy, do this |
 |---|---|
 | Start an Orca worker, or use the `Agent` tool | Start a Capy subagent. Use a Fresh machine for an agent that writes code, Shared for a read-only agent. |
+| An agent file in `~/.claude/agents` (`implementer-backend`, `fixer`, `qa-ui` ...) | A role skill of the same name in the Personal drive, made by `capy-skill-stubs`. The Captain names it in the brief (`$implementer-backend`). The thread reads it and applies the role itself, or hands it to a Capy subagent. |
 | Start a separate workstream | Ask the Captain for a crew thread. A crew thread never starts another crew thread. |
 | `model: "opus"`, or Sonnet by default | Set the model of each crew thread and subagent explicitly. Plans and designs: Opus 5.5 (Codex: `gpt-6.2-sol`). Code, fixes, QA and review: Sonnet 5.5 (Codex: `gpt-6.1-terra`). The `captain` skill defines a complex task. |
 | `AskUserQuestion` | Use Capy's `request_decision` (Needs you). A crew thread asks through its issue and the Captain. |

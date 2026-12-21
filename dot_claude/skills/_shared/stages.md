@@ -44,7 +44,7 @@ Classify each stage before you plan it in detail.
 
 | Class | When | Gate after the build |
 |---|---|---|
-| `full` | The stage changes a business rule, a permission, a migration, a public contract, an integration, or it removes a contract | The complete chain: `/deep-review`, QA, fixes |
+| `full` | The stage changes a business rule, a permission, a migration, a public contract, an integration, or it removes a contract | The complete chain: `/deep-review default` (the diff is high-risk, so the full panel; rule in `after-approval.md` step 2), QA, fixes |
 | `light` | Every other stage, for example a restyle, a layout, or a UI section on an existing contract | The visual pass of `_shared/ui-quality.md` section 11, then `/deep-review stage-light`, then QA on the changed screens |
 
 When the class is unclear, use `full`. The user can override the class. Record the override.

@@ -8,6 +8,7 @@
 #
 # Usage:
 #   workflow.sh init   <file> <flow> [--project DIR] [--plan PATH]
+#   workflow.sh plan   <file> <plan-path>         write or replace the "Plan:" line (proof needs it)
 #   workflow.sh add    <file> <id> <title> [--after <id>]
 #   workflow.sh done   <file> <id> <evidence>      evidence: an existing path, a URL or a command
 #                                                  proof: the evidence.tsv path; it must pass evidence-check.sh
@@ -27,7 +28,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FLOWS="${WORKFLOW_FLOWS_DIR:-$HERE/workflows}"
-# A step in this list cannot be skipped once a build step is done. The final deep review
+# A step in this list cannot be skipped once a build or fix step is done. The final deep review
 # always runs over code that was built.
 NOSKIP="review"
 
@@ -49,7 +50,7 @@ next_open() { rows "$1" | awk -F'\t' '$1 == " " { print $2 " — " $3; exit }'; 
 
 left_count() { rows "$1" | awk -F'\t' '$1 == " " || $1 == "~" || $1 == "!" { n++ } END { print n + 0 }'; }
 
-any_build_done() { rows "$1" | awk -F'\t' '$1 == "x" && $2 ~ /^build/ { f = 1 } END { exit !f }'; }
+any_build_done() { rows "$1" | awk -F'\t' '$1 == "x" && $2 ~ /^(build|fix)/ { f = 1 } END { exit !f }'; }
 
 log_line() {
   local file="$1" text="$2" next
@@ -182,6 +183,21 @@ earlier_constraints() {
     [ -s "$c" ] && list+="  $c"$'\n'
   done
   [ -z "$list" ] || printf 'Earlier constraints of this project. Read them before you plan, and copy each one that still holds:\n%s' "$list"
+}
+
+# Write the "Plan:" line in the header, after "Project:". Replace it when it exists.
+cmd_plan() {
+  local file="$1" plan="${2:-}" tmp
+  [ -n "$plan" ] || die "plan <file> <plan-path>"
+  tmp="$(mktemp)"
+  PLAN="$plan" awk '
+    /^## Steps/ { body = 1 }
+    !body && /^Plan: / { next }
+    { print }
+    !body && /^Project: / { print "Plan: " ENVIRON["PLAN"]; put = 1 }
+    END { exit !put }' "$file" >"$tmp" || { rm -f "$tmp"; die "no 'Project:' line in $file"; }
+  mv "$tmp" "$file"
+  log_line "$file" "plan $plan"
 }
 
 cmd_add() {
@@ -375,11 +391,12 @@ cmd_check() {
   exit 0
 }
 
-[ $# -ge 2 ] || { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ $# -ge 2 ] || { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 cmd="$1"; file="$2"; shift 2
 [ "$cmd" = init ] || [ -f "$file" ] || die "no step file $file. Run init first."
 case "$cmd" in
   init)   [ $# -ge 1 ] || die "init <file> <flow>"; cmd_init "$file" "$@" ;;
+  plan)   [ $# -ge 1 ] || die "plan <file> <plan-path>"; cmd_plan "$file" "$1" ;;
   add)    [ $# -ge 2 ] || die "add <file> <id> <title>"; cmd_add "$file" "$@" ;;
   done)   [ $# -ge 1 ] || die "done <file> <id> <evidence>"; cmd_done "$file" "$@" ;;
   skip)   [ $# -ge 1 ] || die "skip <file> <id> <reason>"; cmd_mark "$file" "$1" - skipped "${2:-}" ;;

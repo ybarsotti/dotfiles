@@ -1,5 +1,5 @@
 read|Read the task, the plan, implementer-rules (Core, Backend), external-services and ub-mode
-red|Write the failing tests and run them: they fail
+tdd-red|Write the failing tests and run them: they fail (a command and its result)
 code|Write the code of the task
 green|Run the test command of the task: it passes
 gates|Run the ub-mode gates on the changed files

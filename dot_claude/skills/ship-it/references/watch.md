@@ -47,5 +47,6 @@ cannot resolve alone becomes an Inbox question.
 In delegate mode, steps 4 and 6 do not ask. Follow `_shared/delegate.md`, then update the
 report and notify the user when the active stage ends.
 The watcher ends when the PR merges or closes (`PR_MERGED` or `PR_CLOSED`). It lives in this
-session: when the session ends, the watch ends, and the Hermes `CI watch` job covers Capy
-threads. Say which one covers the PR in the final report.
+session: when the session ends, the watch ends, and nothing else watches the PR (Hermes and Capy are paused).
+The fallback is the `pr-watch.sh` script and the `/pr-approved` checks. Say in the final report
+which one covers the PR.

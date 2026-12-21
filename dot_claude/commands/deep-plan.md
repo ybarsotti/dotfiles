@@ -37,7 +37,7 @@ plan" to stop at the approved plan.
 
 FLAGS
   --ticket KEY-123      explicit ticket key (else auto-detected from branch/commit)
-  --max-plan-iter N     cap plan review iterations (default 3, range 1-20)
+  --max-plan-iter N     cap plan review iterations (default 2, range 1-20)
   --no-codex            skip codex planner + codex reviewers (Claude/Sonnet only)
   --skip-grill          skip the grill-with-docs interview (recorded as skipped)
   --dry-run             print the plan of phases without spawning anything

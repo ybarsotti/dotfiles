@@ -1,5 +1,5 @@
 read|Read the task, the plan, implementer-rules (Core, UI), ~/.claude/skills/_shared/ui-quality.md (open it by that exact path), external-services and ub-mode. Mark done only with the line `ui-quality.md opened` in the evidence
-red|Write the failing tests and run them: they fail
+tdd-red|Write the failing tests and run them: they fail (a command and its result)
 code|Write the code of the task, with every UI state
 green|Run the test command of the task: it passes
 gates|Run the ub-mode gates on the changed files

@@ -77,6 +77,34 @@ A task is complex when it has business risk (the `$deep-plan` row), touches more
 six files, adds a contract, or has an open design. One crew thread plans on the planner
 model. A new crew thread, or a subagent of the planner, builds on the builder model.
 
+## Name the role skills in each brief
+
+A crew thread starts with your brief alone. Write the brief yourself, as the template below
+says. Then add the role skills that fit the work, by name, with `$`. Each role skill is a copy
+of one of the user's Claude Code agents, in the Personal drive. The thread reads the skill when
+the brief names it. One line in the brief is enough: "Read `$implementer-backend` in full and
+follow it for the build."
+
+| Kind of work | Role skills to name |
+|---|---|
+| Backend: API, model, migration, job | `$implementer-backend` |
+| UI: screen, component, state | `$implementer-frontend`; for a new screen also `$ui-designer` first and `$ux-writer` for the copy |
+| Full stack | Both `$implementer-backend` and `$implementer-frontend`. Split the plan into tasks that own disjoint files, one role per task. |
+| Fix a review or QA finding | `$fixer` |
+| Review a plan before code | `$plan-reviewer` |
+| Review a small diff | `$quick-reviewer`; the panel is `$deep-review` |
+| QA of business rules | `$qa-business` |
+| QA of a screen against its design | `$qa-ui` |
+| Security or architecture check | `$security-auditor`, `$architecture-critic` |
+
+- A thread that mixes work (UI and backend in one task) gets every matching role skill. Say in
+  the brief which files each role owns.
+- The brief still carries the task, the route and the checklist. A role skill never replaces it.
+- The model rule above applies: builders and QA on the builder model, `$ui-designer`,
+  `$plan-reviewer` and `$architecture-critic` on the planner model.
+- A role skill is an upload from `capy-skill-stubs`. When the user edits an agent, the new
+  text reaches the Personal drive only after they upload the folder again.
+
 ## Hand off from the planner to the executor
 
 The model that executes does not know your route unless the brief states it. A brief that says

@@ -83,13 +83,17 @@ Write the user's request, in their words, to `$RUN_DIR/request.md`.
       Each accepted id gets the test or the command that proves it.
 4. **Eligibility again.** Run the risk script of section 1 on the plan's files.
 5. **One plan review, no wait.** Start the `plan-reviewer` agent once (`lens: backend`, round 1)
-   with the plan, `$RUN_DIR/context.md` and `$RUN_DIR`. Apply each CRITICAL and HIGH finding.
+   with the plan, `$RUN_DIR/context.md` and `$RUN_DIR`. Tell it that the quick format applies:
+   the plan has only Goal, Where the code goes, Tasks and Evidence map, with no header, Global
+   Constraints or Review Focus. Do not fail the plan for those missing parts. Apply each CRITICAL and HIGH finding.
    Record a finding that you do not apply, with the reason, under `## Open findings` in the
    plan. There is no second round. Mark `scope` done with the plan path and the verdict file.
 6. **One gate.** Open the acceptance and the plan as one review, in the background:
    `plannotator annotate "$RUN_DIR/acceptance.md" "$RUN_DIR/plan.md" --gate`. This is the only
    point where `/quick` waits. Apply the annotations and gate again until a pass returns none.
    Mark `acceptance` done with `user approved: <their words or the gate output>`.
+   In the same message, ask once: human review in Lynceus before the PR, yes or no. Recommend
+   yes. Record the answer in `$RUN_DIR/decisions.md`. This is not a second wait.
 
 ## 3. Build
 
@@ -134,6 +138,11 @@ requirement has no passing proof at HEAD. Fix the gap. Do not tell the user that
 done before this step passes.
 
 ## 6. PR
+
+When the user chose Lynceus, present HEAD with the `lynceus:review` skill and act on the
+feedback. Otherwise write `Lynceus skipped: "<their words>"` in `decisions.md`. In delegate mode
+write `Lynceus deferred: delegate mode` instead (`_shared/delegate.md`). `/ship-it` needs one of
+these lines.
 
 Run `/ship-it` with `--plan "$RUN_DIR/plan.md"`. Its chain gate accepts the `/quick` review
 and the `proof` step in place of `/deep-review` and QA. Mark `pr` done with the PR URL. Report

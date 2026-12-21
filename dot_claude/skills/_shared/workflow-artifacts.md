@@ -94,10 +94,11 @@ check.
    |---|---|---|---|
    | `deep-plan` verdicts (`$RUN_DIR/verdict-<persona>-iter<N>.json`, last round) | architect, flow-mapper, qa, ticket-matcher | — | project-developer |
    | `simple-plan` Phase 3 | — | `ponytail:ponytail-review` | project fit |
-   | `deep-review` run (`~/.claude/deep-review-runs/<RUN_ID>/`) | correctness | simplicity | project-fit |
+   | `deep-review` run, variant `default` (`~/.claude/deep-review-runs/<RUN_ID>/`) | correctness | simplicity | project-fit |
 
    Before you reuse a `deep-review` run that this session did not just finish, run
    `~/.claude/skills/deep-review/scripts/check-stale.sh <run dir>`. Reuse it only on exit 0.
+   Reuse a run for these roles only when its variant is `default`. A `single` run has one reviewer, persona id `single`. That reviewer covers all three roles. Use its result for all three checks, and the evidence line of each check must say "one `single` reviewer covers correctness, simplicity and repo-rules". Which variant to run: `after-approval.md` step 2.
 2. For each role with no results, start one `Agent`. Send all of them in one message, so they
    run in parallel. Give each agent the plan or the diff, and its persona:
    - correctness: `~/.claude/skills/deep-review/personas/correctness.md`;

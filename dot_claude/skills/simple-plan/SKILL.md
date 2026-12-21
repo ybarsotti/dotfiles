@@ -13,7 +13,7 @@ and still respects the project's patterns, its frameworks, and strict typing.
 `simple-plan` plans, and after your approval it drives the build to an open PR through
 `~/.claude/skills/_shared/after-approval.md`. The planning session does not write production code.
 
-`simple-plan` runs one drafter, one or two `plan-reviewer` agents, and at most three review
+`simple-plan` runs one drafter, one or two `plan-reviewer` agents, and at most two review
 rounds. It plans **one
 task**, never a programme of work.
 
@@ -65,10 +65,10 @@ path is an assumption, and you must mark it **unknown**.
 
 ## Phase 0.5 — Recommend the pipeline, and wait for the answer
 
-The brief now says how large the change really is. Recommend `simple-plan` or `/deep-plan`
+The brief now says how large the change really is. Recommend `/quick` (the fastest path), `/hotfix` (an urgent defect in production), `simple-plan` or `/deep-plan`
 with the criteria of `~/.claude/skills/_shared/plan-routing.md`, and follow the question rules
 there. Record the exchange in the plan's front matter. When the caller already asked it, for
-example `jira-workflow`, do not ask again: record the user's answer from that exchange. When the user picks `/deep-plan`, stop
+example `jira-workflow`, do not ask again: record the user's answer from that exchange. When the user picks `/deep-plan`, `/quick` or `/hotfix`, stop
 this run and say so; do not plan the task twice.
 
 ## Phase 0.7 — Agree on acceptance, before any plan
@@ -184,6 +184,7 @@ After the plan is saved, record its path:
 ```bash
 PLAN_PATH=docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md
 printf '%s\n' "$PLAN_PATH" > "$RUN_DIR/plan.md"
+$W plan "$RUN_DIR/chain.md" "$PLAN_PATH"   # writes the Plan: line that `$W done ... proof` needs
 ```
 
 Every later phase reads the plan from `$PLAN_PATH`.

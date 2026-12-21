@@ -1,6 +1,6 @@
 # deep-review
 
-Multi-agent peer review skill. Dispatches N reviewer personas (mix of Claude and Codex, headless) against a diff, then aggregates their findings into a single consolidated report.
+Multi-agent peer review skill. The default variant, `single`, starts one Codex reviewer that reads every persona file in one prompt. The `default` variant starts ten reviewer personas (Claude and Codex, headless). Both write one consolidated report.
 
 ## Quick start
 
@@ -9,13 +9,12 @@ Multi-agent peer review skill. Dispatches N reviewer personas (mix of Claude and
 cd ~/your-project
 
 # 2. Run the slash command from Claude Code
-/deep-review                              # default: 32 reviewers (16 personas × both models), branch vs main
+/deep-review                              # default variant `single`: 1 reviewer, branch vs main
+/deep-review default                      # the full panel: 10 personas, each once
 /deep-review --dry-run                    # preview the plan without spending tokens
-/deep-review --reviewers 16 --ratio 8:8   # cheaper: each persona once on one model
-/deep-review --reviewers 4  --ratio 2:2   # quick pass with 4 reviewers
 
 # 3. Pick a different lens
-/deep-review security-focused             # all 10 personas wear security hats
+/deep-review security-focused             # security lenses
 /deep-review adversarial-debate           # 5 dimensions × approver-vs-rejecter pairs
 
 # 4. Review a specific PR or file
@@ -38,16 +37,17 @@ SKILL.md (this skill — orchestrates)
 scripts/dispatch.sh  — parses args, builds run dir, fans out, aggregates
    ├── scripts/collect-context.sh  — git diff + repo metadata + linked Jira/Linear task
    ├── scripts/reviewer.sh         — runs ONE reviewer (claude -p OR codex exec)
-   └── scripts/aggregate.sh        — single claude -p call to consolidate findings
+   └── scripts/aggregate.sh        — builds report.md; `claude -p` only for variants that do not record findings
 ```
 
-All reviewers run **headless in background** (no Orca terminals, no UI clutter). Claude-side reviewers and the aggregator both run on **Sonnet**; the Codex side runs on Codex. Each reviewer's prompt is a **fixed file** at `personas/<id>.md` — the orchestrator never writes reviewer prompts; the dispatcher loads the file and appends the variant's role/focus + output schema. After aggregation, the skill runs a `/simplify` cleanup pass on the reviewed scope.
+All reviewers run **headless in background** (no Orca terminals, no UI clutter). Claude-side reviewers run on **Sonnet**; the Codex side runs on Codex. Each reviewer's prompt is a **fixed file** at `personas/<id>.md` — the orchestrator never writes reviewer prompts; the dispatcher loads the file and appends the variant's role/focus + output schema. A variant with `record_findings: true` (`single` and `default`) has each reviewer append findings with `scripts/record.sh`. `report.sh` then builds `report.md` from `findings.jsonl`. This step makes no aggregator call. After the report, the skill runs a `/simplify` cleanup pass on the reviewed scope.
 
 ## Variants
 
 | Variant | When to use |
 |---------|-------------|
-| `default` | General PR review with 10 fixed lenses, each run once — `security`, `senior-backend` (data flow, schema and query performance, observability), `senior-frontend` (component quality, accessibility, responsiveness, design fidelity), `ui-ux` (project UI patterns, usability, componentization, motion), `correctness` (edge cases, concurrency, test coverage), `architecture` (structure and type precision), `simplicity` (over-engineering and reinvention), `project-fit` (repo rules, docs, layout and naming, task scope), `shortcut-watchdog` (work claimed against work done), `test-quality` (needed, well built, right boundary; only when test files change) |
+| `single` (the default) | One Codex reviewer. It reads the persona files of `default` as sections of one prompt (`bundle: default`) and leaves out a persona whose `only_when_changed` matches no changed file. Its persona id is `single`. It covers every lens, but a run of it is not ten separate results |
+| `default` | The full panel. General PR review with 10 fixed lenses, each run once — `security`, `senior-backend` (data flow, schema and query performance, observability), `senior-frontend` (component quality, accessibility, responsiveness, design fidelity), `ui-ux` (project UI patterns, usability, componentization, motion), `correctness` (edge cases, concurrency, test coverage), `architecture` (structure and type precision), `simplicity` (over-engineering and reinvention), `project-fit` (repo rules, docs, layout and naming, task scope), `shortcut-watchdog` (work claimed against work done), `test-quality` (needed, well built, right boundary; only when test files change) |
 | `stage-light` | A `light` stage of a staged feature (`_shared/stages.md`): `senior-frontend`, `ui-ux`, `simplicity`, `shortcut-watchdog` |
 | `security-focused` | Anything touching auth, payments, secrets, or external input |
 | `adversarial-debate` | When you want strong arguments both ways before merging a contentious change |
@@ -86,16 +86,11 @@ personas:
 
 ## Cost guardrails
 
-Each reviewer uses roughly **3-8k input + 1-3k output tokens**. The default runs 32 reviewers plus one aggregator.
+The default variant `single` runs one reviewer on Codex. This variant keeps Claude quota free.
 
-Reviewer calls use roughly **128-352k tokens** before aggregation. The aggregator adds synthesis cost based on reviewer output size.
+The `default` variant runs 10 reviewers, each persona once. Each one uses roughly **3-8k input + 1-3k output tokens**. It makes no aggregator call. Codex runs security, architecture, correctness, senior-backend and shortcut-watchdog. Claude runs the other five.
 
-The default runs each of 16 personas once on Claude and once on Codex. The aggregator surfaces cross-model disagreements.
-
-For lighter passes:
-- `--reviewers 16 --ratio 8:8` — each persona once, about half the reviewer-call cost
-- `--reviewers 4 --ratio 2:2` — quick triage during iteration
-- `--dry-run` — preview the plan and estimated cost before paying
+Use `--dry-run` to preview the plan and the estimated cost before you pay. `--reviewers` and `--ratio` change the run only for personas with `runner: any`. A persona run twice duplicates its findings, so use them with care.
 
 The Claude side runs on Sonnet; the Codex side runs `gpt-6.1-terra` with `model_reasoning_effort=medium` (ignores the `~/.codex/config.toml` default, so review depth doesn't drift with your interactive config). Override per run:
 
@@ -103,7 +98,7 @@ The Claude side runs on Sonnet; the Codex side runs `gpt-6.1-terra` with `model_
 DEEP_REVIEW_CODEX_MODEL=gpt-6.1-sol DEEP_REVIEW_CODEX_EFFORT=high /deep-review
 ```
 
-Valid efforts: `none|minimal|low|medium|high|xhigh|max`. xhigh costs more tokens and time per Codex reviewer — drop to `high` for quick passes. The aggregator uses Sonnet because synthesis quality matters most.
+Valid efforts: `none|minimal|low|medium|high|xhigh|max`. xhigh costs more tokens and time per Codex reviewer — drop to `high` for quick passes.
 
 ## Linked task awareness
 
@@ -139,7 +134,7 @@ pull request scope runs none of them.
 
 ## Cross-tool
 
-This skill lives in `~/.claude/commands/` so it's invoked from Claude. The reviewers themselves run as background subprocesses — half use `claude -p` (default), half use `codex exec`. Switching the orchestrator from Claude to Codex needs an equivalent command file under Codex's prompts directory (not yet built — phase 2).
+This skill lives in `~/.claude/commands/` so it's invoked from Claude. The reviewers themselves run as background subprocesses — `single` uses `codex exec`, and `default` splits its personas between `claude -p` and `codex exec`. Switching the orchestrator from Claude to Codex needs an equivalent command file under Codex's prompts directory (not yet built — phase 2).
 
 ## Troubleshooting
 
@@ -165,7 +160,8 @@ This skill lives in `~/.claude/commands/` so it's invoked from Claude. The revie
 │   ├── reviewer.sh                   # runs ONE reviewer
 │   └── aggregate.sh                  # consolidates results
 └── variants/
-    ├── default.yml                   # 16 personas, multi-perspective
+    ├── single.yml                    # 1 reviewer, bundles the persona files of default (the default variant)
+    ├── default.yml                   # 10 personas, the full panel
     ├── stage-light.yml               # 4 personas, light stage of a staged feature
     ├── security-focused.yml          # 10 personas, security lens
     └── adversarial-debate.yml        # 5 approver-vs-rejecter pairs

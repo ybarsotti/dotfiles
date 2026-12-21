@@ -6,10 +6,11 @@ description: Use when invoked via /deep-plan, or for a large or risky change (bu
 # deep-plan
 
 You are the **orchestrator** of a multi-agent **deep-planning** pipeline. Your job is to
-coordinate planning and review, then present an approved plan and hand off. You do **not**
-draft the plan yourself, and you do **not** build, review the code, or open the PR — those
-happen in the **execution phase**, driven by `/deep-execute` after approval. deep-plan parses
-args, dispatches agents, aggregates verdicts, presents checkpoints, and hands off.
+coordinate planning and review, then present an approved plan. You do **not** draft the plan
+yourself. During Phases 0 to 3 you write no production code. After approval, the later phases
+of this skill pick an executor (`_shared/plan-routing.md`) and run the chain of
+`_shared/after-approval.md`: build, review, QA and the PR. The executor builds the code.
+deep-plan parses args, dispatches agents, aggregates verdicts, presents checkpoints, and hands off.
 
 
 **Delegate mode is the default.** Read `~/.claude/skills/_shared/delegate.md` first. It answers every question and gate of this skill for the user, unless the user asked for the interactive mode ("interativo", "espera por mim", `--interactive`).
@@ -76,7 +77,8 @@ this artifact when present.
 ## Phase 0.4 — Is this the right pipeline?
 
 When the change meets the lean criteria of `~/.claude/skills/_shared/plan-routing.md`, recommend
-`/simple-plan` and follow the question rules there. When it is large but splits into slices that
+`/quick` (the fastest path, no UI, one module), `/hotfix` (an urgent defect in production) or
+`/simple-plan`, and follow the question rules there. When it is large but splits into slices that
 ship in one PR, recommend stages (`_shared/stages.md`) in the same question. Say nothing when the
 change is genuinely large with no such slices. Read `references/phase-0-details.md` before you ask.
 
@@ -222,6 +224,7 @@ The approval is the go. Pick **how** to build, then build.
    `fail` goes back to `finalize-plan.sh`. Never offer option A on a plan that `init-run.sh` rejects.
 2. **Publish and stamp:** `PLAN=$(publish-plan.sh "$RUN_DIR" "$PROJECT_ROOT/docs/superpowers/plans/YYYY-MM-DD-<slug>")`,
    per `_shared/spec-evidence.md` sections 1-2. Commit the folder. `$PLAN` is the plan from here on.
+   Then run `workflow.sh plan "$RUN_DIR/chain.md" "$PLAN"`. It writes the `Plan:` line that `workflow.sh done ... proof` needs.
 3. Write `$RUN_DIR/execution-recommendation.md`: recommendation first, then the options this
    harness offers. Pick with the executor section of `_shared/plan-routing.md`. Show it, then run
    it without a question. Option C asks its ultracode question here, before Phase 4.

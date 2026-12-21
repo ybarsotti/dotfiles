@@ -8,7 +8,7 @@ subagents, as before.
 This file applies to the implementer of each task in `implement`, to the fixer agent of
 `after-approval.md` sections 2 and 6, and to the fresh implementer that `/deep-execute` starts
 for a file that no lane owns. `/deep-execute` lanes already run in Orca terminals through
-`orca-launch.sh`. QA agents stay subagents.
+`orca-launch.sh`.
 
 ## 1. Choose the mode
 

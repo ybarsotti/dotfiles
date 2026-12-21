@@ -175,5 +175,36 @@ ok "red refuses a test that fails to load" '! "$W" done "$H" red "$TMP/load.log"
 printf 'FAILED test_refund - assert 0 == 1\nexit=1\n' > "$TMP/red.log"
 ok "red accepts a test that fails on the defect" '"$W" done "$H" red "$TMP/red.log" >/dev/null 2>&1 && grep -q "^- \[x\] red " "$H"'
 
+# Bug 3: a hotfix has a fix row, not a build row. Review and proof stay unskippable after it.
+H2="$TMP/test-runs/h2/chain.md"
+"$W" init "$H2" hotfix --project /p --plan /p/plan.md >/dev/null
+ok "hotfix: review can be skipped before the fix" '"$W" skip "$H2" review "plan only" >/dev/null && "$W" todo "$H2" review >/dev/null'
+"$W" done "$H2" fix "abc123" >/dev/null
+ok "hotfix: review cannot be skipped after fix is done" '! "$W" skip "$H2" review "no time" 2>/dev/null'
+ok "hotfix: proof cannot be skipped after fix is done" '! "$W" skip "$H2" proof "no time" 2>/dev/null'
+
+# The implementer flows use tdd-red (a command and its result), not the global red handler.
+for flow in implementer-backend implementer-frontend; do
+  I="$TMP/test-runs/i-$flow/chain.md"
+  "$W" init "$I" "$flow" >/dev/null
+  ok "$flow has a tdd-red step and no red step" 'grep -q "^- \[ \] tdd-red " "$I" && ! grep -q "^- \[.\] red " "$I"'
+  ok "$flow: tdd-red accepts a command and its result" '"$W" done "$I" tdd-red "pytest tests/test_a.py: 2 failed, exit=1" >/dev/null 2>&1'
+done
+
+# Bug 1: "plan" writes or replaces the Plan line, so proof works after a plan skill ran init without --plan.
+N="$TMP/test-runs/n1/chain.md"
+"$W" init "$N" simple-plan --project "$R" >/dev/null
+ok "no Plan line before the plan subcommand" '! grep -q "^Plan: " "$N"'
+ok "proof refuses a run with no Plan line" '! "$W" done "$N" proof "$E" 2>/dev/null'
+"$W" plan "$N" "$R/plan.md" >/dev/null
+ok "plan writes the Plan line after Project" '[ "$(grep -c "^Plan: " "$N")" = 1 ] && grep -qx "Plan: $R/plan.md" "$N" && [ "$(sed -n 4p "$N")" = "Plan: $R/plan.md" ]'
+"$W" plan "$N" "$R/plan.md" >/dev/null
+ok "plan is idempotent" '[ "$(grep -c "^Plan: " "$N")" = 1 ]'
+"$W" plan "$N" "$R/other.md" >/dev/null
+ok "plan replaces an earlier Plan line" '[ "$(grep -c "^Plan: " "$N")" = 1 ] && grep -qx "Plan: $R/other.md" "$N"'
+"$W" plan "$N" "$R/plan.md" >/dev/null
+ok "proof passes once the plan subcommand ran" '"$W" done "$N" proof "$E" >/dev/null 2>&1'
+ok "plan keeps the steps intact" 'grep -q "^- \[x\] proof " "$N" && grep -q "^## Steps" "$N"'
+
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

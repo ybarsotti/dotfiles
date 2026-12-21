@@ -12,7 +12,10 @@ two disagree, `CREW.md` wins.
 
 1. Read `~/.claude/skills/_shared/capy.md`. It says how the skills run in Capy.
 2. Read your issue, the brief from the Captain, and the repository `AGENTS.md` or `CLAUDE.md`.
-3. Run the skill that the Captain named (`$quick`, `$simple-plan`, `$deep-plan`). Run every
+3. Read each role skill that the brief names (`$implementer-backend`, `$implementer-frontend`,
+   `$fixer`, `$quick-reviewer` and the others) in full. Follow it for that part of the work. The
+   brief and the checklist still decide the route.
+4. Run the skill that the Captain named (`$quick`, `$simple-plan`, `$deep-plan`). Run every
    step of it. Skip a step only when the user's words name that step.
 
 ## The checklist is the task

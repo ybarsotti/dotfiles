@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Write one Capy skill stub for each Claude Code skill and command on this computer.
 
+Each Claude Code agent (~/.claude/agents/*.md) becomes a full-copy role skill, so a Captain brief
+can name `$implementer-backend` and the crew thread loads the role on demand.
+
 Capy lists skills from the repository and from its drives, not from ~/.claude. A plugin skill
 runs only on cloud machines. So each stub goes to skills/<name>/SKILL.md in the Personal
 drive: it carries the real description, and its body points the thread to the real file.
@@ -70,6 +73,27 @@ description: "{desc}"
 """
 
 
+def role_skill(name: str, desc: str, text: str) -> str:
+    """A Claude Code agent file becomes a full-copy Capy skill: a crew thread applies the role."""
+    desc = " ".join(desc.split())
+    if len(desc) > MAX_DESC:
+        desc = desc[: MAX_DESC - 3] + "..."
+    desc = desc.replace('"', "'")
+    body = re.sub(r"^---\n.*?\n---\n", "", text, flags=re.S)
+    return f"""---
+name: {name}
+description: "{desc}"
+---
+{MARK}
+Role skill. A crew thread applies this role when its brief names `${name}`. Read it in full.
+You are a Capy thread, not a Claude Code subagent: where the role says "never commits" or "edits
+only the files that the task names", follow the brief. The thread commits and pushes as the brief
+says. Where a path says `~/.claude/...`, read it on this computer. Where the role says Orca or the
+`Agent` tool, use a Capy subagent as `~/.claude/skills/_shared/capy.md` says.
+
+{body}"""
+
+
 def main() -> None:
     shutil.rmtree(OUT, ignore_errors=True)
     stubs: dict[str, str] = {}
@@ -83,6 +107,11 @@ def main() -> None:
         if name in stubs or name in SKIP | BUILT_IN:
             continue  # A skill of the same name already covers the command.
         stubs[name] = stub(name, description(f.read_text()), f"~/.claude/commands/{f.name}", "command")
+    for f in sorted((HOME / ".claude/agents").glob("*.md")):
+        name = f.stem
+        if name in stubs or name in SKIP | BUILT_IN:
+            continue
+        stubs[name] = role_skill(name, description(f.read_text()), f.read_text())
     for name, text in stubs.items():
         (OUT / name).mkdir(parents=True)
         (OUT / name / "SKILL.md").write_text(text)

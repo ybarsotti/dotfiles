@@ -29,6 +29,9 @@ Take the recommended option. Record it in `decisions.md` as
 - **A question with a recommendation** (the pipeline, the planner, the grill, stages, the
   `/hotfix` question): the recommendation is the answer. With no recommendation, choose with
   the order of `inbox.md`, "Decisions during a build chain".
+- **The `/hotfix` QA choice:** there are no user words to quote. Record the skip of `qa` as
+  `delegated: <recommended option>`, never as `user chose no QA: <words>`. The recommendation
+  is qa-business for a billing, order or permission fix.
 - **Acceptance approval:** mark `acceptance` done with
   `user approved: delegated "<the user's words>"`.
 - **The canvas:** do not wait for the user's look. The `qa-ui` parity check still runs.

@@ -31,7 +31,7 @@ the example of `post-implementation.md`.
 
 For the three reviewer roles (correctness, simplicity, repo-rules):
 
-- Reuse the `deep-review` run that the caller passed in, or the last run on this branch. Check
+- Reuse the `deep-review` run that the caller passed in, or the last run on this branch, per role only when its variant is `default`. A `single` run has one reviewer for all three roles, and the evidence line of each check must say so. Check
   that it is current with `check-stale.sh`, as the reference says. Do not review a second time.
 - Start one `Agent` for each role with no results. Send them in one message. Give each agent
   the diff `git diff "$(git merge-base "$BASE" HEAD)"..HEAD` and its persona.

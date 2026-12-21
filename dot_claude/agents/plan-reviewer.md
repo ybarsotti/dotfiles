@@ -68,6 +68,9 @@ Check every item for your lens. A finding states the problem, the evidence and t
    HIGH finding: the user decides it, not the plan.
 1. **Plan format.** The plan follows `plan-format.md`: header, Global Constraints, Review
    Focus, file structure, tasks with Files, Interfaces and test steps. No step decides nothing.
+   A plan marked quick (a `/quick` run) uses the quick format: Goal, Where the code goes,
+   Tasks and Evidence map only. Do not fail it for the missing header, Global Constraints or
+   Review Focus.
 2. **Types.** Each new type, signature, schema and contract is exact and strict. No `any`, no
    untyped dict or JSON where a type fits. Names and types match across tasks. Each new
    nullable field says what `None` means. A new input reaches every call site that needs it,

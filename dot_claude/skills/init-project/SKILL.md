@@ -210,8 +210,9 @@ requests, and it protects `main` with the required check `all-green` (a private 
 free account cannot have it: say that `all-green` is then not enforced). Tell the user that the
 first release PR appears after the first Conventional Commit on `main` that touches an app.
 
-Then watch the first CI run of `main` (`gh run watch <id> --exit-status` for `ci` and
-`security`). A red run is a failure of the green loop: read `gh run view <id> --log-failed`,
+Then watch the first CI run of `main` for `ci` and `security`. Never poll it in the
+foreground (`poll-guard.sh` refuses it). Use the wait method of `_shared/after-approval.md`,
+"Waiting": the `Monitor` tool, or a background command with `run_in_background: true`. A red run is a failure of the green loop: read `gh run view <id> --log-failed`,
 fix the cause in the project, record each template defect for the final report, and push
 again. The project is done only when both runs are green.
 

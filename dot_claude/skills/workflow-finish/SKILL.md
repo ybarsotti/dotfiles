@@ -25,7 +25,7 @@ sections "Shared commands", "Run the verifier", "Field rules", and the example o
 1. Run the project's test command, for example `just test`. Record the command and the counts
    as the `tests` check.
 2. Review the diff with the three reviewer roles (correctness, simplicity, repo-rules), as the
-   reference says. Reuse a current `deep-review` run when one exists. Otherwise start one
+   reference says. Reuse a current `deep-review` run of variant `default` when one exists. A `single` run has one reviewer for all three roles, and each evidence line must say so (`_shared/workflow-artifacts.md`, "The three reviewer roles"). Otherwise start one
    `Agent` for each role, in one message, with the diff
    `git diff "$(git merge-base "$BASE" HEAD)"..HEAD` and its persona.
 3. Split the repo-rules result by rule kind. Write the `technical-rules` and

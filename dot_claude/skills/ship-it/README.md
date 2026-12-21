@@ -55,5 +55,5 @@ Run artifacts (writer input, draft, codex review, final body) persist at
 ## Depends on
 
 - `gh` (authenticated), `git`, and `codex` (unless `--no-codex`).
-- Mirrors flag patterns from `deep-review/scripts/executable_reviewer.sh` and opener logic
+- Mirrors flag patterns from `deep-review/scripts/reviewer.sh` and opener logic
   from `deep-plan/scripts/executable_pr-open.sh`.
