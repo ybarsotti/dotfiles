@@ -9,7 +9,7 @@
 # A STDIO server runs its own command. An HTTP server runs through `mcp-remote`, which turns it
 # into a STDIO server and sends the headers.
 #
-# Usage: mcp-from-claude <server name in ~/.claude.json>
+# Usage: [MCP_OAUTH_CLIENT_ID=<id>] mcp-from-claude <server name in ~/.claude.json>
 set -euo pipefail
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 
@@ -28,6 +28,11 @@ if [ -z "$url" ] || [ "$(jq -r '.type // "stdio"' <<<"$cfg")" = stdio ]; then
 fi
 
 args=(-y mcp-remote@0.18.1 "$url" --transport "$( [ "$(jq -r .type <<<"$cfg")" = sse ] && echo sse-only || echo http-only )")
+# Some servers reject the dynamic client registration that mcp-remote sends (no Origin header).
+# Register a public client once by hand, then pass its id here: MCP_OAUTH_CLIENT_ID=<id>.
+if [ -n "${MCP_OAUTH_CLIENT_ID:-}" ]; then
+  args+=(--static-oauth-client-info "{\"client_id\":\"$MCP_OAUTH_CLIENT_ID\"}")
+fi
 # Header values go through the environment, so no token shows in `ps`. mcp-remote expands ${VAR}.
 i=0
 while IFS=$'\t' read -r k v; do
