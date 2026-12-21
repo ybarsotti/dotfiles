@@ -14,7 +14,7 @@ record_findings: true
 # test quality.
 # Each persona body is the fixed file at personas/<id>.md.
 #
-# These eight replaced a sixteen-persona panel that ran each persona twice. Every merge below removed a real overlap:
+# These ten replaced a sixteen-persona panel that ran each persona twice. Every merge below removed a real overlap:
 #   senior-backend   absorbed db-performance and error-handling-observability
 #   senior-frontend  absorbed design-fidelity
 #   correctness      absorbed edge-cases, concurrency-races and test-coverage

@@ -26,8 +26,9 @@ gets a chance to invent a finding.
 VARIANT (positional, optional, default: "single")
   single              ONE reviewer (Codex) that reads every persona file of `default` in one
                       prompt. Temporary default while the benchmark compares it with the panel
-  default             the full panel: 8 personas, each run once: security, senior-backend, senior-frontend,
-                      ui-ux, correctness, architecture, simplicity, project-fit
+  default             the full panel: 10 personas, each run once: security, senior-backend, senior-frontend,
+                      ui-ux, correctness, architecture, simplicity, project-fit,
+                      shortcut-watchdog, test-quality
   code-judo           opt-in structural review: is there a dramatically simpler shape for
                       this change? Two personas, at most 3 findings, none below MEDIUM
   security-focused    every persona reviews through an OWASP/security lens
@@ -43,6 +44,9 @@ FLAGS
   --timeout <secs>    per-reviewer timeout (default: 600)
   --sarif             also write findings.sarif for GitHub code scanning
   --no-simplify       skip the /simplify cleanup pass that runs after the report by default
+  --no-fix            report only: skip the fixer pass that runs before /simplify
+  --lens <path>       a review skill the repository owns (repeatable, at most 2; try --dry-run)
+  --prior <run dir>   an earlier run; its findings list what the fix addresses
   --keep-artifacts    don't delete the run dir after completion
   --dry-run           print the plan without spawning reviewers
 
@@ -88,10 +92,9 @@ There is no per-reviewer verdict. Severity decides it: any CRITICAL is `REJECT`,
 
 ```bash
 /deep-review                                    # ONE reviewer (single), current branch
-/deep-review default                            # the full panel, 8 personas
+/deep-review default                            # the full panel, 10 personas
 /deep-review security-focused                   # security lens
 /deep-review --scope PR-1234 --sarif            # review a GitHub PR, emit SARIF
-/deep-review default --ratio 8:0                # Claude only, no Codex
 /deep-review code-judo                          # when a change looks more complex than the problem
 /deep-review --dry-run                          # preview without executing
 ```
@@ -99,7 +102,7 @@ There is no per-reviewer verdict. Severity decides it: any CRITICAL is `REJECT`,
 ### Cost awareness
 
 Each reviewer uses roughly 3-8k input tokens and 1-3k output tokens. The default variant
-(`single`) runs 1 reviewer. The `default` variant runs 8 reviewers; both make **no aggregator call**, because the report is built by `jq`.
+(`single`) runs 1 reviewer. The `default` variant runs 10 reviewers; both make **no aggregator call**, because the report is built by `jq`.
 
 The panel this replaced ran 16 personas twice each, so 32 reviewers plus an aggregator. Raise
 `--reviewers` only when a diff is large or risky enough to earn a second opinion per persona,

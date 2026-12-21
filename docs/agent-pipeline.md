@@ -72,7 +72,7 @@ flowchart TD
   - `/deep-plan` - Multi-agent planning pipeline (see below)
   - `/deep-execute` - Runs an approved deep-plan parallel plan as lane workers (see below)
   - `/deep-review` - Multi-persona peer review of a diff
-  - `/pr-description` - Conventional-commit PR title/body with requirements matrix, Mermaid,
+  - `/ship-it` - Conventional-commit PR title/body with requirements matrix, Mermaid,
     decisions and **UI evidence** (flow GIF/recording + before/after screenshots), then opens
     the PR assigned to you
 - **`~/.claude/skills/annotated-screenshots`** - Annotated feature screenshots: captures the live
