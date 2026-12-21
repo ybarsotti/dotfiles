@@ -17,11 +17,11 @@
       "variant": "medium"
     },
     "oracle": {
-      "model": "anthropic/claude-opus-5-5",
+      "model": "anthropic/claude-opus-5-6",
       "variant": "high",
       "fallback_models": [
         {
-          "model": "anthropic/claude-opus-5-5",
+          "model": "anthropic/claude-opus-5-6",
           "variant": "max"
         }
       ]
@@ -60,7 +60,7 @@
       ]
     },
     "prometheus": {
-      "model": "anthropic/claude-opus-5-5",
+      "model": "anthropic/claude-opus-5-6",
       "variant": "high",
       "fallback_models": [
         {
@@ -70,10 +70,10 @@
       ]
     },
     "metis": {
-      "model": "anthropic/claude-opus-5-5",
+      "model": "anthropic/claude-opus-5-6",
       "fallback_models": [
         {
-          "model": "anthropic/claude-opus-5-5",
+          "model": "anthropic/claude-opus-5-6",
           "variant": "max"
         },
         {
@@ -84,11 +84,11 @@
       "variant": "high"
     },
     "momus": {
-      "model": "anthropic/claude-sonnet-5-5",
+      "model": "anthropic/claude-sonnet-5-6",
       "variant": "xhigh",
       "fallback_models": [
         {
-          "model": "anthropic/claude-opus-5-5",
+          "model": "anthropic/claude-opus-5-6",
           "variant": "max"
         }
       ]
@@ -104,7 +104,7 @@
       "reasoningEffort": "high"
     },
     "sisyphus-junior": {
-      "model": "anthropic/claude-sonnet-5-5",
+      "model": "anthropic/claude-sonnet-5-6",
       "fallback_models": [
         {
           "model": "openai/gpt-6.2-sol",
@@ -113,7 +113,7 @@
       ]
     },
     "plan": {
-      "model": "anthropic/claude-opus-5-5",
+      "model": "anthropic/claude-opus-5-6",
       "variant": "high"
     },
     "frontend-ui-ux-engineer": {
@@ -121,7 +121,7 @@
       "reasoningEffort": "high"
     },
     "document-writer": {
-      "model": "anthropic/claude-sonnet-5-5"
+      "model": "anthropic/claude-sonnet-5-6"
     }
   },
   "categories": {
@@ -131,11 +131,11 @@
       "reasoningEffort": "high"
     },
     "ultrabrain": {
-      "model": "anthropic/claude-opus-5-5",
+      "model": "anthropic/claude-opus-5-6",
       "variant": "max",
       "fallback_models": [
         {
-          "model": "anthropic/claude-opus-5-5",
+          "model": "anthropic/claude-opus-5-6",
           "variant": "max"
         }
       ]
@@ -145,13 +145,13 @@
       "variant": "medium",
       "fallback_models": [
         {
-          "model": "anthropic/claude-opus-5-5",
+          "model": "anthropic/claude-opus-5-6",
           "variant": "max"
         }
       ]
     },
     "artistry": {
-      "model": "anthropic/claude-opus-5-5",
+      "model": "anthropic/claude-opus-5-6",
       "variant": "max",
       "fallback_models": [
         {
@@ -179,7 +179,7 @@
       "reasoningEffort": "medium"
     },
     "unspecified-high": {
-      "model": "anthropic/claude-sonnet-5-5",
+      "model": "anthropic/claude-sonnet-5-6",
       "fallback_models": [
         {
           "model": "openai/gpt-6.2-sol",
@@ -188,7 +188,7 @@
       ]
     },
     "writing": {
-      "model": "anthropic/claude-sonnet-5-5"
+      "model": "anthropic/claude-sonnet-5-6"
     }
   },
   "git_master": {

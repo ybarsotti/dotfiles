@@ -65,9 +65,9 @@ your model.
 
 | Role | Claude | Codex |
 |---|---|---|
-| Captain (you) | Opus 5.5 | none |
-| Planner and designer, every task | Opus 5.5 | `gpt-6.2-sol`, high effort for a complex task |
-| Execution: builder, fixer, QA, code reviewer | Sonnet 5.5 | `gpt-6.1-terra` |
+| Captain (you) | Opus 5.6 | none |
+| Planner and designer, every task | Opus 5.6 | `gpt-6.2-sol`, high effort for a complex task |
+| Execution: builder, fixer, QA, code reviewer | Sonnet 5.6 | `gpt-6.1-terra` |
 
 A Captain works in one family. A Claude Captain plans on Opus and executes on Sonnet. A Codex
 Captain plans on Sol and executes on Terra. Never use Fable, Astra or Luna unless the user says
