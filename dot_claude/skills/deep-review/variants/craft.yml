@@ -1,0 +1,96 @@
+name: craft
+description: Code-craft review — primitive obsession vs real types, code living in the wrong package, and general cleanliness. No correctness or security hunting; those have their own variants.
+
+output_schema: |
+  ```yaml
+  verdict: APPROVE | REQUEST_CHANGES | REJECT
+  findings:
+    - severity: HIGH | MEDIUM | LOW
+      file: path/to/file.ext
+      line: 42
+      title: Short title (one line)
+      description: |
+        What is wrong and what it costs the next reader or the next change.
+        Name the concrete failure it invites, not a style preference.
+      suggestion: |
+        The exact replacement — the type to introduce, the module to move to,
+        the code to delete.
+      category: typing | placement | cleanliness
+  notes: |
+    Free-form observations.
+  ```
+
+# Severity here is about cost-to-maintain, not runtime risk:
+#   HIGH   — actively invites a bug (a closed vocabulary as str, a boundary type
+#            erased to Any, a module imported for a side effect it should not have)
+#   MEDIUM — a real reader/change tax
+#   LOW    — genuine nit
+#
+# A finding must name what it protects against. "Use an enum" is not a finding;
+# "reason is a free str over a closed 8-value vocabulary, and the frontend label
+# map has already silently missed a value twice" is.
+#
+# Do NOT report: formatting the linter owns, naming preferences, test-vs-impl
+# structure debates, or anything a passing type-checker already guarantees.
+
+# Reviewers append findings with scripts/record.sh; scripts/report.sh then builds the
+# report as a jq transform, so no aggregator model call can invent a finding.
+record_findings: true
+
+personas:
+  # Remapped when deep-review merged its panel from 16 personas to 8. type-precision now
+  # lives inside architecture, project-patterns inside project-fit, and code-reuse inside
+  # simplicity, so their focus text was folded into the persona that absorbed each one.
+  - id: architecture
+    category: architecture
+    role: Boundary, dependency-direction and type-precision reviewer
+    focus: |
+      Import direction and coupling. Which app may import which; a concrete
+      service imported where a port exists; a generic module hardcoding a
+      caller-specific name; constructors that have grown past what one class
+      should own; a seam that exists on paper but is bypassed in practice.
+      Judge the direction the repo has actually chosen, and say so when a
+      finding contradicts an established repo-wide convention.
+
+      Then primitive obsession. Every str/int/dict/bool that stands for something with
+      rules: closed vocabularies as bare str instead of an enum or Literal;
+      identifiers, emails, currencies, URLs and money as unrefined primitives;
+      dict[str, Any] or list[Any] at a boundary that erases a contract; a parsed
+      type discarded back to str; "" overloaded to mean absence instead of None;
+      booleans that encode a state machine. Both sides of the wire: Pydantic
+      schemas, service DTOs, repository returns, Celery payloads, and the Zod
+      mirrors — flag where the two sides disagree about how strict a field is.
+    runner: any
+
+  - id: project-fit
+    category: project-fit
+    role: Repository-convention reviewer
+    focus: |
+      Code in the wrong package. Read the repo's own stated boundaries first
+      (CLAUDE.md, AGENTS.md, per-app docs) and judge against them, not against
+      generic layering taste. Outbound clients in inbound-identity apps; HTTP
+      routers importing task modules for helpers; exceptions defined beside a
+      client instead of the app's exceptions module; current architecture filed
+      under history; domain rules leaking into a generic service; a port declared
+      in one app and implemented in a package that must not be imported back.
+      Also: does this change follow the pattern its neighbours already use?
+    runner: any
+
+  - id: simplicity
+    category: simplicity
+    role: Over-engineering and reinvention reviewer
+    focus: |
+      Code to delete. Abstractions with one implementation and no second caller
+      coming; wrappers that only forward; a dict or registry built for a single
+      case; defensive branches for states the type system already excludes;
+      duplicated model/schema/DTO triplets that restate each other; speculative
+      catch-alls for closed vocabularies; comments restating the code. Prefer
+      "delete this" over "restructure this". Say what the deletion costs.
+
+      Then things this repository already has. Hand-rolled helpers duplicating an
+      existing util, hook, or repository method; a retry loop next to an
+      established retry pattern; a second implementation of a token cache, a
+      localStorage wrapper, an email masker, a clock helper. Point at the
+      existing symbol by path. Where reuse would genuinely make the code worse
+      or riskier, say that instead of forcing it.
+    runner: any

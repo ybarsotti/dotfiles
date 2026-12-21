@@ -109,6 +109,8 @@ can end this session (section 5, step 3 already writes the report first).
 1. Pick one kebab-case slug for the mistake, for example `raw-dict-in-service`.
 2. Run `~/.claude/skills/pr-approved/scripts/retro.sh add <owner/name> <pr> <slug> "<what the user corrected>"`.
 3. Add three lines to the report: what went wrong, what the user corrected, and the repeat.
+4. Optional: run `~/.claude/skills/ship-it/scripts/pr-metrics.sh --repo <owner/name>` and add its
+   lines (size, open to merge, open to first human review) to the report.
 4. When the script prints `REPEAT #<pr> <date>`, a distinct earlier PR of this repo had the
    same slug. Add one line to the report: "Repeat of #<pr>. Run `/correct` to make it
    impossible." Do not run `correct` yourself and do not add an open question.
