@@ -23,8 +23,10 @@ gets a chance to invent a finding.
 ```
 /deep-review [variant] [flags]
 
-VARIANT (positional, optional, default: "default")
-  default             8 personas, each run once: security, senior-backend, senior-frontend,
+VARIANT (positional, optional, default: "single")
+  single              ONE reviewer (Codex) that reads every persona file of `default` in one
+                      prompt. Temporary default while the benchmark compares it with the panel
+  default             the full panel: 8 personas, each run once: security, senior-backend, senior-frontend,
                       ui-ux, correctness, architecture, simplicity, project-fit
   code-judo           opt-in structural review: is there a dramatically simpler shape for
                       this change? Two personas, at most 3 findings, none below MEDIUM
@@ -85,7 +87,8 @@ There is no per-reviewer verdict. Severity decides it: any CRITICAL is `REJECT`,
 ### Quick examples
 
 ```bash
-/deep-review                                    # 8 personas, current branch
+/deep-review                                    # ONE reviewer (single), current branch
+/deep-review default                            # the full panel, 8 personas
 /deep-review security-focused                   # security lens
 /deep-review --scope PR-1234 --sarif            # review a GitHub PR, emit SARIF
 /deep-review default --ratio 8:0                # Claude only, no Codex
@@ -95,8 +98,8 @@ There is no per-reviewer verdict. Severity decides it: any CRITICAL is `REJECT`,
 
 ### Cost awareness
 
-Each reviewer uses roughly 3-8k input tokens and 1-3k output tokens. The default is 8
-reviewers and **no aggregator call**, because the report is built by `jq`.
+Each reviewer uses roughly 3-8k input tokens and 1-3k output tokens. The default variant
+(`single`) runs 1 reviewer. The `default` variant runs 8 reviewers; both make **no aggregator call**, because the report is built by `jq`.
 
 The panel this replaced ran 16 personas twice each, so 32 reviewers plus an aggregator. Raise
 `--reviewers` only when a diff is large or risky enough to earn a second opinion per persona,
