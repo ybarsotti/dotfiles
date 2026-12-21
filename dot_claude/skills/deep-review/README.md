@@ -92,7 +92,7 @@ The `default` variant runs 10 reviewers, each persona once. Each one uses roughl
 
 Use `--dry-run` to preview the plan and the estimated cost before you pay. `--reviewers` and `--ratio` change the run only for personas with `runner: any`. A persona run twice duplicates its findings, so use them with care.
 
-The Claude side runs on Sonnet; the Codex side runs `gpt-6.1-terra` with `model_reasoning_effort=medium` (ignores the `~/.codex/config.toml` default, so review depth doesn't drift with your interactive config). Override per run:
+The Claude side runs on Sonnet; the Codex side runs `gpt-6.2-sol` with `model_reasoning_effort=medium` (ignores the `~/.codex/config.toml` default, so review depth doesn't drift with your interactive config). Override per run:
 
 ```bash
 DEEP_REVIEW_CODEX_MODEL=gpt-6.1-sol DEEP_REVIEW_CODEX_EFFORT=high /deep-review
