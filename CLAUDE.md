@@ -11,6 +11,16 @@ Dotfiles for macOS, managed with [chezmoi](https://github.com/twpayne/chezmoi). 
 - MCP servers live in `.chezmoidata/mcp-server.yml` as `shared`, `personal` or `work`. `dot_claude/mcp_servers.json.tmpl` merges `shared` with the section of the machine.
 - For anything about Claude Code (MCP, plugins, hooks, settings, commands), ask first: "Isso é para a máquina pessoal, de trabalho, ou ambas?". The answer decides which template branch gets the change.
 
+## Two Macs share this repo
+
+The user edits dotfiles on a work MacBook and on a Mac mini, and an agent runs on each. They coordinate through `origin/main`, not through a message.
+
+- Before you change anything, run `git fetch` and compare `HEAD` with `@{u}`. When the remote is ahead, pull first with `git pull --rebase`, then apply only the targets that changed.
+- Commit and push each finished change at once, so the other Mac can pull it. A push rejected because the remote moved means: `git pull --rebase`, then push again.
+- A change that only fits one Mac (a path, a work server, a token) stays out of the repo. Say so in the commit message of the related change.
+- After a pull that changes a target, apply that target (`chezmoi apply --force <file>`). Never apply `~/.claude/settings.json`, `~/.codex/config.toml`, `~/.codex/hooks.json` or `~/.gitconfig` from a pull: merge them by hand.
+- Tell the user, in one line, which commits came from the other Mac and what you applied.
+
 ## Commands and skills also reach Codex
 
 - `~/.claude/commands` is the one source of slash commands. `run_after_14_sync_codex_prompts` copies them to `~/.codex/prompts`. Do not add a second copy.
