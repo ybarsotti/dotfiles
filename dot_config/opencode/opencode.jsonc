@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "local/muse",
+  "model": "local/qwen",
   "small_model": "anthropic/claude-haiku-5-5",
   "autoupdate": false,
   "plugin": [
@@ -37,7 +37,7 @@
         }
       }
     },
-    // LM Studio local server (OpenAI-compatible). Model key `muse` maps to the
+    // LM Studio local server (OpenAI-compatible). Model key `qwen` maps to the
     // LM Studio model id through `id`.
     "local": {
       "npm": "@ai-sdk/openai-compatible",
@@ -46,9 +46,9 @@
         "baseURL": "http://127.0.0.1:1234/v1"
       },
       "models": {
-        "muse": {
-          "id": "meta/muse-glimmer-1.5",
-          "name": "Muse Local",
+        "qwen": {
+          "id": "qwen3.6-35b-a3b",
+          "name": "Qwen 3.6 35B Local",
           "tool_call": true,
           "modalities": { "input": ["text"], "output": ["text"] },
           "limit": { "context": 200000, "output": 2048 }
@@ -57,7 +57,7 @@
     },
     // Local models through Ollama. Added so Paperclip's opencode_local agents can
     // run open-weight and stay off the Claude and Codex subscriptions. This block
-    // is purely additive: `model` above points at local/muse.
+    // is purely additive: `model` above points at local/qwen.
     // Pick ollama/* explicitly to go local.
     // 127.0.0.1 rather than localhost: Ollama binds IPv4 only here, and localhost
     // resolves to ::1 first on macOS.
