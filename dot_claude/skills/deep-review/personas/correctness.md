@@ -28,6 +28,11 @@ For every changed function, ask whether two callers can run it at once:
 - Shared state mutated from several threads, goroutines, or await contexts.
 - Async chains that assume an ordering the runtime does not guarantee.
 - Side effects that can fire twice, and retries that are not idempotent.
+- A timeout or a cancel that interrupts an external write already sent, such as a payment.
+  The code must read the real outcome before it cancels or voids anything.
+- A new recovery path that leaves another end state than the base. Compare what stays in each
+  system for each state of the record, such as a draft that the base deletes.
+- A new guard that no test needs. Name the test that fails when the guard is removed.
 - Transactions that are not atomic, and lost updates from concurrent writes.
 - Queue-consumption races, and deadlocks from inconsistent lock ordering.
 

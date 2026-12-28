@@ -131,6 +131,10 @@ Read the **Core** section, then the section of your work: **Backend**, **UI**, o
 36. Make sure each test can fail: break the line it covers and see it fail.
 37. Mock only the outermost external call: HTTP, a broker, an SDK or the clock. Run the code
     of the project for real.
+37a. Take each value of an external system from a real example: a test mode call, a sandbox
+    response, a log or a captured payload. Do not invent a status, a field or an error.
+    Name the source next to the fixture, and remove personal data and secrets from it. When
+    you cannot get a real example, record the value as unverified and tell the user.
 38. Freeze the clock. Wait on a condition, never on a fixed sleep.
 38a. Test behavior, not implementation. Assert what a caller can observe: the return value,
     the error type, the stored state, the call that an external service receives. A test must

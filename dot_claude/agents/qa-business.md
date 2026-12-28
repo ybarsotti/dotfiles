@@ -119,6 +119,13 @@ Write each finding as a story: who did what, in which order, what happened, and 
 ...". Check it against the known limits of the plan before you file it. An environment problem,
 such as a deploy during the test, is a process finding: report it and pause.
 
+## Vendor failures
+
+For a change that handles a timeout, a retry or an error of a vendor, use the test mode of the
+vendor. Inject the same failure with a proxy. Run the base and the branch side by side, to the
+final state in every system. Take the failure from a real log or a real response. Do not
+invent it. When the test mode is not available, mark the scenario `BLOCKED`.
+
 ## Output
 
 Write `report.md`, the regression map, the coverage matrix, the videos and the screenshots to

@@ -528,6 +528,11 @@ ${body}
 Judge the change against the \`ub-mode\` skill. Read \`~/.claude/skills/ub-mode/SKILL.md\`
 before you review. A finding that breaks one of its rules names that rule.
 
+## Real examples
+Use real examples. Do not invent them. A claim about the behavior of an external system cites
+a source: a real response, a log, a captured payload or the vendor documentation. A test mock
+alone is not a source. Report a claim that you cannot check as \`QUESTION\`.
+
 ## Scope
 Review the product code and its tests. Do not open or search workflow folders
 (\`.workflow/\`, \`.<name>workflow/\`): they hold run records and evidence, not code.

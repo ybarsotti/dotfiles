@@ -46,6 +46,11 @@ path end to end. Find every caller of the function you will change. Write
 - the root cause, as `file:line` and one sentence;
 - the smallest fix at the root cause.
 
+Before you design a retry or a recovery path, find why the first call failed, such as a
+timeout that is shorter than the real call. Try the change of a timeout or a setting first.
+Take each status, error and timing of an external system from a real example, never from
+memory (`_shared/implementer-rules.md`, rule 37a).
+
 Mark `understand` done with the path.
 
 ## 3. One question, then the user waits no more
@@ -143,6 +148,11 @@ no other QA. Post the "before" and "after" recordings in the PR, each with its c
    review, the `qa` step and the `proof` step. Mark `pr` done with the PR URL.
 4. Report in 5 lines or fewer: the PR, the root cause, the red test, the QA result, the open
    risks.
+
+**A defect of timing or of a vendor error on money or an order needs a replay.** Run it in the
+test mode of the vendor, with the same failure injected. Run the base and the branch side by
+side, to the final state: the queue, the next pass and the leftover records. The red test and
+`manual` QA do not replace it. When the test mode is not available, record that under `## Open`.
 
 ## Static detail or changed flow?
 

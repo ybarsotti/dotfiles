@@ -14,7 +14,9 @@ handler → service → repo → response. Flag:
 - **Shared pools and admission.** A new caller of a shared connection pool, client or worker
   queue. A statement timeout does not bound the wait for a free connection. When the caller is
   public, unauthenticated or rate-limited only per link, ask for a bound on admission and one
-  deadline for the whole operation that cancels queued work. A latency that the plan, the PR
+  deadline for the whole operation that cancels queued work. The deadline never cancels an
+  external write that was already sent: check the time left before each attempt, and reconcile
+  an unknown outcome before the code cancels or voids anything. A latency that the plan, the PR
   or a benchmark reports is evidence; read it. A performance claim with one run, no range,
   no limiter or no error count is unproven: flag it and point to the pstack
   `benchmark-checklist` skill.

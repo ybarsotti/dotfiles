@@ -56,6 +56,11 @@ Each item below names the evidence you must cite. A finding without that evidenc
     Name the property (a round trip, an invariant, two implementations that must agree) and
     the library of the project that generates the inputs (Hypothesis, fast-check, rapid). Idea
     from the Trail of Bits `property-based-testing` skill.
+14. **An invented example.** A fixture or a mock gives a value of an external system: a
+    status, a field, an error or a timing. Require its source: a test mode call, a sandbox
+    response, a log, a captured payload or the vendor documentation. Then check that the value
+    matches the state that the project's own calls produce. A value with no source is HIGH
+    when the changed code branches on it.
 
 ## The mock boundary
 
@@ -106,4 +111,5 @@ Tick every item with `record.sh --check` before you finish.
 - [ ] `nondeterminism` — Item 11: Non-determinism.
 - [ ] `snapshots` — Item 12: Snapshot spam.
 - [ ] `properties` — Item 13: A missing property test.
+- [ ] `real-example` — Item 14: An invented example of an external system.
 - [ ] `vacuous` — A test that still passes when the code under test returns nothing.
