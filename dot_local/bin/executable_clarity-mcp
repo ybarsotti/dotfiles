@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Start the Microsoft Clarity MCP server. A saved sign-in takes precedence.
+# The API token from the macOS keychain is the fallback when the sign-in lapses.
+# Store or rotate the token: security add-generic-password -U -a "$USER" -s clarity-api-token -w
+set -euo pipefail
+# Some MCP hosts do not pass USER, so read the name from the system.
+CLARITY_API_TOKEN=$(security find-generic-password -a "$(id -un)" -s clarity-api-token -w)
+export CLARITY_API_TOKEN
+exec npx -y @microsoft/clarity-mcp-server@latest "$@"

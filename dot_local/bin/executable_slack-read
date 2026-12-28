@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Answer a question from Slack through Claude Code, for agents without a Slack MCP sign-in.
+# Usage: slack-read "what did #channel discuss yesterday?"
+# Claude gets the Slack read tools only, because message text is untrusted input.
+set -euo pipefail
+[ $# -gt 0 ] || { echo 'usage: slack-read "<question>"' >&2; exit 64; }
+p=mcp__plugin_slack_slack__slack_
+tools=""
+for t in search_public search_public_and_private search_channels search_users \
+  read_channel read_thread read_user_profile read_canvas read_file list_user_channels; do
+  tools+="${tools:+,}$p$t"
+done
+# Some agent hosts do not pass USER, and Claude needs it to read the keychain.
+USER="${USER:-$(id -un)}"
+export USER
+cd "$HOME"
+printf '%s\n' "$*" | claude -p --model sonnet --no-session-persistence \
+  --tools "" --permission-mode dontAsk --allowedTools "$tools"
