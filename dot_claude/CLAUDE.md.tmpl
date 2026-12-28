@@ -163,10 +163,11 @@ when a design canvas exists.
 
 # Where Agents Run
 
-The user left Orca on 2026-12-21 and works in Capy and T3 Code. Do not start Orca workers and
-do not run `orca` commands. In T3 Code, delegate with `delegate_task`. In Capy, use a crew
-thread. Elsewhere, use the `Agent` tool. Mentions of Orca in skills are dormant: when a skill
-says "Orca worker", use the route above.
+The user left Orca on 2026-12-21 and left Capy on 2026-12-28. The user works in T3 Code, and
+Hermes runs the scheduled agents. Do not start Orca workers, do not run `orca` commands, and do
+not create Capy threads. In T3 Code, delegate with `delegate_task`. Elsewhere, use the `Agent`
+tool. Mentions of Orca or Capy in skills are dormant: when a skill says "Orca worker" or "crew
+thread", use the route above.
 
 <!-- Retired on 2026-12-21. Kept for reference, not active:
 When `orca worktree current` resolves, start each agent that builds, fixes, runs QA or records

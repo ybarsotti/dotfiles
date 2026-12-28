@@ -21,9 +21,9 @@ The user edits dotfiles on a work MacBook and on a Mac mini, and an agent runs o
 - After a pull that changes a target, apply that target (`chezmoi apply --force <file>`). Never apply `~/.claude/settings.json`, `~/.codex/config.toml`, `~/.codex/hooks.json` or `~/.gitconfig` from a pull: merge them by hand.
 - Tell the user, in one line, which commits came from the other Mac and what you applied.
 
-## Orca is retired
+## Orca and Capy are retired
 
-The user moved from Orca to Capy and T3 Code on 2026-12-21. The Orca text in skills and hooks stays but is dormant. Do not start Orca workers. Delegate through T3 `delegate_task` or a Capy crew thread.
+The user left Orca on 2026-12-21 and Capy on 2026-12-28, and works in T3 Code. The Orca and Capy text in skills and hooks stays but is dormant. Do not start Orca workers or Capy threads. Delegate through T3 `delegate_task`.
 
 ## Commands and skills also reach Codex
 
