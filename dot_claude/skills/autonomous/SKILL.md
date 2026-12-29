@@ -1,6 +1,6 @@
 ---
 name: autonomous
-description: Use when the user will be away and wants the run to finish alone, such as "autonomous mode", "modo autonomo", "modo automatico", "vou dormir", "I'm gonna sleep", "don't block yourself", "take the decisions you need", or a `--auto` flag on /implement or /deep-execute. Also use when a /goal message holds such words. The run takes each decision itself, finishes, and reports the decisions.
+description: Use when the user will be away and wants the run to finish alone, such as "autonomous mode", "automatic mode", "I'm gonna sleep", "don't block yourself", "take the decisions you need", or a `--auto` flag on /implement or /deep-execute. The words can be in any language. Also use when a /goal message holds them. The run takes each decision itself, finishes, and reports the decisions.
 ---
 
 # autonomous

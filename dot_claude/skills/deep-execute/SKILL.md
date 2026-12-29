@@ -18,7 +18,7 @@ terminal, inside the SAME shared worktree. You commit, you gate, you reply.
 Scripts live in `~/.claude/skills/deep-execute/scripts/`. `RUN_DIR` defaults to
 `~/.claude/deep-execute-runs/run-YYYYmmdd-HHMMSS`.
 
-**Autonomous mode.** On `--auto`, or words such as "vou dormir" or "don't block yourself",
+**Autonomous mode.** On `--auto`, or words such as "I'm gonna sleep" or "don't block yourself",
 follow the `autonomous` skill for the whole run, and put it in each lane brief.
 
 ## Phase 0 — Preflight

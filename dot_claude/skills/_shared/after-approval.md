@@ -5,8 +5,8 @@ user to type the next command. Run the steps below in order, unattended, until t
 and the report is delivered. `deep-plan`, `simple-plan`, `jira-workflow`, `implement` and
 `deep-execute` all use this chain. This file is the only full description of it; other files point here.
 
-**Autonomous mode.** When the user will be away, or says not to block (`--auto`, "vou dormir",
-"don't block yourself"), follow the `autonomous` skill. It replaces each question and each stop
+**Autonomous mode.** When the user will be away, or says not to block (`--auto`, "I'm gonna sleep",
+"don't block yourself", in any language), follow the `autonomous` skill. It replaces each question and each stop
 of this file.
 
 Stop early only in these cases:
