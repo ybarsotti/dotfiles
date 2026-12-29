@@ -84,7 +84,8 @@ fi
 echo ""
 echo "--- Verifying chezmoi diff is clean ---"
 
-DIFF_OUTPUT=$(chezmoi diff "${CHEZMOI_FLAGS[@]}" 2>/dev/null || true)
+# A run_after_ script runs on every apply, so it always shows in the diff. The second apply tests it.
+DIFF_OUTPUT=$(chezmoi diff --exclude=externals,encrypted,scripts 2>/dev/null || true)
 if [ -z "$DIFF_OUTPUT" ]; then
   pass "chezmoi diff is empty (desired state matches actual)"
 else
