@@ -14,6 +14,11 @@ VERIFY="${WORKFLOW_SRC}/scripts/verify.mjs"
 # shellcheck source=/dev/null
 . "${SKILLS}/_shared/executable_assert.sh"
 
+# The template is a private local clone. CI has none, so CI skips this test.
+if [ ! -f "$VERIFY" ] && [ -n "${CI:-}" ]; then
+  echo "SKIP: no project template in CI. Run this test on a machine that has it."
+  exit 0
+fi
 if [ ! -f "$VERIFY" ]; then
   echo "FAIL: the verifier is not at ${VERIFY}. Set TEMPLATE_DIR."
   exit 1
