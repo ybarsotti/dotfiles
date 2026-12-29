@@ -18,4 +18,6 @@
    PR: fix each gap that it lists and run it again. Build the `## Evidence by requirement`
    table from `evidence.tsv` after the check passes. Never write `pass` for a proof that did
    not run.
+   One exception: a `qa` row with `not run: <url> did not answer` passes with `--draft`. Open the
+   PR as a draft and list the ids of the `NOT RUN` line in its body.
 4. **Deviations.** Copy the plan's `## Deviations` rows, or `None`.

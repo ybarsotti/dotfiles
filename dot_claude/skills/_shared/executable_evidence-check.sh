@@ -36,7 +36,7 @@ die() { printf 'evidence-check.sh: %s\n' "$*" >&2; exit 2; }
 plan="$1" tsv="$2" repo="$PWD" draft=0
 shift 2
 while [ $# -gt 0 ]; do
-  case "$1" in --repo) repo="${2:-}"; shift 2 ;; --draft) draft=1; shift ;; *) die "unknown argument $1" ;; esac
+  case "$1" in --repo) [ -n "${2:-}" ] || die "--repo needs a directory"; repo="$2"; shift 2 ;; --draft) draft=1; shift ;; *) die "unknown argument $1" ;; esac
 done
 [ -f "$plan" ] || die "no plan file $plan"
 [ -f "$tsv" ] || die "no evidence file $tsv. Write the qa and review rows, or an empty file (ship-it/references/proofs.md)."
@@ -79,6 +79,9 @@ test_command() {
   esac
 }
 
+# Every reader of the file must see the same rows, so a short or long row is bad input.
+awk -F'\t' 'NF && NF != 5 { exit 1 }' "$tsv" || die "$tsv has a row without 5 tab-separated fields"
+
 dup="$(printf '%s\n' "$map" | cut -f1 | sort | uniq -d | tr '\n' ' ')"
 [ -z "$dup" ] || die "the Evidence map repeats an id: $dup"
 
@@ -99,11 +102,17 @@ report_gap() {
   case "${file##*/}" in "${tsv##*/}"|chain.md|*.log|'') echo "cites no report file"; return ;; esac
   [ -s "$file" ] || { echo "the report $proof does not exist or is empty"; return; }
   grep -qw -- "$id" "$file" || { echo "the report $proof does not name $id"; return; }
-  # A verdict is an upper-case word, or a whole table cell. Prose such as "handles a failure" is not one.
-  ! grep -w -- "$id" "$file" | grep -qE '\b(FAIL|FAILED|NO-GO)\b|\|[[:space:]*]*([Ff]ail(ed)?|[Nn]o-[Gg]o)[[:space:]*]*(\||$)' \
-    || { echo "the report $proof marks $id as failed"; return; }
-  grep -w -- "$id" "$file" | grep -qE '\b(PASS|PASSED|GO)\b|\|[[:space:]*]*([Pp]ass(ed)?|go)[[:space:]*]*(\||$)' \
-    || { echo "the report $proof gives no PASS or GO on the line of $id"; return; }
+  # A verdict is a whole table cell, or the word right after the id (`R-001: PASS`). Words
+  # elsewhere on the line are prose and count for nothing.
+  local verdicts
+  verdicts="$(grep -w -- "$id" "$file" | awk -v id="$id" '
+    /\|/ { n = split($0, c, "|"); for (i = 1; i <= n; i++) { v = toupper(c[i]); gsub(/[ \t*`]/, "", v)
+             if (v ~ /^(PASS|PASSED|GO|FAIL|FAILS|FAILED|FAILURE|NO-GO|SKIPPED|BLOCKED|NOTRUN)$/) print v }; next }
+    { for (i = 1; i < NF; i++) { w = $i; gsub(/[*`:]/, "", w); if (w == id) { v = toupper($(i + 1)); gsub(/[*`.,:;]/, "", v); print v } } }')"
+  ! grep -qE '^(FAIL|FAILS|FAILED|FAILURE|NO-GO|SKIPPED|BLOCKED|NOTRUN)$' <<<"$verdicts" \
+    || { echo "the report $proof marks $id as failed or not run"; return; }
+  grep -qE '^(PASS|PASSED|GO)$' <<<"$verdicts" \
+    || { echo "the report $proof gives no PASS or GO verdict for $id"; return; }
   for sha in $(grep -ohE '\b[0-9a-f]{7,40}\b' "$file" | sort -u); do
     git -C "$repo" merge-base --is-ancestor "$sha" HEAD 2>/dev/null || continue
     [ -n "$(git -C "$repo" diff --name-only "$sha" HEAD -- . ':(exclude)docs')" ] || return 0
@@ -114,6 +123,9 @@ report_gap() {
 # One row for each id. A failed row may stay beside one user deferral.
 twice="$(awk -F'\t' 'NF >= 5 && $1 != "id" { n[$1]++; if ($4 == "pass") p[$1]++; if ($4 ~ /^deferred by user: /) d[$1]++ }
   END { for (id in n) if (n[id] > 1 && !(n[id] == 2 && d[id] == 1 && !p[id])) print id ": two proof lines" }' "$tsv")"
+
+# Stop before any rewrite: a rewrite would hide the duplicate from the next run.
+[ -z "$twice" ] || { printf 'Evidence check failed for %s:\n%s\nKeep one row for each id.\n' "$plan" "$twice"; exit 1; }
 
 ran="" # the lines that the script writes for the rows that it runs
 while IFS=$'\t' read -r id covers proof kind; do
@@ -171,13 +183,13 @@ while IFS=$'\t' read -r id _ _ kind; do
   [ -z "$gap" ] || gaps+="${gaps:+$'\n'}$id: $gap"
 done <<<"$map"
 
-[ -z "$twice" ] || gaps="$twice${gaps:+$'\n'$gaps}"
-
 if [ -n "$gaps" ]; then
   printf 'Evidence check failed for %s at %s:\n' "$plan" "$short"
   printf '%s\n' "$gaps" | sed 's/^/  /'
   printf 'Run the missing proofs at HEAD and fix what fails. Do not say the work is done.\n'
   exit 1
 fi
+skipped="$(awk -F'\t' '$4 ~ /^not run: .+ did not answer$/ { print $1 }' "$tsv" | tr '\n' ' ')"
+[ -z "$skipped" ] || printf 'NOT RUN, draft PR only: %s\n' "$skipped"
 printf 'Evidence check passed: %s ids proved at %s. The script ran the test and command proofs itself.\n' \
   "$(printf '%s\n' "$ids" | wc -l | tr -d ' ')" "$short"

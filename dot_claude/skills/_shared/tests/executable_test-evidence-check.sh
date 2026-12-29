@@ -20,9 +20,13 @@ t() {
   local run="$T/run$n"
   mkdir -p "$run"
   printf 'R-001 PASS handles a timeout failure at %s\n' "$sha" >"$run/good.md"
-  printf 'R-001 pass at %s\n' "$old" >"$run/stale.md"
-  printf 'R-002 pass at %s\n' "$sha" >"$run/other.md"
+  printf 'R-001 PASS at %s\n' "$old" >"$run/stale.md"
+  printf 'R-002 PASS at %s\n' "$sha" >"$run/other.md"
   printf 'R-001 FAIL at %s\n' "$sha" >"$run/failed.md"
+  printf 'R-001 GO\nR-001 Failed at %s\n' "$sha" >"$run/failed3.md"
+  printf 'R-001: No-GO at %s\n' "$sha" >"$run/nogo.md"
+  printf '| R-001 | PASS button label | SKIPPED |\n%s\n' "$sha" >"$run/skipped.md"
+  printf '| R-001 | shows a failure toast | **PASS** |\n%s\n' "$sha" >"$run/table.md"
   printf 'R-001 see notes at %s\n' "$sha" >"$run/silent.md"
   printf 'R-001 GO\n| R-001 | x | Failed |\n%s\n' "$sha" >"$run/failed2.md"
   printf '## Evidence map\n| id | covers | proof | kind |\n|---|---|---|---|\n| R-001 | x | %s | %s |\n' "$4" "$3" >"$run/plan.md"
@@ -50,6 +54,11 @@ t "deferral with a quote" 0 qa none 'deferred by user: "later"'
 t "deferral with an empty quote" 1 qa none 'deferred by user: ""'
 t "pass row with no proof" 1 qa "" pass
 t "report without a verdict" 1 qa silent.md pass
+t "skipped row whose claim says PASS" 1 qa skipped.md pass
+t "a later Failed line" 1 qa failed3.md pass
+t "No-GO in any case" 1 qa nogo.md pass
+t "a short row is bad input" 2 command "false" "" "$(printf 'R-001\tx\tfalse\tdeferred by user: "x"')"
+t "table verdict cell" 0 qa table.md pass
 t "report says Failed" 1 qa failed2.md pass
 t "a deferral beside a pass" 1 qa good.md pass "$(printf 'R-001\tx\tgood.md\tdeferred by user: "x"\t%s' "$sha")"
 t "a forged pass beside a deferred command" 1 command "false" 'deferred by user: "x"' "$(printf 'R-001\tx\tfalse\tpass\t%s' "$sha")"
@@ -57,9 +66,13 @@ t "two proof lines" 1 qa good.md pass "$(printf 'R-001\tx\tgood.md\tpass\t%s' "$
 
 t "two command rows" 1 command "test -n x" pass "$(printf 'R-001\tx\ttest -n x\tpass\t%s' "$sha")"
 t "a fail row then a pass row" 1 qa good.md fail "$(printf 'R-001\tx\tgood.md\tpass\t%s' "$sha")"
+bash "$check" "$T/run$n/plan.md" "$T/run$n/evidence.tsv" --repo "$T/repo" >/dev/null 2>&1 && { fail=$((fail + 1)); echo "FAIL retry accepts a duplicate"; }
+timeout_bin="$(command -v timeout || command -v gtimeout || true)"
+${timeout_bin:+$timeout_bin 5} bash "$check" "$T/run$n/plan.md" "$T/run$n/evidence.tsv" --repo >/dev/null 2>&1
+[ $? = 2 ] && pass=$((pass + 1)) || { fail=$((fail + 1)); echo "FAIL bare --repo"; }
 unanswered='not run: http://localhost did not answer'
 t "unreachable qa blocks" 1 qa none "$unanswered"
-if bash "$check" "$T/run$n/plan.md" "$T/run$n/evidence.tsv" --repo "$T/repo" --draft >"$T/out" 2>&1; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL draft: $(cat "$T/out")"; fi
+if bash "$check" "$T/run$n/plan.md" "$T/run$n/evidence.tsv" --repo "$T/repo" --draft >"$T/out" 2>&1; then grep -q "NOT RUN.*R-001" "$T/out" && pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL draft: $(cat "$T/out")"; fi
 
 echo "$pass passed, $fail failed"
 [ "$fail" = 0 ]
