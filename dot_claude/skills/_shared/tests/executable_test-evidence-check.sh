@@ -19,12 +19,12 @@ t() {
   n=$((n + 1))
   local run="$T/run$n"
   mkdir -p "$run"
-  printf 'R-001 pass at %s\n' "$sha" >"$run/good.md"
+  printf 'R-001 PASS handles a timeout failure at %s\n' "$sha" >"$run/good.md"
   printf 'R-001 pass at %s\n' "$old" >"$run/stale.md"
   printf 'R-002 pass at %s\n' "$sha" >"$run/other.md"
   printf 'R-001 FAIL at %s\n' "$sha" >"$run/failed.md"
   printf 'R-001 see notes at %s\n' "$sha" >"$run/silent.md"
-  printf 'R-001 GO\nR-001 Failed at %s\n' "$sha" >"$run/failed2.md"
+  printf 'R-001 GO\n| R-001 | x | Failed |\n%s\n' "$sha" >"$run/failed2.md"
   printf '## Evidence map\n| id | covers | proof | kind |\n|---|---|---|---|\n| R-001 | x | %s | %s |\n' "$4" "$3" >"$run/plan.md"
   : >"$run/evidence.tsv"
   [ -z "$5" ] || printf 'R-001\tx\t%s\t%s\t%s\n' "$4" "$5" "$sha" >"$run/evidence.tsv"
@@ -54,6 +54,12 @@ t "report says Failed" 1 qa failed2.md pass
 t "a deferral beside a pass" 1 qa good.md pass "$(printf 'R-001\tx\tgood.md\tdeferred by user: "x"\t%s' "$sha")"
 t "a forged pass beside a deferred command" 1 command "false" 'deferred by user: "x"' "$(printf 'R-001\tx\tfalse\tpass\t%s' "$sha")"
 t "two proof lines" 1 qa good.md pass "$(printf 'R-001\tx\tgood.md\tpass\t%s' "$sha")"
+
+t "two command rows" 1 command "test -n x" pass "$(printf 'R-001\tx\ttest -n x\tpass\t%s' "$sha")"
+t "a fail row then a pass row" 1 qa good.md fail "$(printf 'R-001\tx\tgood.md\tpass\t%s' "$sha")"
+unanswered='not run: http://localhost did not answer'
+t "unreachable qa blocks" 1 qa none "$unanswered"
+if bash "$check" "$T/run$n/plan.md" "$T/run$n/evidence.tsv" --repo "$T/repo" --draft >"$T/out" 2>&1; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL draft: $(cat "$T/out")"; fi
 
 echo "$pass passed, $fail failed"
 [ "$fail" = 0 ]

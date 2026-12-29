@@ -53,4 +53,4 @@
 | R-005 | QA skip is not a pass | grep -q 'not a QA pass' dot_claude/skills/ship-it/SKILL.md | command |
 | R-006 | lint green | just shellcheck | command |
 | EC-002 | non-shell payload passes the guards | bash dot_claude/hooks/tests/executable_test-guards.sh | command |
-| EC-003 | no new demand without qa rows | bash dot_claude/skills/_shared/tests/executable_test-workflow-gate.sh | command |
+| EC-003 | no new demand without qa rows | bash dot_claude/skills/_shared/tests/executable_test-evidence-check.sh | command |

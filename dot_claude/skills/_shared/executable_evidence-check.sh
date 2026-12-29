@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # evidence-check.sh — refuse "done" until each requirement of the plan has a passing proof at HEAD.
 #
-# Usage: evidence-check.sh <plan.md> <evidence.tsv> [--repo DIR]
+# Usage: evidence-check.sh <plan.md> <evidence.tsv> [--repo DIR] [--draft]
+# --draft accepts a `qa` row with `not run: <url> did not answer`. Only /ship-it uses it.
 #
 # The plan's `## Evidence map` lists one id per requirement, rule and covered edge case, with
 # its proof and its proof kind. evidence.tsv holds one line per proof: id, claim, proof,
@@ -32,8 +33,11 @@ set -uo pipefail
 die() { printf 'evidence-check.sh: %s\n' "$*" >&2; exit 2; }
 
 [ $# -ge 2 ] || die "usage: evidence-check.sh <plan.md> <evidence.tsv> [--repo DIR]"
-plan="$1" tsv="$2" repo="$PWD"
-[ "${3:-}" = "--repo" ] && repo="${4:-}"
+plan="$1" tsv="$2" repo="$PWD" draft=0
+shift 2
+while [ $# -gt 0 ]; do
+  case "$1" in --repo) repo="${2:-}"; shift 2 ;; --draft) draft=1; shift ;; *) die "unknown argument $1" ;; esac
+done
 [ -f "$plan" ] || die "no plan file $plan"
 [ -f "$tsv" ] || die "no evidence file $tsv. Write the qa and review rows, or an empty file (ship-it/references/proofs.md)."
 head_sha="$(git -C "$repo" rev-parse HEAD 2>/dev/null)" || die "$repo is not a git repository"
@@ -95,9 +99,10 @@ report_gap() {
   case "${file##*/}" in "${tsv##*/}"|chain.md|*.log|'') echo "cites no report file"; return ;; esac
   [ -s "$file" ] || { echo "the report $proof does not exist or is empty"; return; }
   grep -qw -- "$id" "$file" || { echo "the report $proof does not name $id"; return; }
-  ! grep -w -- "$id" "$file" | grep -qiE '\b(fail(ed|s|ure)?|no-go)\b' \
+  # A verdict is an upper-case word, or a whole table cell. Prose such as "handles a failure" is not one.
+  ! grep -w -- "$id" "$file" | grep -qE '\b(FAIL|FAILED|NO-GO)\b|\|[[:space:]*]*([Ff]ail(ed)?|[Nn]o-[Gg]o)[[:space:]*]*(\||$)' \
     || { echo "the report $proof marks $id as failed"; return; }
-  grep -w -- "$id" "$file" | grep -qiE '\b(pass(ed)?|go)\b' \
+  grep -w -- "$id" "$file" | grep -qE '\b(PASS|PASSED|GO)\b|\|[[:space:]*]*([Pp]ass(ed)?|go)[[:space:]*]*(\||$)' \
     || { echo "the report $proof gives no PASS or GO on the line of $id"; return; }
   for sha in $(grep -ohE '\b[0-9a-f]{7,40}\b' "$file" | sort -u); do
     git -C "$repo" merge-base --is-ancestor "$sha" HEAD 2>/dev/null || continue
@@ -105,6 +110,10 @@ report_gap() {
   done
   echo "the report $proof does not name the tested commit $short"
 }
+
+# One row for each id. A failed row may stay beside one user deferral.
+twice="$(awk -F'\t' 'NF >= 5 && $1 != "id" { n[$1]++; if ($4 == "pass") p[$1]++; if ($4 ~ /^deferred by user: /) d[$1]++ }
+  END { for (id in n) if (n[id] > 1 && !(n[id] == 2 && d[id] == 1 && !p[id])) print id ": two proof lines" }' "$tsv")"
 
 ran="" # the lines that the script writes for the rows that it runs
 while IFS=$'\t' read -r id covers proof kind; do
@@ -133,11 +142,11 @@ run_ids="$(printf '%s' "$ran" | cut -f1)"
 } >"$tsv.tmp" && mv "$tsv.tmp" "$tsv"
 
 ids="$(printf '%s\n' "$map" | cut -f1)"
-gaps="$(IDS="$ids" HEAD_SHA="$head_sha" awk -F'\t' '
-  BEGIN { n = split(ENVIRON["IDS"], list, "\n"); for (i = 1; i <= n; i++) want[list[i]] = 1 }
+gaps="$(IDS="$ids" HEAD_SHA="$head_sha" DRAFT="$draft" MAP="$map" awk -F'\t' '
+  BEGIN { n = split(ENVIRON["IDS"], list, "\n"); for (i = 1; i <= n; i++) want[list[i]] = 1
+    m = split(ENVIRON["MAP"], rows_, "\n"); for (i = 1; i <= m; i++) { split(rows_[i], f, "\t"); kind[f[1]] = f[4] } }
   NF >= 5 && $1 != "id" { result[$1] = $4; sha[$1] = $5; seen[$1] = 1
-    # A script-written fail line may stay beside a user deferral. No other pair is allowed.
-    if ($4 == "pass") passes[$1]++; else if ($4 ~ /^deferred by user: /) deferrals[$1]++ }
+ }
   END {
     head = ENVIRON["HEAD_SHA"]
     for (i = 1; i <= n; i++) {
@@ -145,10 +154,11 @@ gaps="$(IDS="$ids" HEAD_SHA="$head_sha" awk -F'\t' '
       if (!(id in seen)) { print id ": no proof line"; continue }
       r = result[id]; s = sha[id]
       deferred = (r ~ /^deferred by user: .*[[:alnum:]]/)
+      # A draft PR may carry QA that did not run. The id stays unproved.
+      if (ENVIRON["DRAFT"] == 1 && kind[id] == "qa" && r ~ /^not run: .+ did not answer$/) continue
       if (r != "pass" && !deferred) { print id ": result is \"" r "\", not pass"; continue }
       if (!deferred && (length(s) < 7 || index(head, s) != 1)) print id ": proved at " s ", not at HEAD " substr(head, 1, 7)
     }
-    for (id in seen) if (passes[id] + deferrals[id] > 1) print id ": two proof lines"
     for (id in seen) if (!(id in want)) print id ": not in the Evidence map (an invented claim)"
   }' "$tsv")"
 
@@ -160,6 +170,8 @@ while IFS=$'\t' read -r id _ _ kind; do
   gap="$(report_gap "$cited" "$id")"
   [ -z "$gap" ] || gaps+="${gaps:+$'\n'}$id: $gap"
 done <<<"$map"
+
+[ -z "$twice" ] || gaps="$twice${gaps:+$'\n'$gaps}"
 
 if [ -n "$gaps" ]; then
   printf 'Evidence check failed for %s at %s:\n' "$plan" "$short"
