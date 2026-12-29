@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Negative cases of evidence-check.sh: proof that does not exist or cannot fail is refused.
+set -uo pipefail
+here="$(cd "$(dirname "$0")/.." && pwd)"
+check="$here/executable_evidence-check.sh"
+[ -f "$check" ] || check="$here/evidence-check.sh"
+T="$(mktemp -d)"
+trap 'rm -rf "$T"' EXIT
+git init -q "$T/repo"
+commit() { git -C "$T/repo" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q --allow-empty -m "$1"; }
+commit base
+old="$(git -C "$T/repo" rev-parse --short=7 HEAD)"
+echo code >"$T/repo/app" && git -C "$T/repo" add app && commit code
+sha="$(git -C "$T/repo" rev-parse --short=7 HEAD)"
+pass=0 fail=0 n=0
+
+# t <name> <want exit> <kind> <proof> <result> [extra tsv row]
+t() {
+  n=$((n + 1))
+  local run="$T/run$n"
+  mkdir -p "$run"
+  printf 'R-001 pass at %s\n' "$sha" >"$run/good.md"
+  printf 'R-001 pass at %s\n' "$old" >"$run/stale.md"
+  printf 'R-002 pass at %s\n' "$sha" >"$run/other.md"
+  printf 'R-001 FAIL at %s\n' "$sha" >"$run/failed.md"
+  printf '## Evidence map\n| id | covers | proof | kind |\n|---|---|---|---|\n| R-001 | x | %s | %s |\n' "$4" "$3" >"$run/plan.md"
+  : >"$run/evidence.tsv"
+  [ -z "$5" ] || printf 'R-001\tx\t%s\t%s\t%s\n' "$4" "$5" "$sha" >"$run/evidence.tsv"
+  [ -z "${6:-}" ] || printf '%s\n' "$6" >>"$run/evidence.tsv"
+  bash "$check" "$run/plan.md" "$run/evidence.tsv" --repo "$T/repo" >"$T/out" 2>&1
+  local got=$?
+  if [ "$got" = "$2" ]; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL $1: exit $got, want $2: $(cat "$T/out")"; fi
+}
+
+t "report exists and is bound" 0 qa good.md pass
+t "report missing" 1 qa missing-recording.mp4 pass
+t "report at another commit" 1 review stale.md pass
+t "report for another id" 1 qa other.md pass
+t "report says FAIL" 1 qa failed.md pass
+t "the tsv is not a report" 1 qa evidence.tsv pass
+t "url is not a report" 1 qa https://example.com/r pass
+t "real command" 0 command "test -n x" ""
+for noop in true ':' 'exit 0' 'echo ok' '/usr/bin/true' 'true;' 'false; exit 0' 'false; true'; do
+  t "no-op: $noop" 1 command "$noop" ""
+done
+t "deferral with a quote" 0 qa none 'deferred by user: "later"'
+t "deferral with an empty quote" 1 qa none 'deferred by user: ""'
+t "two proof lines" 1 qa good.md pass "$(printf 'R-001\tx\tgood.md\tpass\t%s' "$sha")"
+
+echo "$pass passed, $fail failed"
+[ "$fail" = 0 ]

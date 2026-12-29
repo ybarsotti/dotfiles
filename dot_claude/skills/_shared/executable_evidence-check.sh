@@ -16,6 +16,11 @@
 # cache there could be forged. It refuses a dirty working tree, because the proofs must run
 # on the code of HEAD.
 #
+# A `qa` or `review` line with the result `pass` cites a report file as its proof: a path that is
+# absolute or relative to the folder of the TSV. The report names the id and the HEAD SHA (or an
+# ancestor after which only docs/ changed). This proves that the report exists and belongs to
+# this code. It does not prove that the report is true: a reviewer reads it.
+#
 # The agent writes the lines of the `qa` and `review` rows, and each `deferred by user: <quote>`
 # line. Each of those lines needs the result `pass` or a deferral, at HEAD. A line for an id
 # that is not in the map is an invented claim.
@@ -69,15 +74,43 @@ test_command() {
   esac
 }
 
+dup="$(printf '%s\n' "$map" | cut -f1 | sort | uniq -d | tr '\n' ' ')"
+[ -z "$dup" ] || die "the Evidence map repeats an id: $dup"
+
+# A command that cannot fail proves nothing.
+noop_re='^[[:space:]]*((/usr)?/bin/)?(true|:|exit[[:space:]]+0|(echo|printf)([[:space:]][^|&;]*)?)[[:space:];]*$'
+masked_re='([|][|][[:space:]]*(true|:)|;[[:space:]]*(true|:|exit[[:space:]]+0))[[:space:];]*$'
+
+# Print why the report $1 does not prove the id $2 for the code of HEAD. Print nothing when it does.
+report_gap() {
+  local proof="${1#\`}" id="$2" file sha
+  proof="${proof%\`}"
+  proof="${proof%%#*}"
+  case "$proof" in /*) file="$proof" ;; *) file="$dir/$proof" ;; esac
+  case "${file##*/}" in "${tsv##*/}"|chain.md|*.log|'') echo "cites no report file"; return ;; esac
+  [ -s "$file" ] || { echo "the report $proof does not exist or is empty"; return; }
+  grep -qw -- "$id" "$file" || { echo "the report $proof does not name $id"; return; }
+  ! grep -w -- "$id" "$file" | grep -qE '(^|[^A-Za-z-])(FAIL|NO-GO)([^A-Za-z-]|$)' \
+    || { echo "the report $proof marks $id as failed"; return; }
+  for sha in $(grep -ohE '\b[0-9a-f]{7,40}\b' "$file" | sort -u); do
+    git -C "$repo" merge-base --is-ancestor "$sha" HEAD 2>/dev/null || continue
+    [ -n "$(git -C "$repo" diff --name-only "$sha" HEAD -- . ':(exclude)docs')" ] || return 0
+  done
+  echo "the report $proof does not name the tested commit $short"
+}
+
 ran="" # the lines that the script writes for the rows that it runs
 while IFS=$'\t' read -r id covers proof kind; do
   [ "$kind" = test ] || [ "$kind" = command ] || continue
   [[ "$id" =~ ^[A-Za-z]+-[0-9]+$ ]] || die "Evidence map id '$id' is not like R-001: it names the log file"
   # A user deferral in evidence.tsv still covers a runnable row.
-  awk -F'\t' -v id="$id" '$1 == id && $4 ~ /^deferred by user: ./ { f = 1 } END { exit !f }' "$tsv" && continue
+  awk -F'\t' -v id="$id" '$1 == id && $4 ~ /^deferred by user: .*[[:alnum:]]/ { f = 1 } END { exit !f }' "$tsv" && continue
   cmd="$proof"
   if [ "$kind" = test ]; then
     cmd="$(test_command "$proof")" || { ran+="$id"$'\t'"$covers"$'\t'"$proof"$'\t'"not run: the proof is not a test command"$'\t'"$short"$'\n'; continue; }
+  fi
+  if [[ "$cmd" =~ $noop_re || "$cmd" =~ $masked_re ]]; then
+    ran+="$id"$'\t'"$covers"$'\t'"$proof"$'\t'"fail: the command cannot fail, so it proves nothing"$'\t'"$short"$'\n'; continue
   fi
   log="$dir/proofs/$id.log"
   printf '$ %s\n' "$cmd" >"$log"
@@ -95,23 +128,32 @@ run_ids="$(printf '%s' "$ran" | cut -f1)"
 ids="$(printf '%s\n' "$map" | cut -f1)"
 gaps="$(IDS="$ids" HEAD_SHA="$head_sha" awk -F'\t' '
   BEGIN { n = split(ENVIRON["IDS"], list, "\n"); for (i = 1; i <= n; i++) want[list[i]] = 1 }
-  NF >= 5 && $1 != "id" { result[$1] = $4; sha[$1] = $5; seen[$1] = 1 }
+  NF >= 5 && $1 != "id" { result[$1] = $4; sha[$1] = $5; seen[$1] = 1
+    if ($4 !~ /^deferred by user: / && ++rows[$1] == 2) print $1 ": two proof lines" }
   END {
     head = ENVIRON["HEAD_SHA"]
     for (i = 1; i <= n; i++) {
       id = list[i]
       if (!(id in seen)) { print id ": no proof line"; continue }
       r = result[id]; s = sha[id]
-      deferred = (r ~ /^deferred by user: ./)
+      deferred = (r ~ /^deferred by user: .*[[:alnum:]]/)
       if (r != "pass" && !deferred) { print id ": result is \"" r "\", not pass"; continue }
       if (!deferred && (length(s) < 7 || index(head, s) != 1)) print id ": proved at " s ", not at HEAD " substr(head, 1, 7)
     }
     for (id in seen) if (!(id in want)) print id ": not in the Evidence map (an invented claim)"
   }' "$tsv")"
 
+while IFS=$'\t' read -r id _ _ kind; do
+  [ "$kind" = test ] || [ "$kind" = command ] && continue
+  cited="$(awk -F'\t' -v id="$id" '$1 == id && $4 == "pass" { p = $3 } END { print p }' "$tsv")"
+  [ -n "$cited" ] || continue
+  gap="$(report_gap "$cited" "$id")"
+  [ -z "$gap" ] || gaps+="${gaps:+$'\n'}$id: $gap"
+done <<<"$map"
+
 if [ -n "$gaps" ]; then
   printf 'Evidence check failed for %s at %s:\n' "$plan" "$short"
-  printf '  %s\n' "$gaps"
+  printf '%s\n' "$gaps" | sed 's/^/  /'
   printf 'Run the missing proofs at HEAD and fix what fails. Do not say the work is done.\n'
   exit 1
 fi

@@ -1155,8 +1155,8 @@ assert_contains "$SKILL_MD_TEXT" "The plan's validated agent runs; \`--agent\` o
   "SKILL.md: rule survives — the plan's agent runs without a second question"
 assert_contains "$SKILL_MD_TEXT" "Round 1 gets orchestrator review before anything reaches the human" \
   "SKILL.md: rule survives — round 1 gets orchestrator review before the human sees it"
-assert_contains "$SKILL_MD_TEXT" "After \`max_rounds\` rounds, stop and \`AskUserQuestion\`" \
-  "SKILL.md: rule survives — after max_rounds rounds, stop and AskUserQuestion"
+assert_contains "$SKILL_MD_TEXT" "After \`max_rounds\` rounds, report what is still open and ask through the Inbox" \
+  "SKILL.md: rule survives — after max_rounds rounds, report and ask through the Inbox"
 assert_contains "$SKILL_MD_TEXT" "--no-fix --no-simplify" "SKILL.md: per-round review is report-only"
 assert_contains "$SKILL_MD_TEXT" "steps 2 to 8 of \`~/.claude/skills/_shared/after-approval.md\`" \
   "SKILL.md: delivery is the shared after-approval chain, not a second copy"

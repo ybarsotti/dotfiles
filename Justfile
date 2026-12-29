@@ -154,10 +154,7 @@ test-all: test-fresh test-idempotency
 # a multi-line assignment and left shellcheck an unterminated string (SC1073). The
 # script strips each `{{ ... }}` in place instead, so the quotes still balance.
 lint:
-    @echo "Running shellcheck on .sh files..."
-    @find . -name "*.sh" -type f -not -path "*/.git/*" -print0 | xargs -0 -r shellcheck
-    @echo "Running shellcheck on .sh.tmpl files..."
-    @bash .github/test-scripts/test-shell-template-lint.sh
+    @just shellcheck
     @echo "Running yamllint..."
     @yamllint -d relaxed .chezmoidata/packages.yaml
     @echo "Running gitleaks..."
@@ -176,16 +173,14 @@ validate-ci:
     @echo "Running CI workflow locally with act..."
     act --container-architecture linux/amd64 -P ubuntu-latest=catthehacker/ubuntu:act-latest
 
-# Run deep-* pipeline shell tests
-# Each lane task appends its own test line here as it is created.
+# Run every tracked shell test
 test-deep-pipeline:
-    dot_claude/skills/deep-execute/tests/executable_test-pipeline-integration.sh
-    dot_claude/skills/_shared/tests/executable_test-assert.sh
-    dot_claude/skills/deep-plan/tests/executable_test-deep-plan.sh
-    dot_claude/skills/deep-execute/tests/executable_test-deep-execute.sh
-    dot_claude/skills/deep-execute/tests/executable_test-run-viewer.sh
-    dot_claude/skills/deep-execute/tests/executable_test-lifecycle.sh
-    dot_claude/skills/deep-review/tests/executable_test-deep-review.sh
+    bash .github/test-scripts/run-shell-tests.sh
+
+# Shellcheck every script
+shellcheck:
+    @find . -name "*.sh" -type f -not -path "*/.git/*" -print0 | xargs -0 -r shellcheck -S warning
+    @bash .github/test-scripts/test-shell-template-lint.sh
 
 # Full local validation: lint + pre-commit + Docker tests
 validate: lint validate-hooks test-all test-deep-pipeline

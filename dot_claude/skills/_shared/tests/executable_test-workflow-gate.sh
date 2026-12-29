@@ -89,13 +89,13 @@ ok "hook lets a finished workflow stop" 'hook "$T1"'
 # The proof step: each Evidence map id needs a passing proof at HEAD.
 R="$TMP/repo"; mkdir -p "$R"; git -C "$R" init -q; git -C "$R" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init; printf 'plan.md\n' >"$R/.git/info/exclude"
 SHA="$(git -C "$R" rev-parse --short HEAD)"
-printf '# Plan\n\n## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| R-001 | a | `true` | command |\n| <rule id> | x | y | z |\n| EC-001 | b | `t2` | qa |\n\n## QA\n| id | x |\n' >"$R/plan.md"
+printf '# Plan\n\n## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| R-001 | a | `test -d .` | command |\n| <rule id> | x | y | z |\n| EC-001 | b | `t2` | qa |\n\n## QA\n| id | x |\n' >"$R/plan.md"
 P="$TMP/test-runs/r3/chain.md"; "$W" init "$P" implement --project "$R" --plan "$R/plan.md" >/dev/null
 E="$TMP/test-runs/r3/evidence.tsv"; EC="$TMP/shared/evidence-check.sh"
 : >"$E"
 ok "evidence check fails on a missing id" '! "$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
 ok "proof step refuses a missing id" '! "$W" done "$P" proof "$E" 2>/dev/null'
-ok "evidence check writes the result of a command proof that it ran" 'grep -q "^R-001	a	true	pass	$SHA" "$E"'
+ok "evidence check writes the result of a command proof that it ran" 'grep -q "^R-001	a	test -d .	pass	$SHA" "$E"'
 printf 'EC-001\tb\tt2\tfail\t%s\n' "$SHA" >>"$E"
 ok "evidence check fails on a failed proof" '! "$EC" "$R/plan.md" "$E" --repo "$R" >/dev/null'
 printf 'EC-001\tb\tt2\tpass\tdeadbee\n' >"$E"
@@ -124,7 +124,7 @@ rm "$R2/dirty.py"
 printf 'a\n' >"$R2/f.py"; git -C "$R2" add f.py; git -C "$R2" -c user.email=t@t -c user.name=t commit -qm f; git -C "$R2" update-index --skip-worktree f.py; printf 'b\n' >"$R2/f.py"
 ok "evidence check refuses a skip-worktree file that hides an edit" '! "$EC" "$R2/plan.md" "$E2" --repo "$R2" >/dev/null 2>&1'
 git -C "$R2" update-index --no-skip-worktree f.py; git -C "$R2" checkout -q f.py
-printf '## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| ../x | a | `true` | command |\n' >"$R2/plan.md"
+printf '## Evidence map\n| id | covers | proof | proof kind |\n|---|---|---|---|\n| ../x | a | `test -d .` | command |\n' >"$R2/plan.md"
 ok "evidence check refuses an id that is not like R-001" '! "$EC" "$R2/plan.md" "$E2" --repo "$R2" >/dev/null 2>&1 && [ ! -e "$(dirname "$E2")/x.log" ]'
 
 Q="$TMP/test-runs/r4/chain.md"; "$W" init "$Q" quick --plan "$R/plan.md" >/dev/null

@@ -5,7 +5,9 @@
    the test or command that proves it. Write a `test` or `command` proof as a command that runs
    from the repository root. Then write one line per `qa` and `review` row to
    `$RUN_DIR/evidence.tsv`: id, claim, proof, result (`pass`, `fail`, `not run: <reason>`),
-   and the short SHA of HEAD. Link each `qa` proof to the `--evidence` artifact. A row that the
+   and the short SHA of HEAD. The proof of a `qa` or `review` row is a report
+   file, as a path relative to `$RUN_DIR` (copy the `--evidence` artifact there). The report
+   names the id and the HEAD SHA. A URL is not a proof. A row that the
    user deferred has the result `deferred by user: "<their words>"`.
 3. **The script runs the proofs.** Run `~/.claude/skills/_shared/evidence-check.sh <plan>
    "$RUN_DIR/evidence.tsv"`. It runs each `test` and `command` proof at HEAD, through

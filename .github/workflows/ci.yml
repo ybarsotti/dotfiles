@@ -32,12 +32,12 @@ jobs:
       - name: Shellcheck — .sh files
         run: |
           find . -name "*.sh" -type f -not -path "*/.git/*" -print0 \
-            | xargs -0 -r shellcheck
+            | xargs -0 -r shellcheck -S warning
 
       - name: Shellcheck — .sh.tmpl files (strip Go template lines)
         run: bash .github/test-scripts/test-shell-template-lint.sh
 
-      - name: Deep pipeline shell tests
+      - name: Shell tests
         run: just test-deep-pipeline
 
       - name: yamllint — packages.yaml

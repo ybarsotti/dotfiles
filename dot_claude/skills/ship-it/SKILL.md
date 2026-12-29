@@ -99,9 +99,9 @@ that starts its own agents, or a direct `/ship-it`. Run these checks against HEA
      evidence names HEAD with `0 open`.
 2. **QA.** When the change alters a flow or a screen that a person uses: a `qa-business`
    report (`~/.claude/agents/qa-business.md`) that names HEAD, with `GO` and no `FAIL`. A
-   report that names an older commit counts only when no product code changed after it. When
-   the environment did not answer, the recorded line `QA skipped: <url> did not answer`
-   counts instead. A `/hotfix` run counts when its `qa` step is done, or skipped with the
+   report that names an older commit counts only when no product code changed after it. An
+   environment that did not answer is not a QA pass: record `QA skipped: <url> did not answer`,
+   open the PR with `--draft`, and list QA as not run in the PR body. A `/hotfix` run counts when its `qa` step is done, or skipped with the
    user's QA choice. A `/quick` run counts when its `proof` step is done: `/quick` accepts only
    changes with no UI and no business risk.
 3. **UI parity.** When the change alters UI and a design canvas exists for it: a `qa-ui`
