@@ -10,6 +10,8 @@ builds. Review, QA, the PR and the report belong to `~/.claude/skills/_shared/af
 
 ## Input
 
+- `--auto`, or words such as "vou dormir" or "don't block yourself": follow the `autonomous`
+  skill for the whole run.
 - The approved plan path (`$PLAN`), or the PRD or the issues that the user gave.
 - The current branch. Commit to it. Do not create a new branch.
 

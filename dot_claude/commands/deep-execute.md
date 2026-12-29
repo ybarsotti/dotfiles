@@ -20,6 +20,7 @@ FLAGS
   --resume RUN_DIR       resume an existing run; the plan path comes from its manifest.json
   --max-rounds N         override the round cap (default 3)
   --agent LANE=AGENT     replace the plan's agent of one lane (a line of agents.allowlist)
+  --auto                 never stop to ask; take each decision and report it (`autonomous` skill)
   --dry-run              print the lanes, agents, contract and review count, then stop
 ```
 
