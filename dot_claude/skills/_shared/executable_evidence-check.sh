@@ -104,18 +104,19 @@ report_gap() {
   grep -qw -- "$id" "$file" || { echo "the report $proof does not name $id"; return; }
   # A verdict is a whole table cell, or the word right after the id (`R-001: PASS`). Words
   # elsewhere on the line are prose and count for nothing.
-  local verdicts
-  verdicts="$(grep -w -- "$id" "$file" | awk -v id="$id" '
-    /\|/ { n = split($0, c, "|"); for (i = 1; i <= n; i++) { v = toupper(c[i]); gsub(/[ \t*`]/, "", v)
-             if (v ~ /^(PASS|PASSED|GO)$/) print v; else if (v ~ /^(FAIL|FAILS|FAILED|FAILURE|NO-GO|SKIPPED|BLOCKED|NOTRUN)([^A-Z]|$)/) print "FAIL" }; next }
-    { for (i = 1; i < NF; i++) { w = $i; gsub(/[*`:]/, "", w); if (w == id) { v = toupper($(i + 1)); gsub(/[*`.,:;]/, "", v); print v } } }')"
+  # Capture first: under pipefail, `! grep | grep -q` passes when the first grep gets SIGPIPE.
+  local lines verdicts failure='(FAIL|FAILS|FAILED|FAILURE|NO-GO|SKIPPED|BLOCKED|NOT[ \t]*RUN)'
+  lines="$(grep -w -- "$id" "$file")"
+  verdicts="$(awk -v id="$id" -v neg="^$failure([^A-Z]|\$)" '
+    /\|/ { n = split($0, c, "|"); for (i = 1; i <= n; i++) { v = toupper(c[i]); gsub(/[*`]/, "", v); gsub(/^[ \t]+|[ \t]+$/, "", v)
+             if (v ~ /^(PASS|PASSED|GO)$/) print "PASS"; else if (v ~ neg) print "FAIL" }; next }
+    { for (i = 1; i < NF; i++) { w = $i; gsub(/[*`:]/, "", w); if (w != id) continue
+        v = toupper($(i + 1)); gsub(/[*`.,:;]/, "", v); if (v ~ /^(PASS|PASSED|GO)$/) print "PASS"; else if (v ~ neg) print "FAIL" } }' <<<"$lines")"
   # Failure fails closed: an upper-case failure word anywhere on a line of the id also counts.
-  ! grep -w -- "$id" "$file" | grep -qE '\b(FAIL|FAILED|NO-GO)\b' \
-    || { echo "the report $proof marks $id as failed or not run"; return; }
-  ! grep -qE '^(FAIL|FAILS|FAILED|FAILURE|NO-GO|SKIPPED|BLOCKED|NOTRUN)$' <<<"$verdicts" \
-    || { echo "the report $proof marks $id as failed or not run"; return; }
-  grep -qE '^(PASS|PASSED|GO)$' <<<"$verdicts" \
-    || { echo "the report $proof gives no PASS or GO verdict for $id"; return; }
+  if grep -qx FAIL <<<"$verdicts" || grep -qE "\\b$failure\\b" <<<"$lines"; then
+    echo "the report $proof marks $id as failed or not run"; return
+  fi
+  grep -qx PASS <<<"$verdicts" || { echo "the report $proof gives no PASS or GO verdict for $id"; return; }
   for sha in $(grep -ohE '\b[0-9a-f]{7,40}\b' "$file" | sort -u); do
     git -C "$repo" merge-base --is-ancestor "$sha" HEAD 2>/dev/null || continue
     [ -n "$(git -C "$repo" diff --name-only "$sha" HEAD -- . ':(exclude)docs')" ] || return 0

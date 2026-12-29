@@ -27,6 +27,10 @@ t() {
   printf 'R-001: No-GO at %s\n' "$sha" >"$run/nogo.md"
   printf '| R-001 | PASS | FAIL (timeout) |\n%s\n' "$sha" >"$run/cell.md"
   printf 'R-001 GO\nR-001 step 2: FAIL\n%s\n' "$sha" >"$run/step.md"
+  printf '| R-001 | PASS | Failed on step 2 |\n%s\n' "$sha" >"$run/onstep.md"
+  printf '| R-001 | PASS | Skipped on mobile |\n%s\n' "$sha" >"$run/mobile.md"
+  printf 'R-001 GO\nR-001 step 2: SKIPPED\n%s\n' "$sha" >"$run/later.md"
+  { echo 'R-001 FAIL'; awk 'BEGIN { for (i = 0; i < 20000; i++) print "R-001 PASS padding padding" }'; echo "$sha"; } >"$run/big.md"
   printf '| R-001 | PASS button label | SKIPPED |\n%s\n' "$sha" >"$run/skipped.md"
   printf '| R-001 | shows a failure toast | **PASS** |\n%s\n' "$sha" >"$run/table.md"
   printf 'R-001 see notes at %s\n' "$sha" >"$run/silent.md"
@@ -62,6 +66,10 @@ t "No-GO in any case" 1 qa nogo.md pass
 t "a short row is bad input" 2 command "false" "" "$(printf 'R-001\tx\tfalse\tdeferred by user: "x"')"
 t "a failure cell with a note" 1 qa cell.md pass
 t "a failed step after GO" 1 qa step.md pass
+t "failed on a step" 1 qa onstep.md pass
+t "skipped on mobile" 1 qa mobile.md pass
+t "a later skipped step" 1 qa later.md pass
+t "an early FAIL in a large report" 1 qa big.md pass
 t "table verdict cell" 0 qa table.md pass
 t "report says Failed" 1 qa failed2.md pass
 t "a deferral beside a pass" 1 qa good.md pass "$(printf 'R-001\tx\tgood.md\tdeferred by user: "x"\t%s' "$sha")"
