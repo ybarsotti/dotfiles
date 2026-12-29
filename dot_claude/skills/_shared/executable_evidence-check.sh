@@ -17,7 +17,8 @@
 # on the code of HEAD.
 #
 # A `qa` or `review` line with the result `pass` cites a report file as its proof: a path that is
-# absolute or relative to the folder of the TSV. The report names the id and the HEAD SHA (or an
+# absolute or relative to the folder of the TSV. A line of the report names the id with PASS or GO, and
+# the report names the HEAD SHA (or an
 # ancestor after which only docs/ changed). This proves that the report exists and belongs to
 # this code. It does not prove that the report is true: a reviewer reads it.
 #
@@ -79,7 +80,11 @@ dup="$(printf '%s\n' "$map" | cut -f1 | sort | uniq -d | tr '\n' ' ')"
 
 # A command that cannot fail proves nothing.
 noop_re='^[[:space:]]*((/usr)?/bin/)?(true|:|exit[[:space:]]+0|(echo|printf)([[:space:]][^|&;]*)?)[[:space:];]*$'
-masked_re='([|][|][[:space:]]*(true|:)|;[[:space:]]*(true|:|exit[[:space:]]+0))[[:space:];]*$'
+# `;`, `||` and a single `&` can hide a failure from the exit code. Quoted text and redirects do not count.
+hides_failure() {
+  printf '%s' "$1" | sed -E "s/\\\\;//g; s/'[^']*'//g; s/\"[^\"]*\"//g; s/[0-9]?>&[0-9-]?//g; s/&>//g; s/&&//g" \
+    | grep -qE ';|[|][|]|&'
+}
 
 # Print why the report $1 does not prove the id $2 for the code of HEAD. Print nothing when it does.
 report_gap() {
@@ -90,8 +95,10 @@ report_gap() {
   case "${file##*/}" in "${tsv##*/}"|chain.md|*.log|'') echo "cites no report file"; return ;; esac
   [ -s "$file" ] || { echo "the report $proof does not exist or is empty"; return; }
   grep -qw -- "$id" "$file" || { echo "the report $proof does not name $id"; return; }
-  ! grep -w -- "$id" "$file" | grep -qE '(^|[^A-Za-z-])(FAIL|NO-GO)([^A-Za-z-]|$)' \
+  ! grep -w -- "$id" "$file" | grep -qiE '\b(fail(ed|s|ure)?|no-go)\b' \
     || { echo "the report $proof marks $id as failed"; return; }
+  grep -w -- "$id" "$file" | grep -qiE '\b(pass(ed)?|go)\b' \
+    || { echo "the report $proof gives no PASS or GO on the line of $id"; return; }
   for sha in $(grep -ohE '\b[0-9a-f]{7,40}\b' "$file" | sort -u); do
     git -C "$repo" merge-base --is-ancestor "$sha" HEAD 2>/dev/null || continue
     [ -n "$(git -C "$repo" diff --name-only "$sha" HEAD -- . ':(exclude)docs')" ] || return 0
@@ -109,12 +116,12 @@ while IFS=$'\t' read -r id covers proof kind; do
   if [ "$kind" = test ]; then
     cmd="$(test_command "$proof")" || { ran+="$id"$'\t'"$covers"$'\t'"$proof"$'\t'"not run: the proof is not a test command"$'\t'"$short"$'\n'; continue; }
   fi
-  if [[ "$cmd" =~ $noop_re || "$cmd" =~ $masked_re ]]; then
-    ran+="$id"$'\t'"$covers"$'\t'"$proof"$'\t'"fail: the command cannot fail, so it proves nothing"$'\t'"$short"$'\n'; continue
+  if [[ "$cmd" =~ $noop_re || "$cmd" == *$'\n'* ]] || hides_failure "$cmd"; then
+    ran+="$id"$'\t'"$covers"$'\t'"$proof"$'\t'"fail: the command cannot fail or can hide a failure (use only && between commands)"$'\t'"$short"$'\n'; continue
   fi
   log="$dir/proofs/$id.log"
   printf '$ %s\n' "$cmd" >"$log"
-  if (cd "$repo" && bash -c "$cmd") >>"$log" 2>&1 </dev/null; then result=pass; else result="fail: exit $?, see proofs/$id.log"; fi
+  if (cd "$repo" && bash -e -o pipefail -c "$cmd") >>"$log" 2>&1 </dev/null; then result=pass; else result="fail: exit $?, see proofs/$id.log"; fi
   ran+="$id"$'\t'"$covers"$'\t'"$proof"$'\t'"$result"$'\t'"$short"$'\n'
 done <<<"$map"
 
@@ -129,7 +136,8 @@ ids="$(printf '%s\n' "$map" | cut -f1)"
 gaps="$(IDS="$ids" HEAD_SHA="$head_sha" awk -F'\t' '
   BEGIN { n = split(ENVIRON["IDS"], list, "\n"); for (i = 1; i <= n; i++) want[list[i]] = 1 }
   NF >= 5 && $1 != "id" { result[$1] = $4; sha[$1] = $5; seen[$1] = 1
-    if ($4 !~ /^deferred by user: / && ++rows[$1] == 2) print $1 ": two proof lines" }
+    # A script-written fail line may stay beside a user deferral. No other pair is allowed.
+    if ($4 == "pass") passes[$1]++; else if ($4 ~ /^deferred by user: /) deferrals[$1]++ }
   END {
     head = ENVIRON["HEAD_SHA"]
     for (i = 1; i <= n; i++) {
@@ -140,13 +148,15 @@ gaps="$(IDS="$ids" HEAD_SHA="$head_sha" awk -F'\t' '
       if (r != "pass" && !deferred) { print id ": result is \"" r "\", not pass"; continue }
       if (!deferred && (length(s) < 7 || index(head, s) != 1)) print id ": proved at " s ", not at HEAD " substr(head, 1, 7)
     }
+    for (id in seen) if (passes[id] + deferrals[id] > 1) print id ": two proof lines"
     for (id in seen) if (!(id in want)) print id ": not in the Evidence map (an invented claim)"
   }' "$tsv")"
 
 while IFS=$'\t' read -r id _ _ kind; do
   [ "$kind" = test ] || [ "$kind" = command ] && continue
-  cited="$(awk -F'\t' -v id="$id" '$1 == id && $4 == "pass" { p = $3 } END { print p }' "$tsv")"
+  cited="$(awk -F'\t' -v id="$id" '$1 == id && $4 == "pass" { print "p" $3 }' "$tsv" | tail -1)"
   [ -n "$cited" ] || continue
+  cited="${cited#p}"
   gap="$(report_gap "$cited" "$id")"
   [ -z "$gap" ] || gaps+="${gaps:+$'\n'}$id: $gap"
 done <<<"$map"

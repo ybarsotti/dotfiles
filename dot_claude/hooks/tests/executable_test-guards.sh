@@ -31,9 +31,10 @@ check pr-create-guard allow 'git commit -m "mentions gh pr create in text"'
 check dangerous-guard allow 'git commit -m "never rm -rf or git reset --hard"'
 check dangerous-guard deny 'cd x && rm -rf y'
 # Both harnesses wire the guards. Codex sends the same tool_input.command for Bash.
-root="$dir/.."
+root="$dir/../.."
 for tmpl in "$root/dot_claude/settings.json.tmpl" "$root/dot_codex/private_hooks.json.tmpl"; do
-  [ -f "$tmpl" ] || continue
+  # The installed copy under ~/.claude has no templates.
+  [ -d "$root/dot_claude" ] || continue
   for g in pr-create-guard test-run-guard; do
     if grep -q "/$g.sh" "$tmpl"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL $g not wired in ${tmpl##*/}"; fi
   done

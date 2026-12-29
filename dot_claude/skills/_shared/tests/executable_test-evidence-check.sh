@@ -23,6 +23,8 @@ t() {
   printf 'R-001 pass at %s\n' "$old" >"$run/stale.md"
   printf 'R-002 pass at %s\n' "$sha" >"$run/other.md"
   printf 'R-001 FAIL at %s\n' "$sha" >"$run/failed.md"
+  printf 'R-001 see notes at %s\n' "$sha" >"$run/silent.md"
+  printf 'R-001 GO\nR-001 Failed at %s\n' "$sha" >"$run/failed2.md"
   printf '## Evidence map\n| id | covers | proof | kind |\n|---|---|---|---|\n| R-001 | x | %s | %s |\n' "$4" "$3" >"$run/plan.md"
   : >"$run/evidence.tsv"
   [ -z "$5" ] || printf 'R-001\tx\t%s\t%s\t%s\n' "$4" "$5" "$sha" >"$run/evidence.tsv"
@@ -40,11 +42,17 @@ t "report says FAIL" 1 qa failed.md pass
 t "the tsv is not a report" 1 qa evidence.tsv pass
 t "url is not a report" 1 qa https://example.com/r pass
 t "real command" 0 command "test -n x" ""
-for noop in true ':' 'exit 0' 'echo ok' '/usr/bin/true' 'true;' 'false; exit 0' 'false; true'; do
+t "redirects and quoted separators are fine" 0 command "test -n 'a;b&c' && ls . >/dev/null 2>&1" ""
+for noop in true ':' 'exit 0' 'echo ok' '/usr/bin/true' 'true;' 'false; exit 0' 'false; true' 'false || echo ok' 'false || /bin/true' 'false & test -d .' 'false | cat'; do
   t "no-op: $noop" 1 command "$noop" ""
 done
 t "deferral with a quote" 0 qa none 'deferred by user: "later"'
 t "deferral with an empty quote" 1 qa none 'deferred by user: ""'
+t "pass row with no proof" 1 qa "" pass
+t "report without a verdict" 1 qa silent.md pass
+t "report says Failed" 1 qa failed2.md pass
+t "a deferral beside a pass" 1 qa good.md pass "$(printf 'R-001\tx\tgood.md\tdeferred by user: "x"\t%s' "$sha")"
+t "a forged pass beside a deferred command" 1 command "false" 'deferred by user: "x"' "$(printf 'R-001\tx\tfalse\tpass\t%s' "$sha")"
 t "two proof lines" 1 qa good.md pass "$(printf 'R-001\tx\tgood.md\tpass\t%s' "$sha")"
 
 echo "$pass passed, $fail failed"

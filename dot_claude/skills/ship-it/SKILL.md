@@ -79,7 +79,8 @@ Follow sections 2, 4 and 5 of `~/.claude/skills/_shared/spec-evidence.md`.
    `~/.claude/skills/_shared/evidence-check.sh <plan> "$RUN_DIR/evidence.tsv"`. It runs each
    `test` and `command` proof at HEAD and writes the result. Exit 1 stops
    here: fix each gap it lists, or ask the user to defer the id (`deferred by user: "<quote>"`).
-   Never write `pass` for a proof that did not run.
+   Never write `pass` for a proof that did not run. One gap does not stop the run: a `qa` row
+   with `not run: <url> did not answer` allows a `--draft` PR. Every other gap blocks.
 4. **Deviations.** Copy the plan's `## Deviations` rows, or `None`.
 
 ## Phase 0.6 — Chain gate (before you write anything)
