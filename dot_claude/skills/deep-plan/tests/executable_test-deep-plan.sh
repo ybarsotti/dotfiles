@@ -886,7 +886,7 @@ rm -rf "$STUB_DIR"
 PARSE_SAMPLE=$("$PARSE_ARGS" "--ticket PROJ-1 --no-codex build X")
 assert_eq "$(jq -r '.ticket' <<<"$PARSE_SAMPLE")" "PROJ-1" "parse-args: --ticket value"
 assert_eq "$(jq -r '.no_codex' <<<"$PARSE_SAMPLE")" "true" "parse-args: --no-codex sets no_codex=true"
-assert_eq "$(jq -r '.max_plan_iter' <<<"$PARSE_SAMPLE")" "3" "parse-args: --max-plan-iter defaults to 3"
+assert_eq "$(jq -r '.max_plan_iter' <<<"$PARSE_SAMPLE")" "2" "parse-args: --max-plan-iter defaults to 2"
 assert_eq "$(jq -r '.task_description' <<<"$PARSE_SAMPLE")" "build X" \
   "parse-args: positional words after flags become task_description"
 assert_eq "$(jq -r '.skip_grill' <<<"$PARSE_SAMPLE")" "false" "parse-args: --skip-grill defaults false"
@@ -900,7 +900,7 @@ assert_contains "$PARSE_UNKNOWN_STDERR" "unknown flag" \
 PARSE_EMPTY=$("$PARSE_ARGS" "")
 assert_eq "$(jq -r '.task_description' <<<"$PARSE_EMPTY")" "" "parse-args: empty input -> empty task_description"
 assert_eq "$(jq -r '.ticket' <<<"$PARSE_EMPTY")" "" "parse-args: empty input -> empty ticket"
-assert_eq "$(jq -r '.max_plan_iter' <<<"$PARSE_EMPTY")" "3" "parse-args: empty input still defaults max_plan_iter"
+assert_eq "$(jq -r '.max_plan_iter' <<<"$PARSE_EMPTY")" "2" "parse-args: empty input still defaults max_plan_iter"
 
 # Quotes and multi-word content inside the task description must survive
 # round-trip literally — $ARGUMENTS is a flat token stream, not shell syntax

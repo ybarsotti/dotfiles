@@ -192,6 +192,12 @@ echo a >"${LENS_REPO}/web/cart.test.ts"
 git -C "$LENS_REPO" add -A
 git -C "$LENS_REPO" -c user.email=t@t -c user.name=t commit -qm init
 echo b >>"${LENS_REPO}/src/x.py"
+# A dry run checks that the CLIs exist and never starts them. CI has neither.
+CLI_STUBS=$(mktemp -d)
+printf '#!/bin/sh\nexit 1\n' >"${CLI_STUBS}/claude"
+cp "${CLI_STUBS}/claude" "${CLI_STUBS}/codex"
+chmod +x "${CLI_STUBS}/claude" "${CLI_STUBS}/codex"
+PATH="${PATH}:${CLI_STUBS}"
 LENS_OUT=$(cd "$LENS_REPO" && "$DISPATCH" default --dry-run --scope HEAD \
   --lens "${LENS_REPO}/.agents/skills/team-review/SKILL.md" 2>/dev/null)
 assert_contains "$LENS_OUT" "senior-frontend                no changed file matches" \
@@ -239,6 +245,7 @@ for p in apps/api/src/orders.service.ts prisma/schema.prisma src/db/schema.ts dr
   src/orders/order.entity.ts src/migration/1700-add.ts; do
   assert_eq "$(grep -cE -- "$SB_RE" <<<"$p" || true)" 1 "senior-backend regex: matches ${p}"
 done
+# shellcheck disable=SC2016 # the single quotes keep the text literal on purpose
 for p in src/components/OrderTable.tsx src/features/orders/OrderList.tsx 'app/routes/orders.$id.tsx' \
   src/features/orders/queries/useOrders.ts src/features/checkout/schema.ts \
   src/hooks/useDatabaseStatus.ts; do
@@ -263,7 +270,9 @@ rm -rf "$SIG_REPO"
 
 # ─── test-signals.sh: the ub-mode gates, with stub crapper and dryer ───────
 UB_REPO=$(mktemp -d); UB_BIN=$(mktemp -d)
+# shellcheck disable=SC2016 # the single quotes keep the text literal on purpose
 printf '#!/bin/sh\nmkdir -p .metrics; echo new > .metrics/crap.edn; echo crapper-ran "$@"; echo "safepath=$PYTHONSAFEPATH"\n' >"${UB_BIN}/crapper"
+# shellcheck disable=SC2016 # the single quotes keep the text literal on purpose
 printf '#!/bin/sh\nmkdir -p .metrics; echo new > .metrics/dry.edn\nprintf "DUPLICATE score=0.91\\n  app.py:1-9\\n  lib/old.py:4-12\\nDUPLICATE score=0.85\\n  lib/a.py:1-5\\n  lib/b.py:1-5\\n"\n' >"${UB_BIN}/dryer"
 chmod +x "${UB_BIN}/crapper" "${UB_BIN}/dryer"
 ub() { PATH="${UB_BIN}:/usr/bin:/bin" "$TEST_SIGNALS" "$UB_REPO" "$@"; echo "exit=$?"; }

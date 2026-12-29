@@ -208,7 +208,7 @@ STAMP_PLAN="${STAMP_DIR}/$(basename "$FIXTURE_PLAN")"
 bash "${ROOT}/dot_claude/skills/_shared/executable_plan-stamp.sh" approve "$STAMP_PLAN" >/dev/null
 printf '\n## Deviations\n| D-001 | a | b | c | executor |\n' >>"$STAMP_PLAN"
 assert_exit 0 "$INIT_RUN" "$STAMP_PLAN" "$(mktemp -d)/run" "$(new_repo)" "surface:test"
-sed -i '' 's/Initialize lanes from valid plan/Initialize lanes from any plan/' "$STAMP_PLAN"
+sed -i.bak 's/Initialize lanes from valid plan/Initialize lanes from any plan/' "$STAMP_PLAN" && rm "$STAMP_PLAN.bak"
 assert_exit 1 "$INIT_RUN" "$STAMP_PLAN" "$(mktemp -d)/run" "$(new_repo)" "surface:test"
 assert_exit 0 jq -e . "${RUN_HAPPY}/manifest.json"
 assert_eq "$(jq -r '.schema_version' "${RUN_HAPPY}/manifest.json")" "1.0.0" "manifest schema_version"
@@ -1155,8 +1155,8 @@ assert_contains "$SKILL_MD_TEXT" "The plan's validated agent runs; \`--agent\` o
   "SKILL.md: rule survives — the plan's agent runs without a second question"
 assert_contains "$SKILL_MD_TEXT" "Round 1 gets orchestrator review before anything reaches the human" \
   "SKILL.md: rule survives — round 1 gets orchestrator review before the human sees it"
-assert_contains "$SKILL_MD_TEXT" "After \`max_rounds\` rounds, stop and \`AskUserQuestion\`" \
-  "SKILL.md: rule survives — after max_rounds rounds, stop and AskUserQuestion"
+assert_contains "$SKILL_MD_TEXT" "After \`max_rounds\` rounds, report what is still open and ask through the Inbox" \
+  "SKILL.md: rule survives — after max_rounds rounds, report and ask through the Inbox"
 assert_contains "$SKILL_MD_TEXT" "--no-fix --no-simplify" "SKILL.md: per-round review is report-only"
 assert_contains "$SKILL_MD_TEXT" "steps 2 to 8 of \`~/.claude/skills/_shared/after-approval.md\`" \
   "SKILL.md: delivery is the shared after-approval chain, not a second copy"

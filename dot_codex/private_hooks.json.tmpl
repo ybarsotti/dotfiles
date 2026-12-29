@@ -23,6 +23,16 @@
             "type": "command",
             "command": "'{{ .chezmoi.homeDir }}/.claude/hooks/orca-spawn-guard.sh'",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "'{{ .chezmoi.homeDir }}/.claude/hooks/pr-create-guard.sh'",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "'{{ .chezmoi.homeDir }}/.claude/hooks/test-run-guard.sh'",
+            "timeout": 10
           }
         ]
       },
