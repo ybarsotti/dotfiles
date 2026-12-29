@@ -25,6 +25,8 @@ t() {
   printf 'R-001 FAIL at %s\n' "$sha" >"$run/failed.md"
   printf 'R-001 GO\nR-001 Failed at %s\n' "$sha" >"$run/failed3.md"
   printf 'R-001: No-GO at %s\n' "$sha" >"$run/nogo.md"
+  printf '| R-001 | PASS | FAIL (timeout) |\n%s\n' "$sha" >"$run/cell.md"
+  printf 'R-001 GO\nR-001 step 2: FAIL\n%s\n' "$sha" >"$run/step.md"
   printf '| R-001 | PASS button label | SKIPPED |\n%s\n' "$sha" >"$run/skipped.md"
   printf '| R-001 | shows a failure toast | **PASS** |\n%s\n' "$sha" >"$run/table.md"
   printf 'R-001 see notes at %s\n' "$sha" >"$run/silent.md"
@@ -58,6 +60,8 @@ t "skipped row whose claim says PASS" 1 qa skipped.md pass
 t "a later Failed line" 1 qa failed3.md pass
 t "No-GO in any case" 1 qa nogo.md pass
 t "a short row is bad input" 2 command "false" "" "$(printf 'R-001\tx\tfalse\tdeferred by user: "x"')"
+t "a failure cell with a note" 1 qa cell.md pass
+t "a failed step after GO" 1 qa step.md pass
 t "table verdict cell" 0 qa table.md pass
 t "report says Failed" 1 qa failed2.md pass
 t "a deferral beside a pass" 1 qa good.md pass "$(printf 'R-001\tx\tgood.md\tdeferred by user: "x"\t%s' "$sha")"

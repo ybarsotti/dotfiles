@@ -107,8 +107,11 @@ report_gap() {
   local verdicts
   verdicts="$(grep -w -- "$id" "$file" | awk -v id="$id" '
     /\|/ { n = split($0, c, "|"); for (i = 1; i <= n; i++) { v = toupper(c[i]); gsub(/[ \t*`]/, "", v)
-             if (v ~ /^(PASS|PASSED|GO|FAIL|FAILS|FAILED|FAILURE|NO-GO|SKIPPED|BLOCKED|NOTRUN)$/) print v }; next }
+             if (v ~ /^(PASS|PASSED|GO)$/) print v; else if (v ~ /^(FAIL|FAILS|FAILED|FAILURE|NO-GO|SKIPPED|BLOCKED|NOTRUN)([^A-Z]|$)/) print "FAIL" }; next }
     { for (i = 1; i < NF; i++) { w = $i; gsub(/[*`:]/, "", w); if (w == id) { v = toupper($(i + 1)); gsub(/[*`.,:;]/, "", v); print v } } }')"
+  # Failure fails closed: an upper-case failure word anywhere on a line of the id also counts.
+  ! grep -w -- "$id" "$file" | grep -qE '\b(FAIL|FAILED|NO-GO)\b' \
+    || { echo "the report $proof marks $id as failed or not run"; return; }
   ! grep -qE '^(FAIL|FAILS|FAILED|FAILURE|NO-GO|SKIPPED|BLOCKED|NOTRUN)$' <<<"$verdicts" \
     || { echo "the report $proof marks $id as failed or not run"; return; }
   grep -qE '^(PASS|PASSED|GO)$' <<<"$verdicts" \
